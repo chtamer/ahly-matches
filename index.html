@@ -472,11 +472,10 @@
     .appbar .tool-btn{width:40px;height:40px;min-height:40px}
   }
 
-  /* Slim hero under the pinned ticker + date row: a small
-     centered description line that wraps in full (never
-     truncated), then a single tiny disclaimer line — no tall
-     striped block. Shown on match tabs only (hidden in
-     الإعدادات/الجداول/الأخبار by the tab logic). */
+  /* Description block at the very bottom of the page, inside
+     the footer: a clear centered description line that wraps
+     in full (never truncated), then the disclaimer line.
+     Always visible on every tab. */
   .hero{
     background:linear-gradient(150deg,#fff 0%,#fff5f6 60%,#ffe9ec 100%);
     padding:8px 0 7px;border-bottom-width:3px;
@@ -495,6 +494,15 @@
   }
   .unofficial span{min-width:0;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
   .unofficial svg{margin-top:0;width:12px;height:12px}
+  .footer-hero{
+    margin:26px 0 16px;padding:16px 14px 14px;
+    border:1.5px solid #f0c9d0;border-bottom:4px solid var(--red);
+    border-radius:16px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+  }
+  .footer-hero .hero-desc{font-size:clamp(.95rem,4vw,1.05rem);font-weight:700}
+  .footer-hero .unofficial{font-size:clamp(.8rem,3.4vw,.88rem)}
+  [data-theme="dark"] .footer-hero{border-color:var(--line);border-bottom-color:var(--red)}
   .panel,.live-section{scroll-margin-top:calc(var(--appbar-h) + 12px)}
   .standings{scroll-margin-top:calc(var(--appbar-h) + 12px)}
   /* ---------- Standings tab: filters + collapsible tables ---------- */
@@ -1478,7 +1486,7 @@
 </div><!-- /.pinned-head -->
 
 <!-- Category + sport filters: directly under the pinned ticker/date block,
-     above the hero, live section and match list; sticks under the date row -->
+     above the live section and match list; sticks under the date row -->
 <div class="controls" id="controlsBar">
   <div class="wrap">
     <div class="filter-row">
@@ -1492,16 +1500,6 @@
   </div>
 </div>
 
-
-<section class="hero" id="heroSection">
-  <div class="wrap">
-    <p class="hero-desc">كل ألعاب الأهلي — فريق أول وناشئين، ولايف قدم وسلة وطائرة</p>
-    <div class="unofficial" role="note">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-      <span>تطبيق جماهيري غير رسمي · كل المواعيد بتوقيت القاهرة</span>
-    </div>
-  </div>
-</section>
 
 <main class="wrap">
   <section class="live-section" id="liveSection" aria-label="مباشر الآن" hidden>
@@ -1626,6 +1624,15 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <footer>
+    <!-- Description block: moved to the very bottom of the page,
+         inside the footer, clear and always visible on every tab -->
+    <section class="hero footer-hero" id="heroSection" aria-label="عن التطبيق">
+      <p class="hero-desc">كل ألعاب الأهلي — فريق أول وناشئين، ولايف قدم وسلة وطائرة</p>
+      <div class="unofficial" role="note">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        <span>تطبيق جماهيري غير رسمي · كل المواعيد بتوقيت القاهرة</span>
+      </div>
+    </section>
     <p>المواعيد ممكن تتغير من الاتحادات والبطولات، فاتأكد من المصدر اللي تحت كل ماتش قبل ما تتحرك.</p>
     <p class="retention-note">النتائج المنتهية بتفضل ظاهرة 60 يوم، والماتشات اللي جاية بتظهر لحد 14 يوم قدام.</p>
     <p class="credit"><img data-eagle alt="شعار الأهلي" width="16" height="26" /><span class="credit-lines"><span>إعداد</span><b>كيميائي/تامر صلاح</b></span></p>
@@ -5513,15 +5520,16 @@
 
   function render(){
     /* «الجداول» and «الإعدادات» are their own tabs: the standings tables
-       and the settings panel show only there, and the hero intro, the
-       «مباشر الآن» live section, the match list and the match filters
-       all hide while either is open — each shows only its own content.
-       The hero + live section stay on the match tabs. */
+       and the settings panel show only there, and the «مباشر الآن» live
+       section, the match list and the match filters all hide while
+       either is open — each shows only its own content. The live
+       section stays on the match tabs; the description block sits in
+       the footer at the very bottom and stays visible on every tab. */
     var isTables = state.tab === "tables";
     var isSettings = state.tab === "settings";
     var isNews = state.tab === "news";
     updateDateNav();
-    heroEl.hidden = isTables || isSettings || isNews;
+    heroEl.hidden = false;
     if(isTables || isSettings || isNews) liveSectionEl.hidden = true;
     standingsEl.hidden = !isTables;
     settingsPanelEl.hidden = !isSettings;
