@@ -520,14 +520,13 @@
   @keyframes liveRing{0%{box-shadow:0 0 0 0 rgba(200,16,46,.45)}100%{box-shadow:0 0 0 9px rgba(200,16,46,0)}}
   /* Match clock: at the left end of the status row — «37'» while
      playing, «HT» between the halves, «FT» once finished (period/set
-     label for سلة/طائرة). Live/HT pulse; FT is static. Live cards
-     carry no «مباشر الآن» pill (the section header already says it,
-     and the pulsing clock says it on the card), so on phones the
-     clock row wraps under the sport legend and spans the full card
-     width with the clock alone at the far left (reclaiming the
-     chevron reserve, which only the legend row above needs).
-     Finished cards keep their outcome pill on the right with «FT»
-     at the far left. */
+     label for سلة/طائرة). Live/HT pulse; FT is static. On a live
+     card the status row sits under the sport legend and spans the
+     full card width (reclaiming the chevron reserve, which only
+     the legend row above needs): a pulsing red «مباشر» pill at the
+     right, the pulsing clock badge at the far left. Finished cards
+     keep their outcome pill on the right with «FT» at the far
+     left, and carry no «مباشر». */
   .clock-badge{
     display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;
     background:var(--red-soft);color:var(--red-deep);
@@ -537,6 +536,17 @@
     animation:liveRing 1.4s ease-out infinite;
   }
   .clock-badge .pulse-dot{background:var(--red)}
+  /* «مباشر» on a live card: solid red pill, white pulsing dot,
+     same live ring as the clock badge opposite it. */
+  .status.live{
+    display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;
+    background:#c8102e;color:#fff;
+    font-size:.9rem;line-height:1.3;padding:4px 14px;
+    animation:liveRing 1.4s ease-out infinite;
+  }
+  .summary-end.is-live{
+    flex:1 1 calc(100% + 40px);justify-content:space-between;margin-inline-end:-40px;
+  }
   .clock-badge.finished{
     background:var(--neutral-soft);color:var(--muted);
     border-color:var(--line);animation:none;
@@ -548,7 +558,7 @@
     /* Clock alone (live card, no pill): pin it to the far left. */
     .summary-end.has-clock.clock-only{justify-content:flex-end}
   }
-  @media (prefers-reduced-motion: reduce){ .pulse-dot,.live-dot,.clock-badge{animation:none} }
+  @media (prefers-reduced-motion: reduce){ .pulse-dot,.live-dot,.clock-badge,.status.live{animation:none} }
   .match.outcome-win .sum-score.ahly-score{background:var(--win-soft);color:var(--win)}
   .match.outcome-loss .sum-score.ahly-score{background:var(--loss-soft);color:var(--loss)}
   .match.outcome-draw .sum-score.ahly-score{background:var(--draw-soft);color:var(--draw)}
@@ -622,13 +632,17 @@
   }
   .bottom-nav .tab svg{flex:0 0 auto;width:27px;height:27px}
   .bottom-nav .tab[aria-selected="true"]{background:var(--red);color:#fff;box-shadow:0 5px 16px rgba(200,16,46,.35)}
+  /* Count badges: solid red with a white bold number so they read
+     at a glance; on the active (red) tab they flip to white with a
+     red number for contrast. */
   .bottom-nav .tab .cnt{
-    position:absolute;top:4px;inset-inline-end:4px;
-    background:var(--neutral-soft);color:var(--muted);
-    font-size:.6rem;font-weight:700;line-height:1.5;
-    min-width:16px;padding:0 4px;border-radius:999px;text-align:center;
+    position:absolute;top:3px;inset-inline-end:3px;
+    background:#c8102e;color:#fff;
+    font-size:.72rem;font-weight:800;line-height:1.45;
+    min-width:20px;padding:0 5px;border-radius:999px;text-align:center;
+    font-variant-numeric:tabular-nums;
   }
-  .bottom-nav .tab[aria-selected="true"] .cnt{background:rgba(255,255,255,.92);color:var(--red-deep)}
+  .bottom-nav .tab[aria-selected="true"] .cnt{background:#fff;color:#c8102e}
   .toast{bottom:calc(110px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   /* Six tabs fill the bar edge to edge — the «الإعدادات» gear tab sits at
      the inline-end (left in RTL) where the empty pocket used to be. It is
@@ -906,7 +920,7 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
         الجمعة 18 ديسمبر 2026
       </span>
-      <span class="hero-meta">آخر تحديث 3:15 عصرًا</span>
+      <span class="hero-meta">آخر تحديث 3:27 عصرًا</span>
     </div>
     <p class="hero-sub">مواعيد ونتائج ماتشات الأهلي في كل الألعاب — فريق أول وناشئين، ولايف لماتشات القدم والسلة والطائرة.</p>
     <div class="unofficial" role="note">
@@ -1095,7 +1109,7 @@
 
   <footer>
     <p>المواعيد ممكن تتغير من الاتحادات والبطولات، فاتأكد من المصدر اللي تحت كل ماتش قبل ما تتحرك.</p>
-    <p>ماتشات الأهلي — تطبيق جماهيري غير رسمي · آخر تحديث: الجمعة 18 ديسمبر 2026، 3:15 عصرًا بتوقيت القاهرة</p>
+    <p>ماتشات الأهلي — تطبيق جماهيري غير رسمي · آخر تحديث: الجمعة 18 ديسمبر 2026، 3:27 عصرًا بتوقيت القاهرة</p>
     <p class="credit"><img data-eagle alt="" width="30" height="30" /><span>إعداد وتطوير: <b>تامر صلاح</b></span></p>
   </footer>
 </main>
@@ -1133,7 +1147,7 @@
 <script type="application/json" id="ahly-data">
 {
   "schemaVersion": 1,
-  "lastUpdatedISO": "2026-12-18T15:15:00+02:00",
+  "lastUpdatedISO": "2026-12-18T15:27:00+02:00",
   "timezone": "Africa/Cairo",
   "live": {
     "sports": [
@@ -1564,12 +1578,12 @@
       "broadcast": null,
       "status": "live",
       "score": {
-        "home": 1,
+        "home": 4,
         "away": 0
       },
       "live": {
-        "label": "الشوط الأول · الدقيقة 37",
-        "minute": 37,
+        "label": "الشوط الأول · الدقيقة 45+",
+        "minute": 45,
         "source": "https://pulselivescore.com/match/al-ahly-fc-women-vs-al-mokawloon-al-arab-sc-women-2026-12-18/"
       },
       "lineup": {
@@ -2232,7 +2246,47 @@
       "body": "نادين غازي سجلت للأهلي من ركلة جزاء في الدقيقة 13' — الأهلي × المقاولون العرب، الدوري سيدات — الجولة 14",
       "timeISO": "2026-12-18T15:06:00+02:00",
       "team": "ahly",
-      "scorer": "نادين غازي"
+      "scorer": "نادين غازي",
+      "minute": 13
+    },
+    {
+      "id": "women-contractors-goal-2",
+      "type": "goal",
+      "fixtureId": "women-contractors",
+      "sport": "football",
+      "category": "first",
+      "title": "هدف! الأهلي 2 - 0 المقاولون العرب",
+      "body": "كرة قدم سيدات: الأهلي × المقاولون العرب — نور يوسف سجلت للأهلي في الدقيقة 37' — الدوري — الجولة 14",
+      "timeISO": "2026-12-18T15:27:00+02:00",
+      "team": "ahly",
+      "scorer": "نور يوسف",
+      "minute": 37
+    },
+    {
+      "id": "women-contractors-goal-3",
+      "type": "goal",
+      "fixtureId": "women-contractors",
+      "sport": "football",
+      "category": "first",
+      "title": "هدف! الأهلي 3 - 0 المقاولون العرب",
+      "body": "كرة قدم سيدات: الأهلي × المقاولون العرب — كاثرين ناجاديا سجلت للأهلي في الدقيقة 41' — الدوري — الجولة 14",
+      "timeISO": "2026-12-18T15:27:00+02:00",
+      "team": "ahly",
+      "scorer": "كاثرين ناجاديا",
+      "minute": 41
+    },
+    {
+      "id": "women-contractors-goal-4",
+      "type": "goal",
+      "fixtureId": "women-contractors",
+      "sport": "football",
+      "category": "first",
+      "title": "هدف! الأهلي 4 - 0 المقاولون العرب",
+      "body": "كرة قدم سيدات: الأهلي × المقاولون العرب — لولو نصر سجلت للأهلي في الدقيقة 44' — الدوري — الجولة 14",
+      "timeISO": "2026-12-18T15:27:00+02:00",
+      "team": "ahly",
+      "scorer": "لولو نصر",
+      "minute": 44
     },
     {
       "id": "women-pyramids-start",
@@ -3237,11 +3291,12 @@
       tournament:"الدوري — الجولة 14",
       home:"الأهلي", away:"المقاولون العرب",
       date:"2026-12-18", dateLabel:"الجمعة 18 ديسمبر 2026", time:"2:30 ظهرًا",
-      venue:"ملعب النادي بالقاهرة الجديدة", status:"live", score:"1 - 0", liveLabel:"الشوط الأول · الدقيقة 37",
+      venue:"ملعب النادي بالقاهرة الجديدة", status:"live", score:"4 - 0", liveLabel:"الشوط الأول · الدقيقة 45+",
       startISO:"2026-12-18T14:30:00+02:00",
       details:{kind:"scorers", title:"مسجلو الأهداف", groups:[
         {team:"أهداف الأهلي", ahly:true, goals:[
-          ["نادين غازي","13'","ركلة جزاء"]
+          ["نادين غازي","13'","ركلة جزاء"],["نور يوسف","37'"],
+          ["كاثرين ناجاديا","41'"],["لولو نصر","44'"]
         ]}
       ]},
       detailsSource:"https://pulselivescore.com/match/al-ahly-fc-women-vs-al-mokawloon-al-arab-sc-women-2026-12-18/",
@@ -3747,9 +3802,11 @@
   }
 
   function statusPill(m){
-    /* Live matches get no pill: the «مباشر الآن» section header and
-       the pulsing clock badge on the card already say it — a third
-       red «مباشر الآن» on every live card was just repetition. */
+    /* Live matches get a pulsing «مباشر» pill (not «مباشر الآن» —
+       the section header already says that in full) at the right
+       of the status row, opposite the clock badge at the left. */
+    if(m.status === "live")
+      return '<span class="status live"><span class="pulse-dot" aria-hidden="true"></span>مباشر</span>';
     if(m.status === "achievement") return '<span class="status achievement">إنجاز</span>';
     if(m.status === "finished"){
       if(m.outcome === "win") return '<span class="status win">فوز</span>';
@@ -3954,7 +4011,7 @@
       +       genderBadgeHTML(m)
       +       '<span class="cat-badge'+(catOf(m) === "youth" ? " youth" : "")+'">'+esc(legendCatLabel(m))+'</span></span>'
       +     (pill || clock
-          ? '<span class="summary-end'+(clock ? " has-clock" : "")+(clock && !pill ? " clock-only" : "")+'">'+pill+clockBadgeHTML(clock)+'</span>'
+          ? '<span class="summary-end'+(clock ? " has-clock" : "")+(m.status === "live" ? " is-live" : "")+(clock && !pill ? " clock-only" : "")+'">'+pill+clockBadgeHTML(clock)+'</span>'
           : '')
       +   '</span>'
       +   '<span class="chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>'
