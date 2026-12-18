@@ -92,7 +92,7 @@
   }
   .cd-kicker{display:block;font-size:.85rem;font-weight:700;color:var(--red)}
   .cd-title{display:block;font-size:1.15rem;font-weight:700;margin:2px 0}
-  .cd-when{display:block;color:var(--muted);font-weight:600;font-size:.94rem}
+  .cd-when{display:block;color:var(--muted);font-weight:600;font-size:.94rem;text-wrap:balance}
   .cd-body{
     display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
     transition:grid-template-rows .34s ease,opacity .28s ease,visibility 0s linear .34s;
@@ -181,19 +181,20 @@
     display:block;margin-top:10px;font-size:1.14rem;font-weight:700;line-height:1.4;
     font-family:"El Messiri","IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;
   }
-  .summary-title .ahly-name{color:var(--red)}
+  .summary-title .ahly-name{color:var(--red);padding-inline-end:.08em}
   .summary-title .sum-score{
     direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;
     background:var(--neutral-soft);border-radius:9px;padding:0 9px;margin:0 2px;
     display:inline-block;min-width:34px;text-align:center;
   }
   .summary-title .sum-score.ahly-score{background:var(--red-soft);color:var(--red-deep)}
-  .summary-title .sum-vs{color:var(--muted);font-size:.92rem;font-weight:700;margin:0 4px}
+  .summary-title .sum-vs{color:var(--muted);font-size:.92rem;font-weight:700;margin:0 7px}
   .summary-when{
-    display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;justify-content:space-between;
+    display:flex;flex-wrap:nowrap;gap:2px 12px;align-items:center;justify-content:space-between;
     margin-top:4px;color:var(--muted);font-weight:700;font-size:.9rem;
   }
-  .summary-hint{color:var(--red);font-size:.84rem;white-space:nowrap}
+  .summary-when .when-text{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .summary-hint{color:var(--red);font-size:.84rem;white-space:nowrap;flex:0 0 auto}
   .match-body{
     display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
     transition:grid-template-rows .34s ease,opacity .28s ease,visibility 0s linear .34s;
@@ -542,6 +543,9 @@
   .period .pair{font-size:1.02rem}
   .section-head{margin:18px 0 10px}
   @media (max-width:420px){
+    .summary-when{font-size:.82rem;gap:2px 8px}
+    .summary-hint{font-size:.8rem}
+    .cd-when{font-size:.88rem}
     .side-score{font-size:1.65rem;min-width:54px;padding:3px 11px}
     .summary-title .sum-score{font-size:1.18rem;min-width:38px;padding:1px 9px}
     .sport-ico{width:40px;height:40px}
@@ -3540,7 +3544,7 @@
         + '<bdi class="sum-score'+(m.away==="الأهلي"?" ahly-score":"")+'">'+esc((parts[1]||"").trim())+'</bdi> '
         + awayName;
     }
-    return homeName + '<span class="sum-vs">ضد</span>' + awayName;
+    return homeName + ' <span class="sum-vs">ضد</span> ' + awayName;
   }
 
   function cardHTML(m, ctx){
@@ -3619,8 +3623,8 @@
     }
     foot += '</span>';
 
-    var when = esc(m.dateLabel)
-      + (m.time ? ' · ' + esc(m.time) + ' بتوقيت القاهرة'
+    var when = esc(m.dateLabel.replace(/\s+\d{4}$/, ""))
+      + (m.time ? ' · ' + esc(m.time)
          : m.timeNote ? ' · ' + esc(m.timeNote) : '')
       + (m.status === "live" && m.liveLabel ? ' · ' + esc(m.liveLabel) : '');
     return '<article class="match'+(open ? " open" : "")+(m.outcome ? " outcome-"+esc(m.outcome) : "")+'" data-match-card="'+esc(m.id)+'" data-sport="'+esc(m.sport)+'">'
@@ -3637,7 +3641,7 @@
       +     '</span>'
       +   '</span>'
       +   '<span class="summary-title">'+summaryTitleHTML(m)+'</span>'
-      +   '<span class="summary-when"><span>'+when+'</span>'
+      +   '<span class="summary-when"><span class="when-text">'+when+'</span>'
       +     '<span class="summary-hint">'+(open ? "اقفل التفاصيل" : "افتح التفاصيل")+'</span></span>'
       + '</button>'
       + '<div class="match-body" id="'+esc(bodyId)+'"'+(open ? "" : ' inert aria-hidden="true"')+'>'
