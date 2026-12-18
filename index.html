@@ -536,10 +536,11 @@
 
   #matchesHead{scroll-margin-top:calc(var(--appbar-h) + var(--controls-h) + 10px)}
 
-  /* Sticky compact filter bar (category, sport rail) */
+  /* Sticky compact filter bar (category, sport rail): sits directly
+     under the pinned ticker/date block, above the live section */
   .controls{
     position:sticky;top:var(--appbar-h);z-index:30;
-    margin-top:14px;padding:10px 0;
+    margin-top:0;padding:10px 0;
     box-shadow:0 8px 18px rgba(60,10,20,.05);
   }
   .filter-row{display:block}
@@ -1476,6 +1477,21 @@
 </div>
 </div><!-- /.pinned-head -->
 
+<!-- Category + sport filters: directly under the pinned ticker/date block,
+     above the hero, live section and match list; sticks under the date row -->
+<div class="controls" id="controlsBar">
+  <div class="wrap">
+    <div class="filter-row">
+      <div class="cat-filters" id="catFilters" role="group" aria-label="فلترة حسب الفئة">
+        <button type="button" class="cat-tab" data-cat="all" aria-pressed="true">الكل</button>
+        <button type="button" class="cat-tab" data-cat="first" aria-pressed="false">فريق أول</button>
+        <button type="button" class="cat-tab" data-cat="youth" aria-pressed="false" aria-label="ناشئين وناشئات">ناشئين</button>
+      </div>
+    </div>
+    <div class="filters" id="sportFilters" aria-label="فلترة حسب اللعبة"></div>
+  </div>
+</div>
+
 
 <section class="hero" id="heroSection">
   <div class="wrap">
@@ -1526,19 +1542,6 @@
   </section>
 
 </main>
-
-<div class="controls" id="controlsBar">
-  <div class="wrap">
-    <div class="filter-row">
-      <div class="cat-filters" id="catFilters" role="group" aria-label="فلترة حسب الفئة">
-        <button type="button" class="cat-tab" data-cat="all" aria-pressed="true">الكل</button>
-        <button type="button" class="cat-tab" data-cat="first" aria-pressed="false">فريق أول</button>
-        <button type="button" class="cat-tab" data-cat="youth" aria-pressed="false" aria-label="ناشئين وناشئات">ناشئين</button>
-      </div>
-    </div>
-    <div class="filters" id="sportFilters" aria-label="فلترة حسب اللعبة"></div>
-  </div>
-</div>
 
 <main class="wrap">
   <div class="section-head" id="matchesHead">
