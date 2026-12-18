@@ -76,7 +76,6 @@
   .hero .wrap{display:flex;flex-direction:column;gap:12px}
   .hero-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
   h1{color:var(--red-deep);margin:0;font-size:clamp(2rem,7vw,3rem);font-weight:700;line-height:1.15;letter-spacing:0}
-  .hero-sub{margin:0;font-size:1.02rem;font-weight:600;color:#4a3439}
   .date-chip{
     display:inline-flex;align-items:center;gap:7px;
     background:#fff;border:1px solid #f0c9d0;color:var(--red-deep);
@@ -313,7 +312,7 @@
     background:repeating-linear-gradient(115deg,rgba(255,77,109,.05) 0 14px,transparent 14px 28px),
       linear-gradient(150deg,#221a1e 0%,#2e161d 58%,#3a1a22 100%);
   }
-  [data-theme="dark"] .hero-sub,[data-theme="dark"] .unofficial{color:var(--ink)}
+  [data-theme="dark"] .unofficial{color:var(--ink)}
   [data-theme="dark"] .unofficial{background:none;border:0;color:var(--muted)}
   [data-theme="dark"] .date-chip{background:var(--card);border-color:var(--line)}
   [data-theme="dark"] .tab[aria-selected="true"],[data-theme="dark"] .chip[aria-pressed="true"],
@@ -426,10 +425,10 @@
   }
 
   /* Slim hero under the app bar: one compact row (date pill right,
-     «آخر تحديث» left in small muted text), then a single small
-     description line and a single tiny disclaimer line — no tall
-     striped block. Shown on match tabs only (hidden in
-     الإعدادات/الجداول by the tab logic). */
+     «آخر تحديث» left in small muted text), then a single tiny
+     disclaimer line — no description line, no tall striped block.
+     Shown on match tabs only (hidden in الإعدادات/الجداول by the
+     tab logic). */
   .hero{
     background:linear-gradient(150deg,#fff 0%,#fff5f6 60%,#ffe9ec 100%);
     padding:8px 0 7px;border-bottom-width:3px;
@@ -440,10 +439,6 @@
   .hero-meta{
     margin-inline-start:auto;white-space:nowrap;
     font-size:.72rem;line-height:1.4;color:var(--muted);font-weight:600;
-  }
-  .hero-sub{
-    font-size:clamp(.72rem,3.3vw,.86rem);line-height:1.45;font-weight:600;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   .unofficial{
     background:none;border:0;border-radius:0;padding:0;
@@ -937,7 +932,6 @@
       </span>
       <span class="hero-meta">آخر تحديث 4:09 عصرًا</span>
     </div>
-    <p class="hero-sub">كل ألعاب الأهلي — فريق أول وناشئين، ولايف قدم وسلة وطائرة</p>
     <div class="unofficial" role="note">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
       <span>تطبيق جماهيري غير رسمي · كل المواعيد بتوقيت القاهرة</span>
