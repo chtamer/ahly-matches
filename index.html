@@ -987,8 +987,14 @@
   .news-card.flash{border-color:var(--red);box-shadow:0 0 0 2px var(--red-soft),var(--shadow)}
   .news-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
   .news-source{font-size:.8rem;font-weight:700;background:var(--red-soft);color:var(--red-deep);padding:2px 11px;border-radius:999px;white-space:nowrap}
-  .news-scope{font-size:.8rem;font-weight:700;background:var(--neutral-soft);color:var(--muted);padding:2px 11px;border-radius:999px;white-space:nowrap}
-  .news-scope.global{background:var(--gold-soft);color:var(--ink)}
+  /* Scope + sport coloured like the main page: مصري green, عالمي gold,
+     and the sport reuses the match-card legend (.sport-tag/.sport-ico
+     with its per-sport colour + ♂/♀ badge), just a touch smaller. */
+  .news-scope{font-size:.8rem;font-weight:700;background:var(--green-soft);color:var(--green);padding:2px 11px;border-radius:999px;white-space:nowrap}
+  .news-scope.global{background:var(--gold-soft);color:var(--amber)}
+  .news-sport{gap:7px}
+  .news-sport .sport-ico{width:36px;height:36px;border-radius:11px}
+  .news-sport .gender-badge{width:24px;height:24px}
   .news-time{margin-inline-start:auto;color:var(--muted);font-weight:700;font-size:.82rem;white-space:nowrap}
   .news-title{
     margin:0 0 6px;font-size:1.13rem;font-weight:700;line-height:1.5;
@@ -1091,7 +1097,7 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
         الجمعة 18 ديسمبر 2026
       </span>
-      <span class="hero-meta">آخر تحديث 5:35 عصرًا</span>
+      <span class="hero-meta">آخر تحديث 5:40 عصرًا</span>
     </div>
     <p class="hero-desc">كل ألعاب الأهلي — فريق أول وناشئين، ولايف قدم وسلة وطائرة</p>
     <div class="unofficial" role="note">
@@ -1297,7 +1303,7 @@
 <script type="application/json" id="ahly-data">
 {
   "schemaVersion": 1,
-  "lastUpdatedISO": "2026-12-18T17:35:00+02:00",
+  "lastUpdatedISO": "2026-12-18T17:40:00+02:00",
   "timezone": "Africa/Cairo",
   "live": {
     "sports": [
@@ -1435,16 +1441,12 @@
       "venue": "صالة الشرقية للدخان",
       "broadcast": "يوتيوب الاتحاد المصري لكرة السلة (بث مباشر)",
       "broadcastSource": "https://www.youtube.com/watch?v=v3PGtDPAGMI",
-      "status": "live",
+      "status": "finished",
       "score": {
-        "home": 95,
-        "away": 54
+        "home": 102,
+        "away": 59
       },
-      "live": {
-        "label": "الفترة الرابعة · آخر نتيجة موثقة 95 - 54",
-        "period": 4,
-        "source": "https://www.youtube.com/watch?v=v3PGtDPAGMI"
-      },
+      "live": null,
       "lineup": null
     },
     {
@@ -3289,6 +3291,16 @@
       "title": "نهاية الفترة الثانية: الأهلي 56 – 31 الأوليمبي",
       "body": "كرة سلة رجال: الأهلي × الأوليمبي — نهاية الفترة الثانية (استراحة بين الشوطين) بالنتيجة التراكمية الأهلي 56 – 31 الأوليمبي — دوري أليانز الممتاز (دوري السوبر) — المجموعة الثانية، الجولة الأولى",
       "timeISO": "2026-12-18T16:58:00+02:00"
+    },
+    {
+      "id": "bball-allianz-olympi-final",
+      "type": "final",
+      "fixtureId": "bball-allianz-olympi",
+      "sport": "basketball",
+      "category": "first",
+      "title": "انتهى الماتش: الأهلي 102 – 59 الأوليمبي",
+      "body": "كرة سلة رجال: الأهلي × الأوليمبي — النتيجة النهائية الأهلي 102 – 59 الأوليمبي — دوري أليانز الممتاز (دوري السوبر) — المجموعة الثانية، الجولة الأولى",
+      "timeISO": "2026-12-18T17:40:00+02:00"
     }
   ]
 }
@@ -3370,8 +3382,7 @@
       tournament:"دوري أليانز الممتاز (دوري السوبر) — المجموعة الثانية، الجولة الأولى",
       home:"الأهلي", away:"الأوليمبي",
       date:"2026-12-18", dateLabel:"الجمعة 18 ديسمبر 2026", time:"4:00 عصرًا",
-      venue:"صالة الشرقية للدخان", status:"live", score:"95 - 54", liveLabel:"الفترة الرابعة · آخر نتيجة موثقة 95 - 54",
-      live:{label:"الفترة الرابعة · آخر نتيجة موثقة 95 - 54", period:4, source:"https://www.youtube.com/watch?v=v3PGtDPAGMI"},
+      venue:"صالة الشرقية للدخان", status:"finished", score:"102 - 59", outcome:"win",
       startISO:"2026-12-18T16:00:00+02:00",
       broadcast:"يوتيوب الاتحاد المصري لكرة السلة (بث مباشر)",
       broadcastSource:"https://www.youtube.com/watch?v=v3PGtDPAGMI",
@@ -4664,13 +4675,46 @@
   var newsListEl = document.getElementById("newsList");
   var newsEmptyEl = document.getElementById("newsEmpty");
   var newsCountEl = document.getElementById("newsCount");
+  /* News sport shown exactly like the main-page card legend: the
+     per-sport coloured icon square + sport name + ♂/♀ badge. News
+     items carry only sportLabel, so the sport key is read from it
+     (a future sport/team field, when present, wins). */
+  function newsSportHTML(n){
+    var label = n.sportLabel || "";
+    if(!label && !n.sport) return "";
+    var key = n.sport || "";
+    if(!key){
+      if(/تنس الطاولة|تنس طاولة/.test(label)) key = "tabletennis";
+      else if(/طائرة/.test(label)) key = "volleyball";
+      else if(/سلة/.test(label)) key = "basketball";
+      else if(/كرة يد|كرة اليد/.test(label)) key = "handball";
+      else if(/كرة قدم|كرة القدم|قدم/.test(label)) key = "football";
+      else if(/كاراتيه/.test(label)) key = "karate";
+      else if(/إسكواش|اسكواش/.test(label)) key = "squash";
+      else if(/جماعية|ألعاب|سباحة|جمباز|قوى/.test(label)) key = "other";
+      else key = "all";
+    }
+    var team = n.team || "";
+    var name = label;
+    if(!team){
+      if(/رجال وسيدات|رجال وآنسات/.test(label)) team = "رجال وسيدات";
+      else if(/سيدات|ناشئات/.test(label)) team = /ناشئات/.test(label) ? "ناشئات" : "سيدات";
+      else if(/رجال|ناشئين|ناشئون|شباب/.test(label)) team = /رجال/.test(label) ? "رجال" : "ناشئين";
+      if(team) name = label.replace(/\s*(رجال وسيدات|رجال وآنسات|سيدات|ناشئات|رجال|ناشئين|ناشئون|شباب)\s*/g, " ").trim() || label;
+    }
+    return '<span class="sport-tag news-sport" data-sport="' + esc(key) + '">'
+      + '<span class="sport-ico">' + ballIcon(key, 21) + '</span>'
+      + esc(name)
+      + (team ? genderBadgeHTML({team: team}) : '')
+      + '</span>';
+  }
   function newsCardHTML(n){
     var extIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4 11 13M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/></svg>';
     return '<article class="news-card" id="news-' + esc(n.id) + '">'
       + '<div class="news-meta"><span class="news-source">' + esc(n.source) + '</span>'
       + '<span class="news-scope' + (n.scope === "global" ? " global" : "") + '">'
       + (n.scope === "global" ? "موقع عالمي" : "موقع مصري") + '</span>'
-      + (n.sportLabel ? '<span class="news-scope">' + esc(n.sportLabel) + '</span>' : '')
+      + newsSportHTML(n)
       + (n.publishedLabel ? '<span class="news-time">' + esc(n.publishedLabel) + '</span>' : '')
       + '</div>'
       + '<h3 class="news-title">' + esc(n.title) + '</h3>'
