@@ -161,6 +161,7 @@
   .section-head .n{color:var(--muted);font-weight:700;font-size:.92rem}
   .list{display:flex;flex-direction:column;gap:12px;padding-bottom:8px}
   .match{
+    position:relative;
     background:var(--card);border:1px solid var(--line);border-radius:18px;
     box-shadow:var(--shadow);padding:16px;
   }
@@ -169,13 +170,25 @@
     display:block;width:100%;text-align:start;background:transparent;border:0;
     padding:0;color:inherit;border-radius:12px;
   }
-  .summary-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  /* Expand control: one arrow in a rounded square at the card's
+     top-left corner (physical left, the inline-end in RTL). The
+     legend/status row reserves space for it so nothing slides
+     underneath; the whole card header still toggles on tap. */
+  .summary-top{
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+    padding-inline-end:40px;
+  }
   .summary-end{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto}
   .chevron{
-    width:30px;height:30px;border-radius:50%;background:var(--red-soft);color:var(--red);
+    width:32px;height:32px;border-radius:9px;background:var(--red-soft);color:var(--red);
+    border:1.5px solid var(--red);
     display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
     transition:transform .3s ease;
   }
+  .match .chevron{position:absolute;top:12px;left:12px;z-index:1}
+  /* «أقرب ماتش جاي»: the square sits in the kicker row itself,
+     already at the top-left, so no reserved space is needed. */
+  .countdown .summary-top{padding-inline-end:0}
   .match.open .chevron,.countdown.open .chevron{transform:rotate(180deg)}
   .summary-title{
     display:block;margin-top:10px;font-size:1.14rem;font-weight:700;line-height:1.4;
@@ -194,7 +207,6 @@
     margin-top:4px;color:var(--muted);font-weight:700;font-size:.9rem;
   }
   .summary-when .when-text{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .summary-hint{color:var(--red);font-size:.84rem;white-space:nowrap;flex:0 0 auto}
   .match-body{
     display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
     transition:grid-template-rows .34s ease,opacity .28s ease,visibility 0s linear .34s;
@@ -544,14 +556,12 @@
     padding:1px 11px;min-width:42px;border-radius:10px;vertical-align:-3px;
   }
   .summary-when{margin-top:3px;font-size:.87rem}
-  .chevron{width:28px;height:28px}
   .status{padding:4px 11px}
   .side-score{font-size:2rem;min-width:62px;padding:4px 15px;border-radius:14px}
   .period .pair{font-size:1.02rem}
   .section-head{margin:18px 0 10px}
   @media (max-width:420px){
     .summary-when{font-size:.82rem;gap:2px 8px}
-    .summary-hint{font-size:.8rem}
     .cd-when{font-size:.88rem}
     .side-score{font-size:1.65rem;min-width:54px;padding:3px 11px}
     .summary-title .sum-score{font-size:1.18rem;min-width:38px;padding:1px 9px}
@@ -934,7 +944,6 @@
       <span class="summary-top">
         <span class="cd-kicker">أقرب ماتش جاي</span>
         <span class="summary-end">
-          <span class="summary-hint" id="nearestHint">افتح التفاصيل</span>
           <span class="chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
         </span>
       </span>
@@ -3770,13 +3779,11 @@
       +       esc(m.sportLabel)
       +       (catOf(m) === "youth" ? '' : ' <span class="team-tag">· '+esc(m.team)+'</span>')
       +       ' <span class="cat-badge'+(catOf(m) === "youth" ? " youth" : "")+'">'+esc(catLabelOf(m))+'</span></span>'
-      +     '<span class="summary-end">'+statusPill(m)
-      +       '<span class="chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>'
-      +     '</span>'
+      +     '<span class="summary-end">'+statusPill(m)+'</span>'
       +   '</span>'
+      +   '<span class="chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>'
       +   '<span class="summary-title">'+summaryTitleHTML(m)+'</span>'
-      +   '<span class="summary-when"><span class="when-text">'+when+'</span>'
-      +     '<span class="summary-hint">'+(open ? "اقفل التفاصيل" : "افتح التفاصيل")+'</span></span>'
+      +   '<span class="summary-when"><span class="when-text">'+when+'</span></span>'
       + '</button>'
       + '<div class="match-body" id="'+esc(bodyId)+'"'+(open ? "" : ' inert aria-hidden="true"')+'>'
       +   '<div class="match-body-inner">'
@@ -3807,7 +3814,6 @@
       card.classList.toggle("open", open);
       var btn = card.querySelector("[data-toggle]");
       var body = card.querySelector(".match-body");
-      var hint = card.querySelector(".summary-hint");
       if(btn){
         btn.setAttribute("aria-expanded", open ? "true" : "false");
         btn.setAttribute("aria-label",
@@ -3818,7 +3824,6 @@
         if(open){ body.removeAttribute("inert"); body.removeAttribute("aria-hidden"); }
         else { body.setAttribute("inert", ""); body.setAttribute("aria-hidden", "true"); }
       }
-      if(hint) hint.textContent = open ? "اقفل التفاصيل" : "افتح التفاصيل";
     });
     refreshToggleAll();
   }
@@ -4102,7 +4107,6 @@
   var nearestSection = document.getElementById("nearestSection");
   var nearestToggle = document.getElementById("nearestToggle");
   var nearestBody = document.getElementById("nearestBody");
-  var nearestHint = document.getElementById("nearestHint");
   nearestToggle.addEventListener("click", function(){
     var open = !nearestSection.classList.contains("open");
     nearestSection.classList.toggle("open", open);
@@ -4111,7 +4115,6 @@
       (open ? "اقفل" : "افتح") + " تفاصيل أقرب ماتش جاي");
     if(open){ nearestBody.removeAttribute("inert"); nearestBody.removeAttribute("aria-hidden"); }
     else { nearestBody.setAttribute("inert", ""); nearestBody.setAttribute("aria-hidden", "true"); }
-    nearestHint.textContent = open ? "اقفل التفاصيل" : "افتح التفاصيل";
   });
 
   /* ---------- Live section (first team: football / basketball / volleyball) ----------
