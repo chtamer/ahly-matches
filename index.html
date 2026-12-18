@@ -1040,18 +1040,18 @@
 
 <main class="wrap">
   <div class="date-nav" id="dateNav" aria-label="التنقل بين الأيام">
-    <button type="button" class="date-step" id="prevDayBtn" aria-label="اليوم اللي قبله">
+    <button type="button" class="date-step" id="prevDayBtn" aria-label="امبارح">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-      اللي قبله
+      امبارح
     </button>
     <div class="date-pick">
       <span class="date-pick-label"><span id="selectedDateLabel">الجمعة 18 ديسمبر 2026</span><span class="date-rel" id="selectedDateRel">النهاردة</span></span>
       <label class="sr-only" for="dateInput">اختار التاريخ</label>
       <input class="date-input" id="dateInput" type="date" dir="ltr" value="2026-12-18" aria-label="اختار التاريخ" />
     </div>
-    <button type="button" class="date-step" id="nextDayBtn" aria-label="اليوم اللي بعده">
+    <button type="button" class="date-step" id="nextDayBtn" aria-label="بكرة">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
-      اللي بعده
+      بكرة
     </button>
     <button type="button" class="back-today" id="backTodayBtn" hidden>ارجع للنهاردة</button>
   </div>
@@ -3895,9 +3895,9 @@
     dateInputEl.setAttribute("aria-label",
       "اختار التاريخ، المعروض دلوقتي " + formatDateAr(state.date, true));
     prevDayBtn.setAttribute("aria-label",
-      "اليوم اللي قبله: " + formatDateAr(shiftISODate(state.date, -1), true));
+      "امبارح: " + formatDateAr(shiftISODate(state.date, -1), true));
     nextDayBtn.setAttribute("aria-label",
-      "اليوم اللي بعده: " + formatDateAr(shiftISODate(state.date, 1), true));
+      "بكرة: " + formatDateAr(shiftISODate(state.date, 1), true));
     backTodayBtn.hidden = state.date === TODAY;
   }
   function setSelectedDate(iso){
@@ -4310,7 +4310,7 @@
         emptyTitleEl.textContent = "مفيش ماتشات مسجلة في اليوم ده";
         emptyDescEl.textContent = "مفيش ماتشات للأهلي مسجلة عندنا يوم "
           + formatDateAr(state.date, true)
-          + ". جرّب اليوم اللي قبله أو اللي بعده بالأسهم اللي فوق، أو اختار تاريخ تاني.";
+          + ". جرّب «امبارح» أو «بكرة» بالأسهم اللي فوق، أو اختار تاريخ تاني.";
         resetMode = "today";
         resetBtnEl.textContent = "شوف ماتشات النهاردة";
       } else if(state.tab === "today"){
