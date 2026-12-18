@@ -44,7 +44,7 @@
     line-height:1.55;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
-  h1,h2,.cd-title,.section-head h2{
+  h1,h2,.section-head h2{
     font-family:"El Messiri","IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;
     letter-spacing:0;
   }
@@ -79,41 +79,6 @@
   .unofficial svg{flex:0 0 auto;margin-top:3px}
   .hero-meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.9rem;color:var(--muted);font-weight:600}
 
-  /* ---------- Countdown ---------- */
-  .countdown{
-    margin-top:16px;background:var(--card);border:1px solid var(--line);
-    border-radius:18px;box-shadow:var(--shadow);padding:16px;
-  }
-  /* «أقرب ماتش جاي» is collapsed by default like every match card:
-     compact summary only, countdown + note expand on tap. */
-  .cd-summary{
-    display:block;width:100%;text-align:start;background:transparent;border:0;
-    padding:0;color:inherit;border-radius:12px;
-  }
-  .cd-kicker{display:block;font-size:.85rem;font-weight:700;color:var(--red)}
-  .cd-title{display:block;font-size:1.15rem;font-weight:700;margin:2px 0}
-  .cd-when{display:block;color:var(--muted);font-weight:600;font-size:.94rem;text-wrap:balance}
-  .cd-body{
-    display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
-    transition:grid-template-rows .34s ease,opacity .28s ease,visibility 0s linear .34s;
-  }
-  .countdown.open .cd-body{
-    grid-template-rows:1fr;opacity:1;visibility:visible;
-    transition:grid-template-rows .34s ease,opacity .28s ease;
-  }
-  .cd-body-inner{
-    overflow:hidden;min-height:0;
-    display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;
-  }
-  .cd-body-inner > :first-child{margin-top:14px}
-  .cd-boxes{display:flex;gap:8px}
-  .cd-box{
-    background:var(--red-soft);border:1px solid var(--line);border-radius:14px;
-    min-width:62px;padding:8px 6px;text-align:center;
-  }
-  .cd-box .v{font-size:1.55rem;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--red-deep)}
-  .cd-box .u{font-size:.75rem;font-weight:700;color:var(--muted)}
-  .cd-note{width:100%;font-size:.82rem;color:var(--muted);font-weight:600;margin:0}
 
   /* ---------- Controls ---------- */
   .controls{
@@ -195,10 +160,7 @@
     transition:transform .3s ease;
   }
   .match .chevron{position:absolute;top:12px;left:12px;z-index:1}
-  /* «أقرب ماتش جاي»: the square sits in the kicker row itself,
-     already at the top-left, so no reserved space is needed. */
-  .countdown .summary-top{padding-inline-end:0}
-  .match.open .chevron,.countdown.open .chevron{transform:rotate(180deg)}
+  .match.open .chevron{transform:rotate(180deg)}
   .summary-title{
     display:block;margin-top:10px;font-size:1.14rem;font-weight:700;line-height:1.4;
     font-family:"El Messiri","IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;
@@ -401,7 +363,6 @@
     padding:12px 18px;border-radius:14px;box-shadow:var(--shadow);max-width:520px;margin:0 auto;
   }
   @media (max-width:420px){
-    .cd-box{min-width:54px}
     .tab{font-size:.82rem}
   }
 
@@ -464,8 +425,6 @@
     align-items:center;gap:5px;
   }
   .unofficial svg{margin-top:0}
-  .countdown{padding:14px 16px}
-  .cd-box .v{font-size:1.7rem}
   .panel,.live-section{scroll-margin-top:calc(var(--appbar-h) + 12px)}
   .standings{scroll-margin-top:calc(var(--appbar-h) + 12px)}
   #matchesHead{scroll-margin-top:calc(var(--appbar-h) + var(--controls-h) + 10px)}
@@ -532,7 +491,6 @@
   .section-head{margin:18px 0 10px}
   @media (max-width:420px){
     .summary-when{font-size:.82rem;gap:2px 8px}
-    .cd-when{font-size:.88rem}
     .summary-title .sum-score{font-size:1.18rem;min-width:38px;padding:1px 9px}
     .sport-ico{width:40px;height:40px}
   }
@@ -587,31 +545,6 @@
   .summary-title .sum-headline{
     flex:1 1 auto;text-align:center;white-space:normal;overflow-wrap:break-word;
   }
-  /* «أقرب ماتش جاي»: the sport/team legend sits on its own line,
-     styled exactly like a match card's legend (sport icon + label +
-     team + category chip), and below it the match line uses the
-     same layout as the cards — balanced side columns with the ×
-     exactly in the center, «الأهلي» in red centered in its column
-     like the opponent, whose name wraps in full within
-     that column under itself. */
-  .cd-legend{display:flex;margin-top:10px}
-  .cd-title{
-    display:flex;align-items:center;gap:8px;
-    white-space:normal;overflow:visible;text-overflow:clip;
-    line-height:1.45;margin-top:8px;
-  }
-  .cd-title .cd-name{
-    flex:1 1 0;min-width:0;
-    white-space:normal;overflow:visible;text-overflow:clip;
-    overflow-wrap:break-word;
-  }
-  .cd-title .cd-home{text-align:center}
-  .cd-title .cd-away{text-align:center}
-  .cd-title .ahly-name{color:var(--red);white-space:nowrap}
-  .cd-title .cd-vs{
-    flex:0 0 auto;margin:0;white-space:nowrap;
-    color:var(--muted);font-size:.92rem;font-weight:700;
-  }
   /* Foreign opponent: flag + country name on a small muted line
      under the opponent's name, centered within its column. */
   .opp-country{
@@ -624,8 +557,6 @@
   @media (max-width:420px){
     .summary-title{gap:6px}
     .summary-title .sum-name{font-size:1.06rem}
-    .cd-title{gap:6px}
-    .cd-title .cd-name{font-size:1.06rem}
     .summary-title .sum-score{min-width:34px;padding:1px 7px}
   }
 
@@ -879,30 +810,6 @@
     </div>
   </section>
 
-  <section class="countdown" id="nearestSection" aria-label="العد التنازلي لأقرب ماتش">
-    <button type="button" class="cd-summary" id="nearestToggle" aria-expanded="false" aria-controls="nearestBody" aria-label="افتح تفاصيل أقرب ماتش جاي">
-      <span class="summary-top">
-        <span class="cd-kicker">أقرب ماتش جاي</span>
-        <span class="summary-end">
-          <span class="chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
-        </span>
-      </span>
-      <span class="cd-legend sport-tag" id="nearestLegend" data-sport="football"><span class="sport-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8.2 15.4 10.7 14.1 14.7H9.9L8.6 10.7Z"/><path d="M12 3v5.2M20.6 9.5l-5.2 1.2M17.8 18.6l-3.7-3.9M6.2 18.6l3.7-3.9M3.4 9.5l5.2 1.2"/></svg></span>كرة قدم <span class="team-tag">· سيدات</span> <span class="cat-badge">فريق أول</span></span>
-      <span class="cd-title" id="nearestTitle"><span class="cd-name cd-home ahly-name">الأهلي</span><span class="cd-vs">×</span><span class="cd-name cd-away">المقاولون العرب</span></span>
-      <span class="cd-when" id="nearestWhen">الدوري — الجولة 14 — الجمعة 18 ديسمبر، 2:30 ظهرًا</span>
-    </button>
-    <div class="cd-body" id="nearestBody" inert aria-hidden="true">
-      <div class="cd-body-inner">
-        <div class="cd-boxes" id="cdBoxes" aria-live="off">
-          <div class="cd-box"><div class="v" id="cdD">–</div><div class="u">يوم</div></div>
-          <div class="cd-box"><div class="v" id="cdH">–</div><div class="u">ساعة</div></div>
-          <div class="cd-box"><div class="v" id="cdM">–</div><div class="u">دقيقة</div></div>
-          <div class="cd-box"><div class="v" id="cdS">–</div><div class="u">ثانية</div></div>
-        </div>
-        <p class="cd-note" id="cdNote">التذكير قبل الماتش بساعة وبربع ساعة بيوصلك من تطبيق الأندرويد — ظبّط تفضيلاتك من تاب «الإعدادات» تحت.</p>
-      </div>
-    </div>
-  </section>
 </main>
 
 <div class="controls" id="controlsBar">
@@ -3445,35 +3352,36 @@
     if(tab === "results") return m.status === "finished" || m.status === "achievement";
     return true;
   }
+  /* Kickoff sort key "HH:MM" (24h). Arabic day-part words decide the
+     half: ظهرًا/عصرًا/مساءً/ليلًا are PM (2:30 ظهرًا = 14:30),
+     صباحًا is AM (12 صباحًا = 00). No announced time -> "99:99",
+     so untimed matches sort after the timed ones that day. */
   function timeKey(m){
     if(!m.time) return "99:99";
     var p = m.time.split(":");
     var h = parseInt(p[0], 10);
-    if((/مساء|عصر/.test(m.time)) && h < 12) h += 12;
+    if(isNaN(h)) return "99:99";
+    if(/ظهر|عصر|مساء|ليل/.test(m.time) && h < 12) h += 12;
+    if(/صباح/.test(m.time) && h === 12) h = 0;
     return (h < 10 ? "0" : "") + h + ":" + (p[1] || "00").slice(0, 2);
   }
+  /* Every list is ordered by kickoff: النهاردة/selected day and
+     اللي جاي ascending by date then time, النتائج most recent
+     first (date desc, then later kickoff first; untimed matches
+     still go after the timed ones that day), الكل chronological
+     ascending. Matches with no date yet go last. */
   function sortMatches(list, tab){
     return list.slice().sort(function(a,b){
-      if(tab === "results"){
-        return (b.date || "").localeCompare(a.date || "");
-      }
-      if(tab === "all"){
-        var rank = function(m){
-          if(m.status === "live") return 0;
-          if(m.date === TODAY) return 1;
-          if(m.status === "upcoming") return 2;
-          if(m.status === "tba") return 3;
-          return 4; /* finished + achievement */
-        };
-        var d = rank(a) - rank(b);
-        if(d !== 0) return d;
-        if(rank(a) === 4) return (b.date || "").localeCompare(a.date || "");
-        var dd = (a.date || "9999").localeCompare(b.date || "9999");
-        return dd !== 0 ? dd : timeKey(a).localeCompare(timeKey(b));
-      }
       var ad = a.date || "9999-99-99", bd = b.date || "9999-99-99";
-      var d2 = ad.localeCompare(bd);
-      return d2 !== 0 ? d2 : timeKey(a).localeCompare(timeKey(b));
+      if(tab === "results"){
+        var rd = bd.localeCompare(ad);
+        if(rd !== 0) return rd;
+        var at = timeKey(a), bt = timeKey(b);
+        if(at === "99:99" || bt === "99:99") return at.localeCompare(bt);
+        return bt.localeCompare(at);
+      }
+      var d = ad.localeCompare(bd);
+      return d !== 0 ? d : timeKey(a).localeCompare(timeKey(b));
     });
   }
 
@@ -3785,24 +3693,12 @@
         !MATCHES.some(function(m){ return m.date === state.date; });
       if(noMatchesThatDay && state.date === TODAY){
         /* «النهاردة» is the default tab: if there are truly no matches
-           today, say so kindly and show the nearest upcoming match
-           below, without switching away from the today tab. */
-        var nearest = sortMatches(MATCHES.filter(function(m){
-          return (m.status === "upcoming" || m.status === "live") && m.date && m.date > TODAY;
-        }), "upcoming")[0];
+           today, say so kindly and point at «اللي جاي», without
+           switching away from the today tab. */
         emptyTitleEl.textContent = "مفيش ماتشات للأهلي النهاردة";
-        emptyDescEl.textContent = nearest
-          ? "النهاردة يوم راحة للأهلي، بس أقرب ماتش جاي مستنيك تحت — جهّز نفسك له من دلوقتي."
-          : "النهاردة يوم راحة للأهلي، وأول ما يتحدد ماتش جديد هيظهر هنا وفي تبويب «اللي جاي».";
+        emptyDescEl.textContent = "النهاردة يوم راحة للأهلي، والماتشات اللي جاية مرتبة بمواعيدها في تبويب «اللي جاي» تحت.";
         resetMode = "all";
         resetBtnEl.textContent = "عرض كل الماتشات";
-        if(nearest){
-          visibleMatchIds = [nearest.id];
-          listEl.innerHTML = '<div class="section-head" style="margin-top:18px"><h2>أقرب ماتش جاي</h2></div>'
-            + cardHTML(nearest, "nearest");
-          listEl.hidden = false;
-          refreshToggleAll();
-        }
       } else if(noMatchesThatDay){
         emptyTitleEl.textContent = "مفيش ماتشات مسجلة في اليوم ده";
         emptyDescEl.textContent = "مفيش ماتشات للأهلي مسجلة عندنا يوم "
@@ -3952,81 +3848,6 @@
       c.setAttribute("aria-pressed", c.getAttribute("data-cat") === "all" ? "true" : "false");
     });
     render();
-  });
-
-  /* «أقرب ماتش جاي»: computed automatically as the upcoming match with
-     the nearest future startISO (matches without a confirmed startISO,
-     e.g. a date-only semi-final, never win this card). If every startISO
-     is already past (stale page), fall back to the earliest upcoming one
-     so the card still shows a real match. */
-  function nearestUpcoming(){
-    var cands = MATCHES.filter(function(m){
-      return m.status === "upcoming" && m.startISO;
-    }).sort(function(a,b){ return a.startISO.localeCompare(b.startISO); });
-    var now = Date.now();
-    for(var i = 0; i < cands.length; i++){
-      if(new Date(cands[i].startISO).getTime() > now) return cands[i];
-    }
-    return cands[0] || null;
-  }
-  var nearestMatch = nearestUpcoming();
-  if(nearestMatch){
-    var nearestLegendEl = document.getElementById("nearestLegend");
-    var nearestTitleEl = document.getElementById("nearestTitle");
-    var nearestWhenEl = document.getElementById("nearestWhen");
-    /* Legend line: same markup as a match card's sport-tag. */
-    if(nearestLegendEl){
-      nearestLegendEl.setAttribute("data-sport", nearestMatch.sport);
-      nearestLegendEl.innerHTML =
-        '<span class="sport-ico">' + ballIcon(nearestMatch.sport, 24) + '</span>'
-        + esc(nearestMatch.sportLabel)
-        + (catOf(nearestMatch) === "youth" ? '' : ' <span class="team-tag">· ' + esc(nearestMatch.team) + '</span>')
-        + ' <span class="cat-badge' + (catOf(nearestMatch) === "youth" ? " youth" : "") + '">' + esc(catLabelOf(nearestMatch)) + '</span>';
-    }
-    if(nearestTitleEl) nearestTitleEl.innerHTML =
-      '<span class="cd-name cd-home' + (nearestMatch.home === "الأهلي" ? ' ahly-name' : '') + '">' + esc(nearestMatch.home) + opponentCountryHTML(nearestMatch, nearestMatch.home) + '</span>'
-      + '<span class="cd-vs">×</span>'
-      + '<span class="cd-name cd-away' + (nearestMatch.away === "الأهلي" ? ' ahly-name' : '') + '">' + esc(nearestMatch.away) + opponentCountryHTML(nearestMatch, nearestMatch.away) + '</span>';
-    if(nearestWhenEl) nearestWhenEl.textContent =
-      nearestMatch.tournament + " — "
-      + nearestMatch.dateLabel.replace(/\s+\d{4}$/, "")
-      + (nearestMatch.time ? "، " + nearestMatch.time : "")
-      + (nearestMatch.venue ? "، " + nearestMatch.venue : "");
-  }
-  var target = nearestMatch ? new Date(nearestMatch.startISO).getTime() : Date.now();
-  var cdD = document.getElementById("cdD"), cdH = document.getElementById("cdH"),
-      cdM = document.getElementById("cdM"), cdS = document.getElementById("cdS"),
-      cdNote = document.getElementById("cdNote");
-  function pad(n){ return (n < 10 ? "0" : "") + n; }
-  function tick(){
-    var diff = target - Date.now();
-    if(diff <= 0){
-      cdD.textContent = "0"; cdH.textContent = "00"; cdM.textContent = "00"; cdS.textContent = "00";
-      cdNote.textContent = "معاد الماتش جه — النتيجة النهائية هتظهر هنا بعد ما يخلص.";
-      return;
-    }
-    var sec = Math.floor(diff / 1000);
-    cdD.textContent = Math.floor(sec / 86400);
-    cdH.textContent = pad(Math.floor(sec % 86400 / 3600));
-    cdM.textContent = pad(Math.floor(sec % 3600 / 60));
-    cdS.textContent = pad(sec % 60);
-  }
-  tick();
-  setInterval(tick, 1000);
-
-  /* «أقرب ماتش جاي» summary card: collapsed by default, tap to expand
-     the countdown — same behaviour as the match cards. */
-  var nearestSection = document.getElementById("nearestSection");
-  var nearestToggle = document.getElementById("nearestToggle");
-  var nearestBody = document.getElementById("nearestBody");
-  nearestToggle.addEventListener("click", function(){
-    var open = !nearestSection.classList.contains("open");
-    nearestSection.classList.toggle("open", open);
-    nearestToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    nearestToggle.setAttribute("aria-label",
-      (open ? "اقفل" : "افتح") + " تفاصيل أقرب ماتش جاي");
-    if(open){ nearestBody.removeAttribute("inert"); nearestBody.removeAttribute("aria-hidden"); }
-    else { nearestBody.setAttribute("inert", ""); nearestBody.setAttribute("aria-hidden", "true"); }
   });
 
   /* ---------- Live section (first team: football / basketball / volleyball) ----------
