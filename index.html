@@ -520,7 +520,8 @@
   @keyframes liveRing{0%{box-shadow:0 0 0 0 rgba(200,16,46,.45)}100%{box-shadow:0 0 0 9px rgba(200,16,46,0)}}
   /* Match clock: at the left end of the status row — «37'» while
      playing, «HT» between the halves, «FT» once finished (period/set
-     label for سلة/طائرة). Live/HT pulse; FT is static. On a live
+     label for سلة/طائرة). Live/HT pulse; FT is static. Football
+     with no verified minute estimates «~67'» from kickoff. On a live
      card the status row sits under the sport legend and spans the
      full card width (reclaiming the chevron reserve, which only
      the legend row above needs): a pulsing red «مباشر» pill at the
@@ -3861,6 +3862,22 @@
       : typeof m.minute === "number" ? m.minute : null;
     if(minute !== null)
       return {text:minute + "'", aria:"الدقيقة " + minute, kind:"live"};
+    /* Football with no verified minute in the data (label only says
+       e.g. «الشوط الثاني جارٍ»): estimate from kickoff — first half
+       = elapsed minutes, ~15min half-time window → HT, second half
+       = elapsed − 15. The «~» marks it as approximate; a verified
+       minute above always wins and shows without it. */
+    if(m.sport === "football" && m.startISO){
+      var elapsed = Math.floor((Date.now() - new Date(m.startISO).getTime()) / 60000);
+      if(elapsed >= 0){
+        if(elapsed > 45 && elapsed <= 60)
+          return {text:"HT", aria:"بين الشوطين", kind:"live"};
+        var est = elapsed <= 45 ? Math.max(1, elapsed) : elapsed - 15;
+        if(est > 90)
+          return {text:"~90+'", aria:"الدقيقة حوالي 90 زائد", kind:"live"};
+        return {text:"~" + est + "'", aria:"الدقيقة حوالي " + est, kind:"live"};
+      }
+    }
     if(label){
       var seg = label.split("·")[0].trim();
       var clock = label.match(/\d{1,2}:\d{2}/);
@@ -3871,7 +3888,7 @@
   }
   function clockBadgeHTML(info){
     if(!info) return "";
-    var latin = /^[A-Za-z0-9'+]+$/.test(info.text);
+    var latin = /^[A-Za-z0-9'+~]+$/.test(info.text);
     return '<span class="clock-badge' + (info.kind === "finished" ? " finished" : "") + '">'
       + (info.kind === "live" ? '<span class="pulse-dot" aria-hidden="true"></span>' : "")
       + (latin ? '<bdi dir="ltr">' + esc(info.text) + "</bdi>" : esc(info.text))
@@ -3976,7 +3993,7 @@
     else if(m.timeNote) meta += '<span>'+metaIcon("clock")+esc(m.timeNote)+'</span>';
     if(m.venue) meta += '<span>'+metaIcon("pin")+esc(m.venue)+'</span>';
     if(catOf(m) === "first" && (m.status === "upcoming" || m.status === "tba" || m.status === "live")){
-      meta += '<span>'+metaIcon("tv")+'القناة الناقلة: '+esc(m.broadcast || "لم تُعلن بعد")+'</span>';
+      meta += '<span>'+metaIcon("tv")+(m.broadcast ? 'القناة الناقلة: '+esc(m.broadcast) : 'غير مذاع')+'</span>';
     }
 
     var extIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4 11 13M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/></svg>';
@@ -4403,7 +4420,7 @@
     var title = m.sportLabel + (catOf(m) === "youth" ? " " + catLabelOf(m) : " " + m.team)
       + ": " + m.home + " × " + m.away;
     var desc = m.tournament
-      + (m.broadcast ? "\nالقناة الناقلة: " + m.broadcast : "")
+      + (m.broadcast ? "\nالقناة الناقلة: " + m.broadcast : "\nغير مذاع")
       + "\nمن تطبيق ماتشات الأهلي (تطبيق جماهيري غير رسمي)";
     var lines = [
       "BEGIN:VCALENDAR",
