@@ -252,7 +252,7 @@
   }
   .versus.finished .team-name{min-width:0;overflow-wrap:break-word}
   .versus.finished .side.home .team-name{text-align:start}
-  .versus.finished .side.away .team-name{text-align:end}
+  .versus.finished .side.away .team-name{text-align:center}
   .side-score{
     flex:0 0 auto;direction:ltr;unicode-bidi:isolate;
     font-size:1.65rem;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;
@@ -576,8 +576,8 @@
   /* Scoreline row, opponent wraps on the left: one flex row (RTL)
      with balanced side columns, so the score chips (or «ضد») sit
      exactly in the center. «الأهلي» is on the right in red and never
-     wraps; the opponent name takes the left column, aligned to the
-     left of it. A long opponent name wraps in full within that left
+     wraps; the opponent name takes the left column, centered in
+     it. A long opponent name wraps in full within that left
      column onto the next line under itself (سادا كروزيرو /
      البرازيلي) — never underneath «الأهلي» or the score, and never
      truncated. Each score chip stays beside its own team's name in
@@ -594,7 +594,7 @@
     overflow-wrap:break-word;font-size:1.12rem;min-width:0;
   }
   .summary-title .sum-home{flex:1 1 0;text-align:start}
-  .summary-title .sum-away{flex:1 1 0;text-align:left}
+  .summary-title .sum-away{flex:1 1 0;text-align:center}
   .summary-title .sum-name.ahly-name{white-space:nowrap}
   .summary-title .sum-score-group{
     flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
@@ -635,7 +635,7 @@
     overflow-wrap:break-word;font-size:1.18rem;min-width:0;
   }
   .versus .side.home .team-name{flex:1 1 auto;text-align:start}
-  .versus .side.away .team-name{flex:1 1 auto;text-align:left}
+  .versus .side.away .team-name{flex:1 1 auto;text-align:center}
   .versus .team-name.ahly-name{white-space:nowrap}
   .versus .side-score{flex:0 0 auto;margin:0}
   .versus-dash{flex:0 0 auto;margin:0}
