@@ -1050,18 +1050,31 @@
      language chips, then a hairline before the title. */
   .news-meta{display:flex;flex-direction:column;gap:8px;margin-bottom:11px;padding-bottom:11px;border-bottom:1px solid var(--line)}
   .news-meta-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-  .news-source,.news-scope,.news-lang{display:inline-flex;align-items:center;min-height:27px}
+  /* Source + scope (موقع مصري/عالمي) + language (إنجليزي/تركي…)
+     chips always stay together on one line — never wrap to a
+     second line. The font and side padding scale down with the
+     viewport on narrow phones so even a long source name
+     (AfricanFootball, Sport News Africa) fits beside the other
+     two chips; the source chip alone may shrink (ellipsis as a
+     last resort) while scope/language keep their full text. */
+  .news-chips-row{flex-wrap:nowrap;gap:5px;min-width:0;max-width:100%}
+  .news-source,.news-scope,.news-lang{
+    display:inline-flex;align-items:center;min-height:27px;white-space:nowrap;
+    font-size:clamp(.64rem,3.35vw,.8rem);line-height:1.45;
+    padding:2px clamp(7px,2.4vw,11px);border-radius:999px;
+  }
   /* Source chip on the news card: solid red with white text so it
      stands clearly apart from the card background. */
-  .news-source{font-size:.8rem;font-weight:800;background:#c8102e;color:#fff;padding:2px 11px;border-radius:999px;white-space:nowrap}
+  .news-source{font-weight:800;background:#c8102e;color:#fff;flex:0 1 auto;min-width:0}
+  .news-source>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   /* Scope + sport coloured like the main page: مصري green, عالمي gold,
      and the sport reuses the match-card legend (.sport-tag/.sport-ico
      with its per-sport colour + ♂/♀ badge), just a touch smaller. */
-  .news-scope{font-size:.8rem;font-weight:700;background:var(--green-soft);color:var(--green);padding:2px 11px;border-radius:999px;white-space:nowrap}
+  .news-scope{font-weight:700;background:var(--green-soft);color:var(--green);flex:0 0 auto}
   .news-scope.global{background:var(--gold-soft);color:var(--amber)}
   /* Language of the original article (global sources in every
      language), blue so it reads apart from source/scope/sport. */
-  .news-lang{font-size:.8rem;font-weight:700;background:#e3eefc;color:#14509e;padding:2px 11px;border-radius:999px;white-space:nowrap}
+  .news-lang{font-weight:700;background:#e3eefc;color:#14509e;flex:0 0 auto}
   [data-theme="dark"] .news-lang{background:#1b2a4a;color:#7aa7ff}
   .news-sport{gap:7px;font-size:.93rem}
   .news-sport .sport-ico{width:33px;height:33px;border-radius:10px}
@@ -1180,6 +1193,142 @@
     .bottom-nav .tab svg{width:21px;height:21px}
   }
 
+  /* ---------- Matchup format picker (نماذج شكل المواجهة) ----------
+     Temporary comparison panel: four candidate layouts for the
+     matchup part of a match card only (Ahly crest + name, score,
+     opponent crest + name), all shown with the same real match
+     (الأهلي 6-0 المقاولون العرب) so the user can pick one by
+     number. The live match cards keep their current format
+     untouched until he chooses; delete this panel + its CSS/JS
+     once the chosen format is applied. Ahly always sits on the
+     right and its score number is the rightmost, as everywhere. */
+  .vp-panel{
+    margin-top:14px;background:var(--card);border:1px solid var(--line);
+    border-radius:18px;box-shadow:var(--shadow);padding:14px;
+  }
+  .vp-head{display:flex;align-items:center;gap:9px}
+  .vp-head h2{margin:0;font-size:1.12rem;line-height:1.35}
+  .vp-count{
+    flex:0 0 auto;background:var(--red-soft);color:var(--red-deep);
+    font-size:.8rem;font-weight:700;padding:2px 11px;border-radius:999px;white-space:nowrap;
+  }
+  .vp-sub{margin:5px 0 0;color:var(--muted);font-weight:600;font-size:.9rem;line-height:1.65}
+  .vp-list{display:flex;flex-direction:column;gap:12px;margin-top:13px}
+  .vp-option{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--card)}
+  .vp-label{display:flex;align-items:center;gap:9px}
+  .vp-num{
+    flex:0 0 auto;width:27px;height:27px;border-radius:50%;
+    background:#c8102e;color:#fff;font-weight:800;font-size:.92rem;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-variant-numeric:tabular-nums;
+  }
+  .vp-label h3{margin:0;font-size:1rem;line-height:1.35}
+  .vp-desc{margin:3px 0 0;color:var(--muted);font-weight:600;font-size:.86rem;line-height:1.6}
+  .vp-stage{margin-top:11px}
+  .vp-stage img[data-vp-logo]:not([src]){visibility:hidden}
+  .vp-score{direction:rtl;unicode-bidi:isolate;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* شكل 1 — الأعمدة المتقابلة: crest above name in two columns,
+     dark score board in the middle */
+  .vp1{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+  .vp1-team{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;text-align:center}
+  .vp1-crest{
+    width:60px;height:60px;border-radius:18px;background:var(--red-soft);
+    display:flex;align-items:center;justify-content:center;padding:6px;
+  }
+  .vp1-team.opp .vp1-crest{background:var(--neutral-soft)}
+  .vp1-crest img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+  .vp1-name{font-weight:700;font-size:1rem;line-height:1.35}
+  .vp1-team.ahly .vp1-name{color:var(--red)}
+  .vp1-board{
+    background:#211418;color:#fff;border-radius:15px;padding:7px 15px 5px;
+    display:flex;flex-direction:column;align-items:center;gap:0;
+    box-shadow:0 6px 16px rgba(33,20,24,.28);
+  }
+  .vp1-board .vp-score{font-size:1.55rem;font-weight:800;line-height:1.2}
+  .vp1-board .vp-score .a{color:#ff8fa3}
+  .vp1-board .vp-score .dash{color:#a08b91;margin:0 5px;font-weight:600}
+  .vp1-ft{font-size:.66rem;font-weight:700;letter-spacing:.14em;color:#c4aeb4;line-height:1.4}
+
+  /* شكل 2 — الشريط المقسوم: red half for Ahly, dark half for the
+     opponent, score in a white circle overlapping the seam */
+  .vp2{
+    position:relative;display:grid;grid-template-columns:1fr 1fr;
+    border-radius:16px;overflow:hidden;min-height:98px;
+  }
+  .vp2-side{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:6px;padding:12px 10px;text-align:center;min-width:0;
+  }
+  .vp2-side.ahly{background:linear-gradient(150deg,#e01a3c,#8f0a22);color:#fff;padding-left:40px}
+  .vp2-side.opp{background:#2b2126;color:#fff;padding-right:40px}
+  .vp2-crest{
+    width:48px;height:48px;border-radius:50%;background:#fff;
+    display:flex;align-items:center;justify-content:center;padding:5px;flex:0 0 auto;
+  }
+  .vp2-crest img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+  .vp2-name{font-weight:700;font-size:.98rem;line-height:1.35}
+  .vp2-ball{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:64px;height:64px;border-radius:50%;background:#fff;color:#211418;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 6px 18px rgba(33,20,24,.35);border:3px solid var(--card);
+  }
+  .vp2-ball .vp-score{font-size:1.28rem;font-weight:800}
+  .vp2-ball .vp-score .a{color:#c8102e}
+  .vp2-ball .vp-score .dash{color:#a08b91;margin:0 3px;font-weight:600}
+
+  /* شكل 3 — اللوجو الكبير: big crests on soft circles, huge bare
+     score, no boxes */
+  .vp3{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:2px 0}
+  .vp3-team{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;text-align:center}
+  .vp3-crest{
+    width:78px;height:78px;border-radius:50%;background:var(--red-soft);
+    display:flex;align-items:center;justify-content:center;padding:9px;
+  }
+  .vp3-team.opp .vp3-crest{background:var(--neutral-soft)}
+  .vp3-crest img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+  .vp3-name{font-weight:700;font-size:1.02rem;line-height:1.35}
+  .vp3-team.ahly .vp3-name{color:var(--red)}
+  .vp3-mid{display:flex;flex-direction:column;align-items:center;gap:3px}
+  .vp3-mid .vp-score{font-size:2.05rem;font-weight:800;line-height:1.15}
+  .vp3-mid .vp-score .a{color:var(--red)}
+  .vp3-mid .vp-score .dash{color:var(--muted);margin:0 6px;font-weight:600}
+  .vp3-ft{
+    font-size:.7rem;font-weight:700;letter-spacing:.12em;color:var(--muted);
+    background:var(--neutral-soft);padding:1px 10px;border-radius:999px;line-height:1.6;
+  }
+
+  /* شكل 4 — الصف المضغوط: one light grey bar, small crest above
+     the name, score pill in the middle */
+  .vp4{
+    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;
+    background:var(--neutral-soft);border-radius:14px;padding:10px 12px;
+  }
+  .vp4-team{
+    min-width:0;display:flex;flex-direction:column;align-items:center;
+    gap:5px;text-align:center;
+  }
+  .vp4-crest{
+    width:36px;height:36px;border-radius:11px;background:#fff;border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;padding:3px;flex:0 0 auto;
+  }
+  .vp4-crest img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+  .vp4-name{font-weight:700;font-size:.92rem;line-height:1.35;min-width:0}
+  .vp4-team.ahly .vp4-name{color:var(--red);white-space:nowrap}
+  .vp4-pill{
+    flex:0 0 auto;background:var(--card);border:1.5px solid var(--line);
+    border-radius:999px;padding:2px 13px;
+  }
+  .vp4-pill .vp-score{font-size:1.14rem;font-weight:800}
+  .vp4-pill .vp-score .a{color:var(--red)}
+  .vp4-pill .vp-score .dash{color:var(--muted);margin:0 4px;font-weight:600}
+  @media (max-width:380px){
+    .vp3-crest{width:68px;height:68px}
+    .vp3-mid .vp-score{font-size:1.8rem}
+    .vp1-crest{width:54px;height:54px}
+    .vp2-ball{width:58px;height:58px}
+  }
 
 </style>
 </head>
@@ -1342,6 +1491,86 @@
     </button>
     <button type="button" class="back-today" id="backTodayBtn" hidden>ارجع للنهاردة</button>
   </div>
+
+  <!-- نماذج شكل المواجهة: four candidate layouts for the matchup
+       part only, same real match in each, for the user to pick by
+       number. Match cards below keep the current format until he
+       chooses. -->
+  <section class="vp-panel" id="vsPicker" aria-label="نماذج شكل المواجهة">
+    <div class="vp-head">
+      <h2>اختار شكل المواجهة</h2>
+      <span class="vp-count">4 أشكال</span>
+    </div>
+    <p class="vp-sub">دي نماذج لجزء المواجهة بس، وكلها بنفس الماتش (الأهلي والمقاولون العرب) عشان المقارنة تبقى عادلة. الشكل الحالي في الكروت زي ما هو لحد ما تقولي رقم الشكل اللي يعجبك.</p>
+    <div class="vp-list">
+      <article class="vp-option">
+        <div class="vp-label"><span class="vp-num" aria-hidden="true">1</span><h3>شكل 1 — الأعمدة المتقابلة</h3></div>
+        <p class="vp-desc">اللوجو فوق الاسم في عمودين متقابلين، والنتيجة في لوحة غامقة في النص.</p>
+        <div class="vp-stage vp1" role="img" aria-label="الأهلي 6، المقاولون العرب 0">
+          <div class="vp1-team ahly">
+            <span class="vp1-crest"><img data-vp-logo="ahly" alt="" decoding="async" onerror="this.hidden=true" /></span>
+            <span class="vp1-name">الأهلي</span>
+          </div>
+          <div class="vp1-board">
+            <span class="vp-score"><span class="a">6</span><span class="dash">–</span><span>0</span></span>
+            <span class="vp1-ft">FT</span>
+          </div>
+          <div class="vp1-team opp">
+            <span class="vp1-crest"><img data-vp-logo="mokawloon" alt="" decoding="async" onerror="this.hidden=true" /></span>
+            <span class="vp1-name">المقاولون العرب</span>
+          </div>
+        </div>
+      </article>
+      <article class="vp-option">
+        <div class="vp-label"><span class="vp-num" aria-hidden="true">2</span><h3>شكل 2 — الشريط المقسوم</h3></div>
+        <p class="vp-desc">نص أحمر للأهلي ونص غامق للمنافس، والنتيجة في دايرة بيضاء في النص.</p>
+        <div class="vp-stage vp2" role="img" aria-label="الأهلي 6، المقاولون العرب 0">
+          <div class="vp2-side ahly">
+            <span class="vp2-crest"><img data-vp-logo="ahly" alt="" decoding="async" onerror="this.hidden=true" /></span>
+            <span class="vp2-name">الأهلي</span>
+          </div>
+          <div class="vp2-side opp">
+            <span class="vp2-crest"><img data-vp-logo="mokawloon" alt="" decoding="async" onerror="this.hidden=true" /></span>
+            <span class="vp2-name">المقاولون العرب</span>
+          </div>
+          <div class="vp2-ball"><span class="vp-score"><span class="a">6</span><span class="dash">–</span><span>0</span></span></div>
+        </div>
+      </article>
+      <article class="vp-option">
+        <div class="vp-label"><span class="vp-num" aria-hidden="true">3</span><h3>شكل 3 — اللوجو الكبير</h3></div>
+        <p class="vp-desc">لوجوهات كبيرة على دواير هادية، ونتيجة ضخمة من غير صناديق.</p>
+        <div class="vp-stage vp3" role="img" aria-label="الأهلي 6، المقاولون العرب 0">
+          <div class="vp3-team ahly">
+            <span class="vp3-crest"><img data-vp-logo="ahly" alt="" decoding="async" onerror="this.hidden=true" /></span>
+            <span class="vp3-name">الأهلي</span>
+          </div>
+          <div class="vp3-mid">
+            <span class="vp-score"><span class="a">6</span><span class="dash">–</span><span>0</span></span>
+            <span class="vp3-ft">FT</span>
+          </div>
+          <div class="vp3-team opp">
+            <span class="vp3-crest"><img data-vp-logo="mokawloon" alt="" decoding="async" onerror="this.hidden=true" /></span>
+            <span class="vp3-name">المقاولون العرب</span>
+          </div>
+        </div>
+      </article>
+      <article class="vp-option">
+        <div class="vp-label"><span class="vp-num" aria-hidden="true">4</span><h3>شكل 4 — الصف المضغوط</h3></div>
+        <p class="vp-desc">شريط رمادي خفيف ومضغوط: لوجو صغير فوق الاسم، والنتيجة في كبسولة في النص.</p>
+        <div class="vp-stage vp4" role="img" aria-label="الأهلي 6، المقاولون العرب 0">
+          <div class="vp4-team ahly">
+            <span class="vp4-crest"><img data-vp-logo="ahly" alt="" decoding="async" onerror="this.hidden=true" /></span>
+            <span class="vp4-name">الأهلي</span>
+          </div>
+          <div class="vp4-pill"><span class="vp-score"><span class="a">6</span><span class="dash">–</span><span>0</span></span></div>
+          <div class="vp4-team opp">
+            <span class="vp4-crest"><img data-vp-logo="mokawloon" alt="" decoding="async" onerror="this.hidden=true" /></span>
+            <span class="vp4-name">المقاولون العرب</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
 
   <div class="section-head" id="matchesHead">
     <h2 id="sectionTitle">ماتشات النهاردة</h2>
@@ -1530,7 +1759,7 @@
       "id": "fap-wbla-semi",
       "scope": "global",
       "source": "CamerounSports",
-      "lang": "بالفرنسية",
+      "lang": "فرنسي",
       "sportLabel": "كرة سلة",
       "publishedLabel": "النهاردة 18 ديسمبر 2026",
       "title": "من الكاميرون بالفرنسية: فاب يسحق الجيش الرواندي وينتظر الفائز من الأهلي وبريميرو في نصف نهائي WBLA",
@@ -1551,7 +1780,7 @@
       "id": "caf-raja-weekend",
       "scope": "global",
       "source": "CAF",
-      "lang": "بالإنجليزية",
+      "lang": "إنجليزي",
       "sportLabel": "كرة قدم",
       "publishedLabel": "النهاردة 18 ديسمبر 2026",
       "title": "الكاف: قمة الأهلي والرجاء تتصدر ختام أسبوع الكونفدرالية في 2026",
@@ -1592,7 +1821,7 @@
       "id": "alsaudi-volley-semi",
       "scope": "global",
       "source": "أخبار السعودية",
-      "lang": "بالإنجليزية",
+      "lang": "إنجليزي",
       "sportLabel": "كرة طائرة رجال",
       "publishedLabel": "النهاردة 3:25 صباحًا",
       "title": "الأهلي أمام زافيرتشي في نصف نهائي مونديال الطائرة.. ثاني فريق عربي يبلغ هذا الدور",
@@ -1603,7 +1832,7 @@
       "id": "aljazeera-raja-tv",
       "scope": "global",
       "source": "الجزيرة نت",
-      "lang": "بالعربية",
+      "lang": "عربي",
       "sportLabel": "كرة قدم",
       "publishedLabel": "النهاردة 18 ديسمبر 2026",
       "title": "الأهلي ضد الرجاء في الكونفدرالية: الموعد والقنوات الناقلة وتاريخ المواجهات",
@@ -1614,7 +1843,7 @@
       "id": "africanfootball-weekend",
       "scope": "global",
       "source": "AfricanFootball",
-      "lang": "بالإنجليزية",
+      "lang": "إنجليزي",
       "sportLabel": "كرة قدم",
       "publishedLabel": "النهاردة 18 ديسمبر 2026",
       "title": "أفريكان فوتبول: الأهلي والرجاء يتصدران عطلة كونفدرالية مشتعلة",
@@ -1625,7 +1854,7 @@
       "id": "voley24-tr-semis",
       "scope": "global",
       "source": "Voley24",
-      "lang": "بالتركية",
+      "lang": "تركي",
       "sportLabel": "كرة طائرة رجال",
       "publishedLabel": "النهاردة 18 ديسمبر 2026",
       "title": "من تركيا: مواجهتا نصف نهائي مونديال الطائرة تتحددان.. والأهلي مفاجأة البطولة",
@@ -1636,7 +1865,7 @@
       "id": "legavolley-it-semis",
       "scope": "global",
       "source": "Lega Volley",
-      "lang": "بالإيطالية",
+      "lang": "إيطالي",
       "sportLabel": "كرة طائرة رجال",
       "publishedLabel": "النهاردة 18 ديسمبر 2026",
       "title": "من إيطاليا: نصف النهائي الأول زافيرتشي ضد الأهلي.. وبيروجيا يطارد لقبه الرابع",
@@ -1647,7 +1876,7 @@
       "id": "fiba-wbla-preview",
       "scope": "global",
       "source": "FIBA",
-      "lang": "بالإنجليزية",
+      "lang": "إنجليزي",
       "sportLabel": "كرة سلة سيدات",
       "publishedLabel": "الخميس 17 ديسمبر 2026",
       "title": "فيبا قبل ربع النهائي: عمق تشكيلة الأهلي وتعدد المسجلات سلاحه أمام بريميرو دي أجوستو",
@@ -1658,7 +1887,7 @@
       "id": "kora-raja-need",
       "scope": "global",
       "source": "Kora.ma",
-      "lang": "بالإنجليزية",
+      "lang": "إنجليزي",
       "sportLabel": "كرة قدم",
       "publishedLabel": "الخميس 17 ديسمبر 2026",
       "title": "من المغرب: الرجاء يزور الأهلي بنقطة واحدة ويحتاج نتيجة في القاهرة للبقاء في السباق",
@@ -1669,7 +1898,7 @@
       "id": "vw-history",
       "scope": "global",
       "source": "Volleyball World",
-      "lang": "بالإنجليزية",
+      "lang": "إنجليزي",
       "sportLabel": "كرة طائرة",
       "publishedLabel": "الخميس 17 ديسمبر 2026",
       "title": "الأهلي يكتب التاريخ: أول فريق أفريقي يصل لنصف نهائي كأس العالم للأندية للطائرة",
@@ -1680,7 +1909,7 @@
       "id": "fiba-wbla-qf",
       "scope": "global",
       "source": "FIBA",
-      "lang": "بالإنجليزية",
+      "lang": "إنجليزي",
       "sportLabel": "كرة سلة سيدات",
       "publishedLabel": "الخميس 17 ديسمبر 2026",
       "title": "سيدات سلة الأهلي في ربع نهائي بطولة أفريقيا WBLA بسجل نظيف",
@@ -1691,7 +1920,7 @@
       "id": "dunk-wbla-unbeaten",
       "scope": "global",
       "source": "Dunk Africa",
-      "lang": "بالإنجليزية",
+      "lang": "إنجليزي",
       "sportLabel": "كرة سلة سيدات",
       "publishedLabel": "الخميس 17 ديسمبر 2026",
       "title": "ثلاثة فرق دون هزيمة في ربع نهائي WBLA.. والأهلي يمدد سلسلة انتصاراته على ملعبه لثمانية",
@@ -1702,7 +1931,7 @@
       "id": "volleyweek-upset",
       "scope": "global",
       "source": "VolleyWeek",
-      "lang": "بالإنجليزية",
+      "lang": "إنجليزي",
       "sportLabel": "كرة طائرة",
       "publishedLabel": "الخميس 17 ديسمبر 2026",
       "title": "مفاجأة في كأس العالم للأندية: الأهلي يُخرج سادا كروزيرو من سباق الميداليات",
@@ -1713,7 +1942,7 @@
       "id": "sportowetempo-pl",
       "scope": "global",
       "source": "Sportowe Tempo",
-      "lang": "بالبولندية",
+      "lang": "بولندي",
       "sportLabel": "كرة طائرة رجال",
       "publishedLabel": "الخميس 17 ديسمبر 2026",
       "title": "من بولندا: زافيرتشي يستعد لمواجهة الأهلي الذي أطاح بسادا كروزيرو بشكل مذهل",
@@ -1724,7 +1953,7 @@
       "id": "uol-pt-cruzeiro",
       "scope": "global",
       "source": "UOL Esporte",
-      "lang": "بالبرتغالية",
+      "lang": "برتغالي",
       "sportLabel": "كرة طائرة رجال",
       "publishedLabel": "الخميس 17 ديسمبر 2026",
       "title": "من البرازيل: كامبيناس وكروزيرو يودعان مونديال الطائرة.. والبرازيل بلا ممثل في نصف النهائي",
@@ -1735,7 +1964,7 @@
       "id": "elbotola-es-absences",
       "scope": "global",
       "source": "El Botola",
-      "lang": "بالإسبانية",
+      "lang": "إسباني",
       "sportLabel": "كرة قدم",
       "publishedLabel": "الخميس 17 ديسمبر 2026",
       "title": "من المغرب بالإسبانية: الرجاء يزور الأهلي بخمسة غيابات في الكونفدرالية",
@@ -1746,7 +1975,7 @@
       "id": "sna-fr-weekend",
       "scope": "global",
       "source": "Sport News Africa",
-      "lang": "بالفرنسية",
+      "lang": "فرنسي",
       "sportLabel": "كرة قدم",
       "publishedLabel": "الخميس 17 ديسمبر 2026",
       "title": "بالفرنسية: قمة الأهلي المتصدر والرجاء تبرز في برنامج عطلة الكونفدرالية",
@@ -1757,7 +1986,7 @@
       "id": "ukrnet-ru-plotnytskyi",
       "scope": "global",
       "source": "UKR.net",
-      "lang": "بالروسية",
+      "lang": "روسي",
       "sportLabel": "كرة طائرة رجال",
       "publishedLabel": "الخميس 17 ديسمبر 2026",
       "title": "بالروسية: بلوتنيتسكي يقود بيروجيا لنصف النهائي على حساب الأهلي",
@@ -1788,7 +2017,7 @@
       "id": "volleytimes-perugia",
       "scope": "global",
       "source": "VolleyTimes",
-      "lang": "بالإنجليزية",
+      "lang": "إنجليزي",
       "sportLabel": "كرة طائرة رجال",
       "publishedLabel": "الأربعاء 16 ديسمبر 2026",
       "title": "بيروجيا يحسم نصف النهائي على حساب الأهلي بثلاثية صعبة في كاتوفيتسه",
@@ -1799,7 +2028,7 @@
       "id": "spyked-de-perugia",
       "scope": "global",
       "source": "SPYKED",
-      "lang": "بالألمانية",
+      "lang": "ألماني",
       "sportLabel": "كرة طائرة رجال",
       "publishedLabel": "الأربعاء 16 ديسمبر 2026",
       "title": "بالألمانية: بيروجيا يحسم نصف النهائي أمام الأهلي بثلاثية صعبة",
@@ -1810,7 +2039,7 @@
       "id": "antara-id-bhayangkara",
       "scope": "global",
       "source": "ANTARA",
-      "lang": "بالإندونيسية",
+      "lang": "إندونيسي",
       "sportLabel": "كرة طائرة رجال",
       "publishedLabel": "الأربعاء 16 ديسمبر 2026",
       "title": "من إندونيسيا: بهايانجكارا يهزم الأهلي 3-2 في أول ظهور له بمونديال الطائرة",
@@ -1821,7 +2050,7 @@
       "id": "footballbin-fa-schedule",
       "scope": "global",
       "source": "Footballbin",
-      "lang": "بالفارسية",
+      "lang": "فارسي",
       "sportLabel": "كرة طائرة رجال",
       "publishedLabel": "الأحد 13 ديسمبر 2026",
       "title": "من إيران بالفارسية: الأهلي في مجموعة نارية بمونديال الطائرة مع بيروجيا وسادا",
@@ -1832,7 +2061,7 @@
       "id": "kunkafa-kata-silver",
       "scope": "global",
       "source": "Kunkafa",
-      "lang": "بالإنجليزية",
+      "lang": "إنجليزي",
       "sportLabel": "كاراتيه سيدات",
       "publishedLabel": "الأربعاء 2 ديسمبر 2026",
       "title": "ثلاثي كاراتيه الأهلي يمنح مصر فضية تاريخية في كأس العالم للكاتا الجماعي",
@@ -4687,6 +4916,7 @@
   var titleEl = document.getElementById("sectionTitle");
   var countEl = document.getElementById("sectionCount");
   var matchesHeadEl = document.getElementById("matchesHead");
+  var vsPickerEl = document.getElementById("vsPicker");
   var standingsEl = document.getElementById("standingsSection");
   var catFiltersWrapEl = document.getElementById("catFilters");
   var sportFiltersWrapEl = document.getElementById("sportFilters");
@@ -4939,6 +5169,12 @@
     LOGO_SRC[img.getAttribute("data-logo")] = img.currentSrc || img.getAttribute("src") || img.src;
   });
   function logoSrc(key){ return LOGO_SRC[key] || ("assets/logos/" + key + ".png"); }
+  /* Matchup-format picker crests reuse the same logo srcs as the
+     cards (no extra static references for the export to inline). */
+  document.querySelectorAll("img[data-vp-logo]").forEach(function(img){
+    var key = img.getAttribute("data-vp-logo");
+    img.src = key === "ahly" ? EAGLE_SRC : logoSrc(key);
+  });
   function clubLogoHTML(teamName, displayName){
     if(!teamName) return "";
     if(teamName === "الأهلي"){
@@ -5210,6 +5446,7 @@
     settingsPanelEl.hidden = !isSettings;
     newsEl.hidden = !isNews;
     matchesHeadEl.hidden = isTables || isSettings || isNews;
+    if(vsPickerEl) vsPickerEl.hidden = isTables || isSettings || isNews;
     controlsEl.hidden = isTables || isSettings || isNews;
     catFiltersWrapEl.hidden = isTables || isSettings || isNews;
     sportFiltersWrapEl.hidden = isTables || isSettings || isNews;
@@ -5382,6 +5619,14 @@
     if(!isValidISODate(iso)) return null;
     return {iso: iso, text: numericDateText(iso)};
   }
+  /* Language chip shows the bare language name only — إنجليزي، تركي،
+     فرنسي — never the «بالإنجليزية» form, whatever the data carries. */
+  function langLabel(lang){
+    var s = String(lang || "").trim();
+    s = s.replace(/^بال/, "").replace(/^ال/, "");
+    s = s.replace(/ية$/, "ي");
+    return s;
+  }
   function newsCardHTML(n){
     var extIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4 11 13M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/></svg>';
     var sportHTML = newsSportHTML(n);
@@ -5399,10 +5644,10 @@
       + ' aria-expanded="' + open + '" aria-controls="' + esc(bodyId) + '"'
       + ' aria-label="' + (open ? "اقفل تفاصيل خبر: " : "افتح تفاصيل خبر: ") + esc(n.title) + '">'
       + '<span class="news-meta">' + topRow
-      + '<span class="news-meta-row"><span class="news-source">' + esc(n.source) + '</span>'
+      + '<span class="news-meta-row news-chips-row"><span class="news-source"><span>' + esc(n.source) + '</span></span>'
       + '<span class="news-scope' + (n.scope === "global" ? " global" : "") + '">'
       + (n.scope === "global" ? "موقع عالمي" : "موقع مصري") + '</span>'
-      + (n.lang ? '<span class="news-lang">' + esc(n.lang) + '</span>' : '')
+      + (n.lang ? '<span class="news-lang">' + esc(langLabel(n.lang)) + '</span>' : '')
       + '</span></span>'
       + '<span class="news-title-row"><span class="news-title">' + esc(n.title) + '</span>'
       + '<span class="news-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></span>'
