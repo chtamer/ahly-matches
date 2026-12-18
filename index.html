@@ -913,7 +913,7 @@
 </header>
 
 
-<section class="hero">
+<section class="hero" id="heroSection">
   <div class="wrap">
     <div class="hero-top">
       <span class="date-chip">
@@ -3758,6 +3758,8 @@
   var sportFiltersWrapEl = document.getElementById("sportFilters");
   var controlsEl = document.getElementById("controlsBar");
   var settingsPanelEl = document.getElementById("notifSettings");
+  var heroEl = document.getElementById("heroSection");
+  var liveSectionEl = document.getElementById("liveSection");
   var toggleAllBtn = document.getElementById("toggleAllBtn");
   var toggleAllLabel = document.getElementById("toggleAllLabel");
   var TAB_TITLES = {today:"ماتشات النهاردة", upcoming:"اللي جاي", results:"آخر النتائج", all:"كل الماتشات", tables:"الجداول", settings:"الإعدادات"};
@@ -4063,11 +4065,15 @@
 
   function render(){
     /* «الجداول» and «الإعدادات» are their own tabs: the standings tables
-       and the settings panel show only there, and the match list + match
-       filters hide while either is open. */
+       and the settings panel show only there, and the hero intro, the
+       «مباشر الآن» live section, the match list and the match filters
+       all hide while either is open — each shows only its own content.
+       The hero + live section stay on the match tabs. */
     var isTables = state.tab === "tables";
     var isSettings = state.tab === "settings";
     updateDateNav();
+    heroEl.hidden = isTables || isSettings;
+    if(isTables || isSettings) liveSectionEl.hidden = true;
     standingsEl.hidden = !isTables;
     settingsPanelEl.hidden = !isSettings;
     matchesHeadEl.hidden = isTables || isSettings;
@@ -4275,7 +4281,10 @@
       return m.status === "live" && catOf(m) === "first" && LIVE_SPORTS[m.sport];
     });
     var sec = document.getElementById("liveSection");
-    sec.hidden = live.length === 0;
+    /* Never on «الإعدادات» / «الجداول» — those tabs show only their
+       own content, even while a match is live. */
+    sec.hidden = live.length === 0
+      || state.tab === "settings" || state.tab === "tables";
     if(live.length) document.getElementById("liveList").innerHTML =
       live.map(function(m){ return cardHTML(m, "live"); }).join("");
   }
