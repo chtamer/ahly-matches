@@ -468,10 +468,19 @@
     padding:14px 16px;min-height:56px;
   }
   details.table-card summary::-webkit-details-marker{display:none}
-  .tbl-sum-main{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1 1 auto}
+  .tbl-sum-main{display:flex;flex-direction:column;gap:7px;min-width:0;flex:1 1 auto}
   .tbl-title{font-family:"El Messiri","IBM Plex Sans Arabic",sans-serif;font-weight:700;font-size:1.05rem;line-height:1.4}
-  .tbl-badges{display:flex;flex-wrap:wrap;gap:5px}
+  /* Standings legend reuses the match-card legend (.sport-tag /
+     .sport-ico / .gender-badge / .cat-badge) so both pages share
+     the exact same colours; the grey .tbl-badge chips in the
+     markup are only the source data the script rebuilds from
+     (and the no-JS fallback). Multi-sport cards shrink their
+     icons a touch so the row still fits one line on phones. */
+  .tbl-badges{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
   .tbl-badge{font-size:.74rem;font-weight:700;background:var(--neutral-soft);color:var(--muted);padding:1px 9px;border-radius:999px;white-space:nowrap}
+  .tbl-icons{display:inline-flex;gap:5px;flex:0 0 auto}
+  .tbl-icons .sport-ico{width:34px;height:34px;border-radius:10px}
+  .tbl-icons .sport-ico svg{width:20px;height:20px}
   .ahly-pos{flex:0 0 auto;background:var(--red-soft);color:var(--red-deep);font-weight:700;font-size:.85rem;padding:5px 12px;border-radius:999px;white-space:nowrap;text-align:center}
   .tbl-chevron{flex:0 0 auto;width:30px;height:30px;border-radius:9px;background:var(--red-soft);color:var(--red);border:1.5px solid var(--red);display:inline-flex;align-items:center;justify-content:center;transition:transform .25s ease}
   details.table-card[open ] .tbl-chevron{transform:rotate(180deg)}
@@ -3674,9 +3683,9 @@
   function genderBadgeHTML(m){
     var team = m.team || "";
     var kinds = [];
-    if(team === "رجال" || team === "ناشئين") kinds = ["male"];
+    if(team === "رجال" || team === "ناشئين" || team === "ناشئون" || team === "شباب") kinds = ["male"];
     else if(team === "سيدات" || team === "ناشئات") kinds = ["female"];
-    else if(team === "رجال وآنسات") kinds = ["male", "female"];
+    else if(team === "رجال وآنسات" || team === "رجال وسيدات") kinds = ["male", "female"];
     if(!kinds.length) return '<span class="team-tag">· ' + esc(team) + '</span>';
     var paths = {
       male: '<circle cx="10" cy="14" r="5.2"/><path d="M13.8 10.2 19.5 4.5"/><path d="M14.8 4.5h4.7v4.7"/>',
@@ -4962,6 +4971,53 @@
   /* Skeleton cards are in the initial HTML; keep them for the first
      paint moment, then swap in the real list. */
   setTimeout(render, 350);
+
+    /* Rebuild each card's grey chips as the main-page match legend:
+       coloured sport icon square + sport name, ♂/♀ badge instead of
+       the رجال/سيدات word, then the category chip — فريق أول in gold,
+       مواليد YYYY (or ناشئين) in rose for youth. Same markup and
+       helpers as match cards, so the colours can never drift apart,
+       and freshly updated table markup gets restyled automatically. */
+    var GENDER_WORDS = ["رجال", "سيدات", "ناشئات", "ناشئون", "شباب",
+                        "رجال وسيدات", "رجال وآنسات"];
+    document.querySelectorAll("#tablesList .table-card").forEach(function(card){
+      var badgesEl = card.querySelector(".tbl-badges");
+      if(!badgesEl) return;
+      var words = Array.prototype.map.call(
+        badgesEl.querySelectorAll(".tbl-badge"),
+        function(b){ return b.textContent.trim(); });
+      var sports = (card.getAttribute("data-sport") || "")
+        .split(/\s+/).filter(Boolean);
+      var genderWord = words.filter(function(w){
+        return GENDER_WORDS.indexOf(w) !== -1;
+      })[0] || "";
+      var sportLabel = "";
+      if(sports.length === 1){
+        var def = SPORTS.filter(function(s){ return s.id === sports[0]; })[0];
+        sportLabel = def ? def.label : "";
+      }
+      if(!sportLabel){
+        sportLabel = words.filter(function(w){
+          return w !== "فريق أول" && w !== "ناشئين"
+            && GENDER_WORDS.indexOf(w) === -1;
+        })[0] || "";
+      }
+      var isYouth = card.getAttribute("data-cat") === "youth";
+      var titleEl = card.querySelector(".tbl-title");
+      var year = titleEl
+        ? (titleEl.textContent.match(/مواليد\s+\d{4}/) || [])[0] : "";
+      var catChip = isYouth ? (year || "ناشئين") : "فريق أول";
+      var icons = sports.map(function(sp){
+        return '<span class="sport-ico" data-sport="' + esc(sp) + '">'
+          + ballIcon(sp, 24) + '</span>';
+      }).join("");
+      if(sports.length > 1) icons = '<span class="tbl-icons">' + icons + '</span>';
+      badgesEl.innerHTML = '<span class="sport-tag">' + icons
+        + esc(sportLabel)
+        + (genderWord ? genderBadgeHTML({team: genderWord}) : "")
+        + '<span class="cat-badge' + (isYouth ? " youth" : "") + '">'
+        + esc(catChip) + '</span></span>';
+    });
 })();
 </script>
 
