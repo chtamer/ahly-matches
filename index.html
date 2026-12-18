@@ -573,6 +573,46 @@
   .outcome.loss{background:var(--loss-soft);color:var(--loss)}
   .outcome.draw{background:var(--draw-soft);color:var(--draw)}
 
+  /* One-line match title/scoreline: «الأهلي» and the score chips keep
+     their size, the opponent name shrinks (smaller clamp font, ellipsis
+     only as a last resort) instead of wrapping under «الأهلي». Applies
+     to the collapsed summary and the expanded versus row, finished
+     (score) and upcoming (ضد) alike. */
+  .summary-title{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;white-space:nowrap}
+  .summary-title .sum-name{
+    min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:clamp(.95rem,4.6vw,1.1rem);
+  }
+  .summary-title .ahly-name{flex:0 0 auto}
+  .summary-title .sum-score,.summary-title .sum-dash,.summary-title .sum-vs{flex:0 0 auto}
+  .summary-title .sum-score{margin:0}
+  .summary-title .sum-vs{margin:0 2px;white-space:nowrap}
+  .summary-title .sum-headline{min-width:0;white-space:normal}
+  .versus{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+  .versus .side{min-width:0}
+  .versus .side.ahly{flex:0 0 auto}
+  .versus .side:not(.ahly){flex:1 1 auto}
+  .versus .team-name{
+    min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:clamp(.9rem,4vw,1.15rem);
+  }
+  .versus.finished .team-name{flex:0 1 auto}
+  .versus.finished .side.ahly .team-name{flex:0 0 auto}
+  .versus.finished .side:not(.ahly){justify-content:space-between}
+  .versus:not(.finished) .team-name{display:block}
+  .versus:not(.finished) .side.home .team-name{text-align:start}
+  .versus:not(.finished) .side.away .team-name{text-align:end}
+  .versus .score{flex:0 0 auto;white-space:nowrap}
+  .versus-dash{flex:0 0 auto}
+  @media (max-width:420px){
+    .summary-title{gap:5px}
+    .summary-title .sum-score{min-width:36px;padding:1px 8px}
+    .versus{gap:6px}
+    .versus.finished .side{gap:6px}
+    .side-score{font-size:1.5rem;min-width:46px;padding:3px 10px}
+    .score.vs{padding:8px 12px}
+  }
+
   /* Bottom navigation (raised clear of the APK floating notifications pill) */
   .bottom-nav{
     position:fixed;z-index:40;
@@ -3533,14 +3573,14 @@
   }
 
   function summaryTitleHTML(m){
-    if(m.status === "achievement") return esc(m.headline);
-    var homeName = '<span'+(m.home==="الأهلي"?' class="ahly-name"':'')+'>'+esc(m.home)+'</span>';
-    var awayName = '<span'+(m.away==="الأهلي"?' class="ahly-name"':'')+'>'+esc(m.away)+'</span>';
+    if(m.status === "achievement") return '<span class="sum-headline">'+esc(m.headline)+'</span>';
+    var homeName = '<span class="sum-name'+(m.home==="الأهلي"?' ahly-name':'')+'">'+esc(m.home)+'</span>';
+    var awayName = '<span class="sum-name'+(m.away==="الأهلي"?' ahly-name':'')+'">'+esc(m.away)+'</span>';
     if(m.status === "finished" || m.status === "live"){
       var parts = m.score.split("-");
       return homeName
         + ' <bdi class="sum-score'+(m.home==="الأهلي"?" ahly-score":"")+'">'+esc((parts[0]||"").trim())+'</bdi>'
-        + ' <span aria-hidden="true">–</span> '
+        + ' <span class="sum-dash" aria-hidden="true">–</span> '
         + '<bdi class="sum-score'+(m.away==="الأهلي"?" ahly-score":"")+'">'+esc((parts[1]||"").trim())+'</bdi> '
         + awayName;
     }
@@ -3565,13 +3605,13 @@
       var awayScore = (parts[1] || "").trim();
       versus = '<div class="versus finished">'
         + '<div class="side home'+(m.home==="الأهلي"?" ahly":"")+'">'
-        +   '<span class="team-name">'+esc(m.home)+'</span>'
+        +   '<span class="team-name'+(m.home==="الأهلي"?" ahly-name":"")+'">'+esc(m.home)+'</span>'
         +   '<span class="side-score'+(m.home==="الأهلي"?" ahly-score":"")+'" dir="ltr">'+esc(homeScore)+'</span>'
         + '</div>'
         + '<div class="versus-dash" aria-hidden="true">–</div>'
         + '<div class="side away'+(m.away==="الأهلي"?" ahly":"")+'">'
         +   '<span class="side-score'+(m.away==="الأهلي"?" ahly-score":"")+'" dir="ltr">'+esc(awayScore)+'</span>'
-        +   '<span class="team-name">'+esc(m.away)+'</span>'
+        +   '<span class="team-name'+(m.away==="الأهلي"?" ahly-name":"")+'">'+esc(m.away)+'</span>'
         + '</div>'
         + '</div>'
         + (m.status === "live"
@@ -3579,9 +3619,9 @@
             : outcomeLabel(m));
     } else {
       versus = '<div class="versus">'
-        + '<div class="side'+(m.home==="الأهلي"?" ahly":"")+'">'+esc(m.home)+'</div>'
+        + '<div class="side home'+(m.home==="الأهلي"?" ahly":"")+'"><span class="team-name'+(m.home==="الأهلي"?" ahly-name":"")+'">'+esc(m.home)+'</span></div>'
         + '<div class="score vs">ضد</div>'
-        + '<div class="side'+(m.away==="الأهلي"?" ahly":"")+'">'+esc(m.away)+'</div>'
+        + '<div class="side away'+(m.away==="الأهلي"?" ahly":"")+'"><span class="team-name'+(m.away==="الأهلي"?" ahly-name":"")+'">'+esc(m.away)+'</span></div>'
         + '</div>';
     }
     var meta = "";
