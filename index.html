@@ -916,6 +916,103 @@
     .splash-inner{animation:none}
   }
 
+  /* ---------- News ticker (شريط الأخبار المتحرك) ----------
+     Fixed strip right under the app bar, always on screen: the
+     latest headlines scroll by, tapping one opens the «الأخبار»
+     tab at that story. Pauses on hover/touch/focus and with its
+     own pause button; reduced motion stops the scroll. */
+  :root{--ticker-h:44px}
+  .news-ticker{
+    position:sticky;top:var(--appbar-h);z-index:35;
+    background:#c8102e;color:#fff;
+    box-shadow:0 6px 16px rgba(200,16,46,.28);
+  }
+  [data-theme="dark"] .news-ticker{background:#8f0a22}
+  .ticker-inner{display:flex;align-items:stretch;min-height:var(--ticker-h)}
+  .ticker-label{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;
+    background:rgba(0,0,0,.22);color:#fff;border:0;font-weight:700;font-size:.92rem;
+    padding:0 14px;white-space:nowrap;min-height:44px;
+  }
+  .ticker-label .pulse-dot{background:#fff}
+  .ticker-viewport{
+    flex:1 1 auto;min-width:0;overflow:hidden;direction:ltr;
+    display:flex;align-items:center;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);
+            mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);
+  }
+  .ticker-track{
+    display:flex;align-items:center;width:max-content;flex:0 0 auto;
+    animation:tickerScroll 55s linear infinite;will-change:transform;
+  }
+  @keyframes tickerScroll{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+  .news-ticker:hover .ticker-track,.news-ticker:focus-within .ticker-track,
+  .news-ticker.paused .ticker-track{animation-play-state:paused}
+  .ticker-item{
+    direction:rtl;flex:0 0 auto;border:0;background:transparent;color:#fff;
+    font-weight:700;font-size:.95rem;line-height:1.4;white-space:nowrap;
+    padding:10px 6px;min-height:44px;display:inline-flex;align-items:center;gap:8px;
+  }
+  .ticker-item .t-src{font-size:.78rem;font-weight:700;background:rgba(255,255,255,.22);padding:1px 9px;border-radius:999px}
+  .ticker-sep{flex:0 0 auto;color:rgba(255,255,255,.65);font-size:.8rem;padding:0 8px}
+  .ticker-pause{
+    flex:0 0 auto;border:0;background:rgba(0,0,0,.22);color:#fff;
+    width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .ticker-track{animation:none;transform:none}
+  }
+  @media (max-width:560px){
+    .ticker-label{padding:0 10px;font-size:.86rem}
+    .ticker-item{font-size:.9rem}
+  }
+  /* Filter bar sticks under app bar + ticker */
+  .controls{top:calc(var(--appbar-h) + var(--ticker-h))}
+  #matchesHead,.date-nav{scroll-margin-top:calc(var(--appbar-h) + var(--ticker-h) + var(--controls-h) + 10px)}
+  .panel,.live-section,.standings,.news-section{scroll-margin-top:calc(var(--appbar-h) + var(--ticker-h) + 12px)}
+
+  /* ---------- News tab (الأخبار) ---------- */
+  .news-section{margin-top:8px}
+  .news-intro{margin:0 0 12px;color:var(--muted);font-weight:600;font-size:.93rem;line-height:1.7}
+  .news-filters{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--neutral-soft);border-radius:13px;padding:4px;margin-bottom:14px}
+  .news-filter{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:.93rem;min-height:38px;padding:7px 2px;border-radius:9px}
+  .news-filter[aria-pressed="true"]{background:var(--red);color:#fff;box-shadow:0 3px 10px rgba(200,16,46,.3)}
+  [data-theme="dark"] .news-filter[aria-pressed="true"]{background:#c8102e}
+  .news-list{display:flex;flex-direction:column;gap:12px;padding-bottom:8px}
+  .news-card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:15px 16px;
+    scroll-margin-top:calc(var(--appbar-h) + var(--ticker-h) + 14px);
+  }
+  .news-card.flash{border-color:var(--red);box-shadow:0 0 0 2px var(--red-soft),var(--shadow)}
+  .news-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+  .news-source{font-size:.8rem;font-weight:700;background:var(--red-soft);color:var(--red-deep);padding:2px 11px;border-radius:999px;white-space:nowrap}
+  .news-scope{font-size:.8rem;font-weight:700;background:var(--neutral-soft);color:var(--muted);padding:2px 11px;border-radius:999px;white-space:nowrap}
+  .news-scope.global{background:var(--gold-soft);color:var(--ink)}
+  .news-time{margin-inline-start:auto;color:var(--muted);font-weight:700;font-size:.82rem;white-space:nowrap}
+  .news-title{
+    margin:0 0 6px;font-size:1.13rem;font-weight:700;line-height:1.5;
+    font-family:"El Messiri","IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;
+  }
+  .news-summary{margin:0;color:var(--muted);font-weight:600;font-size:.96rem;line-height:1.75}
+  .news-foot{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+  .news-link{
+    display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:.95rem;
+    color:var(--red);text-decoration:none;padding:7px 2px;min-height:40px;
+  }
+  .news-link:hover{text-decoration:underline}
+
+  /* Six bottom-nav tabs now (الأخبار added) */
+  .bottom-nav-inner{grid-template-columns:repeat(6,1fr)}
+  @media (max-width:640px){
+    .bottom-nav .tab{font-size:.74rem}
+    .bottom-nav .tab svg{width:23px;height:23px}
+  }
+  @media (max-width:400px){
+    .bottom-nav .tab{font-size:.68rem}
+    .bottom-nav .tab svg{width:21px;height:21px}
+  }
+
 </style>
 </head>
 <body>
@@ -974,6 +1071,18 @@
   </div>
 </header>
 
+<div class="news-ticker" id="newsTicker">
+  <div class="wrap ticker-inner" style="padding-inline:0">
+    <button type="button" class="ticker-label" id="tickerLabelBtn" aria-label="افتح تاب الأخبار"><span class="pulse-dot" aria-hidden="true"></span>الأخبار</button>
+    <div class="ticker-viewport" id="tickerViewport" aria-label="آخر عناوين أخبار الأهلي">
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+    <button type="button" class="ticker-pause" id="tickerPauseBtn" aria-pressed="false" aria-label="إيقاف شريط الأخبار مؤقتًا">
+      <svg id="tickerPauseIcon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+    </button>
+  </div>
+</div>
+
 
 <section class="hero" id="heroSection">
   <div class="wrap">
@@ -982,7 +1091,7 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
         الجمعة 18 ديسمبر 2026
       </span>
-      <span class="hero-meta">آخر تحديث 5:27 عصرًا</span>
+      <span class="hero-meta">آخر تحديث 5:33 عصرًا</span>
     </div>
     <p class="hero-desc">كل ألعاب الأهلي — فريق أول وناشئين، ولايف قدم وسلة وطائرة</p>
     <div class="unofficial" role="note">
@@ -1128,6 +1237,24 @@
     </div>
   </section>
 
+  <section class="news-section" id="newsSection" aria-label="أخبار الأهلي" hidden>
+    <div class="section-head">
+      <h2>أخبار الأهلي</h2>
+      <span class="n" id="newsCount"></span>
+    </div>
+    <p class="news-intro">آخر أخبار الأهلي من المواقع المصرية والعالمية والقنوات العالمية، كل خبر بملخص واضح ولينك للخبر الأصلي في مصدره.</p>
+    <div class="news-filters" role="group" aria-label="فلترة الأخبار حسب المصدر">
+      <button type="button" class="news-filter" data-news-scope="all" aria-pressed="true">كل الأخبار</button>
+      <button type="button" class="news-filter" data-news-scope="egyptian" aria-pressed="false">مواقع مصرية</button>
+      <button type="button" class="news-filter" data-news-scope="global" aria-pressed="false">مواقع عالمية</button>
+    </div>
+    <div class="news-list" id="newsList"></div>
+    <div class="empty" id="newsEmpty" hidden>
+      <p>مفيش أخبار في التصنيف ده دلوقتي</p>
+      <div>جرّب «كل الأخبار».</div>
+    </div>
+  </section>
+
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <footer>
@@ -1152,6 +1279,10 @@
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 5H5a3 3 0 0 0 3.2 4M16 5h3a3 3 0 0 1-3.2 4M12 13v4M8.5 20h7M12 17l-1.8 3h3.6Z"/></svg>
       النتائج <span class="cnt" data-cnt="results"></span>
     </button>
+    <button class="tab" role="tab" data-tab="news" aria-selected="false" aria-controls="newsSection">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a1 1 0 0 1 1-1h13v16H6a2 2 0 0 1-2-2Z"/><path d="M18 8h2a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2"/><path d="M7.5 8h7M7.5 12h7M7.5 16h4.5"/></svg>
+      الأخبار <span class="cnt" data-cnt="news"></span>
+    </button>
     <button class="tab" role="tab" data-tab="tables" aria-selected="false" aria-controls="standingsSection">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 15h18M9.5 9.5V20"/></svg>
       الجداول
@@ -1166,7 +1297,7 @@
 <script type="application/json" id="ahly-data">
 {
   "schemaVersion": 1,
-  "lastUpdatedISO": "2026-12-18T17:27:00+02:00",
+  "lastUpdatedISO": "2026-12-18T17:33:00+02:00",
   "timezone": "Africa/Cairo",
   "live": {
     "sports": [
@@ -1177,6 +1308,98 @@
     "category": "first",
     "note": "المباراة الجارية تظهر في fixtures بحالة live مع score وlive.label (الدقيقة/الفترة/الشوط) عند توفر بيانات موثقة."
   },
+  "news": [
+      {
+          "id": "vw-history",
+          "scope": "global",
+          "source": "Volleyball World",
+          "sportLabel": "كرة طائرة",
+          "publishedLabel": "الخميس 17 ديسمبر 2026",
+          "title": "الأهلي يكتب التاريخ: أول فريق أفريقي يصل لنصف نهائي كأس العالم للأندية للطائرة",
+          "summary": "الاتحاد الدولي للكرة الطائرة احتفى بإنجاز الأهلي بعد فوزه على سادا كروزيرو البرازيلي، بطل العالم خمس مرات، بنتيجة 3-1 في ختام دور المجموعات ببولندا. الأهلي أنهى المجموعة ثانيًا بأربع نقاط، وكان محمد عسران أفضل مسجلي الفريق بـ19 نقطة، ويلعب نصف النهائي السبت أمام ألورون زافيرتشي البولندي صاحب الأرض.",
+          "url": "https://www.volleyballworld.com/volleyball/competitions/club-world-championship-men/news/al-ahly-write-history-as-first-african-team-in-club-worlds-semis"
+      },
+      {
+          "id": "fiba-wbla-qf",
+          "scope": "global",
+          "source": "FIBA",
+          "sportLabel": "كرة سلة سيدات",
+          "publishedLabel": "الخميس 17 ديسمبر 2026",
+          "title": "سيدات سلة الأهلي في ربع نهائي بطولة أفريقيا WBLA بسجل نظيف",
+          "summary": "الاتحاد الدولي لكرة السلة أكد تأهل الأهلي، حامل اللقب، لربع النهائي بعد فوزين كبيرين على سي إن إس إس الكونغولي 93-64 وإف بي إيه 85-68، ليمدد سلسلة انتصاراته على ملعبه إلى ثماني مباريات. الأهلي يواجه بريميرو دي أجوستو الأنجولي الليلة الجمعة الساعة 8 مساءً بصالة الأمير عبد الله الفيصل بالجزيرة.",
+          "url": "https://www.fiba.basketball/en/events/fiba-womens-basketball-league-africa-2026/news/quarter-finals-lineup-tip-off-times-set-at-2026-wbla"
+      },
+      {
+          "id": "yallakora-quad",
+          "scope": "egyptian",
+          "source": "يلا كورة",
+          "sportLabel": "ألعاب جماعية",
+          "publishedLabel": "النهاردة 5:05 مساءً",
+          "title": "الأهلي يحتفي برباعية تاريخية في الألعاب الجماعية",
+          "summary": "النادي احتفى بوصول فرقه للمربع الذهبي في بطولات العالم للأندية بالألعاب الجماعية الأربع، وآخرها تأهل فريق الطائرة لنصف النهائي بعد الفوز على سادا كروزيرو 3-1 ليصبح أول نادٍ مصري وأفريقي يبلغ هذا الدور. وسبق للقدم الوصول لنصف النهائي 6 مرات وحصد البرونزية 4 مرات، ولليد الفضية عام 2007 والبرونزية في 2024 و2026، وللسلة المركز الرابع في كأس إنتركونتيننتال 2023.",
+          "url": "https://www.yallakora.com/egyptian-league/3031/news/578472/-%d8%a3%d9%88%d9%84-%d9%86%d8%a7%d8%af-%d9%81%d9%8a-%d8%a7%d9%84%d8%b9%d8%a7%d9%84%d9%85-%d8%a7%d9%84%d8%a3%d9%87%d9%84%d9%8a-%d9%8a%d8%ad%d8%aa%d9%81%d9%8a-%d8%a8%d8%b1%d8%a8%d8%a7%d8%b9%d9%8a%d8%a9-%d8%aa%d8%a7%d8%b1%d9%8a%d8%ae%d9%8a%d8%a9-%d9%81%d9%8a-%d8%a7%d9%84%d8%a3%d9%84%d8%b9%d8%a7%d8%a8-%d8%a7%d9%84%d8%ac%d9%85%d8%a7%d8%b9%d9%8a%d8%a9"
+      },
+      {
+          "id": "shorouk-semi",
+          "scope": "egyptian",
+          "source": "بوابة الشروق",
+          "sportLabel": "كرة طائرة",
+          "publishedLabel": "النهاردة 9:21 صباحًا",
+          "title": "مواجهة قوية أمام صاحب الأرض: الأهلي ضد زافيرتشي في نصف نهائي مونديال الطائرة",
+          "summary": "تحددت مواجهتا نصف نهائي بطولة العالم للأندية للطائرة رجال، والأهلي يلعب أمام وارتا زافيرتشي البولندي، مستضيف البطولة، الساعة 4 مساء غدٍ السبت في تشيستوخوفا. نصف النهائي الثاني يجمع فولاد سيرجان الإيراني مع بيروجيا الإيطالي حامل اللقب، والأهلي وصل لهذا الدور بعد انتصاره التاريخي على سادا كروزيرو 3-1.",
+          "url": "https://www.shorouknews.com/news/view.aspx?cdate=18122026&id=150f172c-5f5a-439f-a295-92e05b98f80d"
+      },
+      {
+          "id": "youm7-raja",
+          "scope": "egyptian",
+          "source": "اليوم السابع",
+          "sportLabel": "كرة قدم",
+          "publishedLabel": "النهاردة 18 ديسمبر 2026",
+          "title": "الأهلي يستعد للرجاء المغربي بخطة سامي قمصان للحفاظ على صدارة الكونفدرالية",
+          "summary": "الفريق الأول يواصل استعداداته لمواجهة الرجاء المغربي الساعة 6 مساء الأحد على استاد القاهرة الدولي في الجولة الثالثة من دور مجموعات كأس الكونفدرالية. الأهلي متصدر مجموعته بالعلامة الكاملة بعد فوزين على بريميرو دي أجوستو وأسكو دي كارا، وقمصان يركز في التدريبات على تصحيح الأخطاء ودراسة نقاط قوة وضعف الرجاء لاختيار التشكيل الأنسب.",
+          "url": "https://www.youm7.com/story/2026/12/18/الأهلي-يستعد-للرجاء-المغربي-بخطة-سامي-قمصان-للحفاظ-على-صدارة/7658804"
+      },
+      {
+          "id": "elwatan-transfers",
+          "scope": "egyptian",
+          "source": "الوطن",
+          "sportLabel": "كرة قدم",
+          "publishedLabel": "النهاردة 6:03 صباحًا",
+          "title": "تطور جديد في ملف صفقات الأهلي والراحلين.. اجتماع حاسم مع سامي قمصان",
+          "summary": "سامي قمصان لم يقدم بعد تقريره بشأن قائمة الراحلين والصفقات الجديدة، وإدارة الكرة تعقد اجتماعات شبه يومية لحسم الملف، مع اجتماع مرتقب عقب مباراة الرجاء في الكونفدرالية. قمصان طلب وقتًا لإعداد تقرير شامل، وملف المدرب المساعد في جهازه لم يُحسم بعد رغم ترشيح اسم رامي عادل.",
+          "url": "https://sport.elwatannews.com/ar/1/1/1324251/تطور-جديد-في-ملف-صفقات-الأهلي-والراحلين-اجتماع-حاسم-مع-سامي-قمصان"
+      },
+      {
+          "id": "volleyweek-upset",
+          "scope": "global",
+          "source": "VolleyWeek",
+          "sportLabel": "كرة طائرة",
+          "publishedLabel": "الخميس 17 ديسمبر 2026",
+          "title": "مفاجأة في كأس العالم للأندية: الأهلي يُخرج سادا كروزيرو من سباق الميداليات",
+          "summary": "الموقع البلغاري المتخصص في الطائرة وصف فوز الأهلي على سادا كروزيرو 3-1 (28-26، 25-19، 15-25، 25-21) بأنه من أكبر مفاجآت البطولة، إذ خرج بطل العالم خمس مرات من دور المجموعات. الأهلي تفوق في حائط الصد 14 مقابل 7، وحسم المباراة بفارق نقطتين فقط في مجموع النقاط 93-91.",
+          "url": "https://volleyweek.bg/en/article/28952-Surprise-at-the-Club-World-Cup-Al-Ahly-knock-Sada-Cruzeiro-out-of-the-battle-for-medals"
+      },
+      {
+          "id": "alahly-official-semi",
+          "scope": "egyptian",
+          "source": "الموقع الرسمي للأهلي",
+          "sportLabel": "كرة طائرة",
+          "publishedLabel": "الخميس 17 ديسمبر 2026",
+          "title": "رجال طائرة الأهلي يتأهل لنصف نهائي كأس العالم للأندية",
+          "summary": "الموقع الرسمي للنادي أعلن تأهل الفريق لنصف النهائي وصيفًا للمجموعة الثانية بأربع نقاط، بعد الفوز على سادا كروزيرو 3-1 ثم فوز بيروجيا على جاكرتا بايانجكارا في ختام المجموعات. النادي أكد أن الأهلي بهذا التأهل أول فريق في تاريخ أفريقيا يصل لنصف نهائي كأس العالم للأندية للطائرة.",
+          "url": "https://www.alahlyegypt.com/ar/news/article/%D8%B1%D8%AC%D8%A7%D9%84-%D8%B7%D8%A7%D8%A6%D8%B1%D8%A9-%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%8A-%D9%8A%D8%AA%D8%A3%D9%87%D9%84-%D9%84%D9%86%D8%B5%D9%81-%D9%86%D9%87%D8%A7%D8%A6%D9%8A-%D9%83%D8%A3%D8%B3-%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85-%D9%84%D9%84%D8%A3%D9%86%D8%AF%D9%8A%D8%A9"
+      },
+      {
+          "id": "masrawy-banon",
+          "scope": "egyptian",
+          "source": "مصراوي",
+          "sportLabel": "كرة قدم",
+          "publishedLabel": "الأربعاء 16 ديسمبر 2026",
+          "title": "بدر بانون، لاعب الأهلي السابق، في قائمة الرجاء لمواجهة الأحمر بالكونفدرالية",
+          "summary": "عبد الكريم الجيناني مدرب الرجاء البيضاوي أعلن قائمة فريقه لمواجهة الأهلي الأحد المقبل على استاد القاهرة، وشهدت تواجد بدر بانون مدافع الأهلي السابق والحارس الشاب سعد عنترة وثلاثة لاعبين أجانب. الأهلي يتصدر المجموعة الأولى بست نقاط، بينما يحتل الرجاء المركز الثالث بنقطة واحدة.",
+          "url": "https://www.masrawy.com/sports/sports-arab-international/details/2026/12/16/3095129/%D9%84%D8%A7%D8%B9%D8%A8-%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%8A-%D8%A7%D9%84%D8%B3%D8%A7%D8%A8%D9%82-%D9%8A%D9%86%D8%B6%D9%85-%D9%84%D9%82%D8%A7%D8%A6%D9%85%D8%A9-%D8%A7%D9%84%D8%B1%D8%AC%D8%A7%D8%A1-%D8%A7%D9%84%D8%A8%D9%8A%D8%B6%D8%A7%D9%88%D9%8A-%D9%84%D9%85%D9%88%D8%A7%D8%AC%D9%87%D8%A9-%D8%A7%D9%84%D8%A3%D8%AD%D9%85%D8%B1-%D8%A8%D8%A7%D9%84%D9%83%D9%88%D9%86%D9%81%D8%AF%D8%B1%D8%A7%D9%84%D9%8A%D8%A9?amp"
+      }
+  ],
   "fixtures": [
     {
       "id": "wbla-qf",
@@ -1214,11 +1437,11 @@
       "broadcastSource": "https://www.youtube.com/watch?v=v3PGtDPAGMI",
       "status": "live",
       "score": {
-        "home": 85,
-        "away": 44
+        "home": 92,
+        "away": 49
       },
       "live": {
-        "label": "الفترة الرابعة · آخر نتيجة موثقة 85 - 44",
+        "label": "الفترة الرابعة · آخر نتيجة موثقة 92 - 49",
         "period": 4,
         "source": "https://www.youtube.com/watch?v=v3PGtDPAGMI"
       },
@@ -3147,8 +3370,8 @@
       tournament:"دوري أليانز الممتاز (دوري السوبر) — المجموعة الثانية، الجولة الأولى",
       home:"الأهلي", away:"الأوليمبي",
       date:"2026-12-18", dateLabel:"الجمعة 18 ديسمبر 2026", time:"4:00 عصرًا",
-      venue:"صالة الشرقية للدخان", status:"live", score:"85 - 44", liveLabel:"الفترة الرابعة · آخر نتيجة موثقة 85 - 44",
-      live:{label:"الفترة الرابعة · آخر نتيجة موثقة 85 - 44", period:4, source:"https://www.youtube.com/watch?v=v3PGtDPAGMI"},
+      venue:"صالة الشرقية للدخان", status:"live", score:"92 - 49", liveLabel:"الفترة الرابعة · آخر نتيجة موثقة 92 - 49",
+      live:{label:"الفترة الرابعة · آخر نتيجة موثقة 92 - 49", period:4, source:"https://www.youtube.com/watch?v=v3PGtDPAGMI"},
       startISO:"2026-12-18T16:00:00+02:00",
       broadcast:"يوتيوب الاتحاد المصري لكرة السلة (بث مباشر)",
       broadcastSource:"https://www.youtube.com/watch?v=v3PGtDPAGMI",
@@ -3925,9 +4148,10 @@
   var settingsPanelEl = document.getElementById("notifSettings");
   var heroEl = document.getElementById("heroSection");
   var liveSectionEl = document.getElementById("liveSection");
+  var newsEl = document.getElementById("newsSection");
   var toggleAllBtn = document.getElementById("toggleAllBtn");
   var toggleAllLabel = document.getElementById("toggleAllLabel");
-  var TAB_TITLES = {today:"ماتشات النهاردة", upcoming:"اللي جاي", results:"آخر النتائج", tables:"الجداول", settings:"الإعدادات"};
+  var TAB_TITLES = {today:"ماتشات النهاردة", upcoming:"اللي جاي", results:"آخر النتائج", news:"الأخبار", tables:"الجداول", settings:"الإعدادات"};
   var dateNavEl = document.getElementById("dateNav");
   var prevDayBtn = document.getElementById("prevDayBtn");
   var nextDayBtn = document.getElementById("nextDayBtn");
@@ -4322,16 +4546,18 @@
        The hero + live section stay on the match tabs. */
     var isTables = state.tab === "tables";
     var isSettings = state.tab === "settings";
+    var isNews = state.tab === "news";
     updateDateNav();
-    heroEl.hidden = isTables || isSettings;
-    if(isTables || isSettings) liveSectionEl.hidden = true;
+    heroEl.hidden = isTables || isSettings || isNews;
+    if(isTables || isSettings || isNews) liveSectionEl.hidden = true;
     standingsEl.hidden = !isTables;
     settingsPanelEl.hidden = !isSettings;
-    matchesHeadEl.hidden = isTables || isSettings;
-    controlsEl.hidden = isTables || isSettings;
-    catFiltersWrapEl.hidden = isTables || isSettings;
-    sportFiltersWrapEl.hidden = isTables || isSettings;
-    if(isTables || isSettings){
+    newsEl.hidden = !isNews;
+    matchesHeadEl.hidden = isTables || isSettings || isNews;
+    controlsEl.hidden = isTables || isSettings || isNews;
+    catFiltersWrapEl.hidden = isTables || isSettings || isNews;
+    sportFiltersWrapEl.hidden = isTables || isSettings || isNews;
+    if(isTables || isSettings || isNews){
       listEl.hidden = true;
       emptyEl.hidden = true;
       return;
@@ -4394,7 +4620,7 @@
 
   /* Tabs (the app-bar bell is a shortcut to the «الإعدادات» tab) */
   var tabs = document.querySelectorAll(".tab");
-  var VALID_TABS = {today:true, upcoming:true, results:true, tables:true, settings:true};
+  var VALID_TABS = {today:true, upcoming:true, results:true, news:true, tables:true, settings:true};
   function activateTab(name){
     /* A saved state from before the «الكل» tab was removed (or any
        unknown tab) falls back to «النهاردة». */
@@ -4408,6 +4634,7 @@
     render();
     renderLive();
     var target = name === "tables" ? standingsEl
+      : name === "news" ? newsEl
       : name === "settings" ? settingsPanelEl
       : name === "today" ? dateNavEl : matchesHeadEl;
     var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -4422,6 +4649,114 @@
       return t === "today" ? m.date === TODAY : inTab(m,t);
     }).length;
   });
+
+  /* ---------- الأخبار: tab + scrolling ticker ----------
+     Items live in ahly-data.news (title, clear summary, source,
+     scope egyptian/global, publishedLabel, original-article url)
+     so every data update refreshes the tab and the ticker together.
+     Tapping a ticker headline opens this tab at that story. */
+  var NEWS = [];
+  try{
+    var newsDataEl = document.getElementById("ahly-data");
+    if(newsDataEl) NEWS = JSON.parse(newsDataEl.textContent).news || [];
+  }catch(e){ NEWS = []; }
+  var newsScope = "all";
+  var newsListEl = document.getElementById("newsList");
+  var newsEmptyEl = document.getElementById("newsEmpty");
+  var newsCountEl = document.getElementById("newsCount");
+  function newsCardHTML(n){
+    var extIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4 11 13M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/></svg>';
+    return '<article class="news-card" id="news-' + esc(n.id) + '">'
+      + '<div class="news-meta"><span class="news-source">' + esc(n.source) + '</span>'
+      + '<span class="news-scope' + (n.scope === "global" ? " global" : "") + '">'
+      + (n.scope === "global" ? "موقع عالمي" : "موقع مصري") + '</span>'
+      + (n.sportLabel ? '<span class="news-scope">' + esc(n.sportLabel) + '</span>' : '')
+      + (n.publishedLabel ? '<span class="news-time">' + esc(n.publishedLabel) + '</span>' : '')
+      + '</div>'
+      + '<h3 class="news-title">' + esc(n.title) + '</h3>'
+      + '<p class="news-summary">' + isolateNums(n.summary) + '</p>'
+      + '<div class="news-foot"><a class="news-link" href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer">'
+      + 'اقرأ الخبر الأصلي في ' + esc(n.source) + extIcon + '</a></div>'
+      + '</article>';
+  }
+  function renderNews(){
+    var items = NEWS.filter(function(n){
+      return newsScope === "all" || n.scope === newsScope;
+    });
+    newsListEl.innerHTML = items.map(newsCardHTML).join("");
+    newsEmptyEl.hidden = items.length > 0;
+    newsListEl.hidden = items.length === 0;
+    newsCountEl.textContent = items.length || "";
+  }
+  document.querySelectorAll("[data-news-scope]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      newsScope = btn.getAttribute("data-news-scope");
+      document.querySelectorAll("[data-news-scope]").forEach(function(b){
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      renderNews();
+    });
+  });
+  renderNews();
+  var newsCntEl = document.querySelector('[data-cnt="news"]');
+  if(newsCntEl) newsCntEl.textContent = NEWS.length || "";
+
+  /* Ticker: headlines duplicated once for a seamless loop. */
+  var tickerEl = document.getElementById("newsTicker");
+  var tickerTrackEl = document.getElementById("tickerTrack");
+  if(tickerEl && tickerTrackEl && NEWS.length){
+    var tickerItems = NEWS.map(function(n){
+      return '<span class="ticker-item" data-news-open="' + esc(n.id) + '">'
+        + '<span class="t-src">' + esc(n.source) + '</span><span>' + esc(n.title) + '</span></span>'
+        + '<span class="ticker-sep" aria-hidden="true">◆</span>';
+    }).join("");
+    tickerTrackEl.innerHTML = tickerItems + tickerItems.replace(/data-news-open/g, "data-news-open-dup");
+    tickerTrackEl.querySelectorAll("[data-news-open-dup]").forEach(function(b){
+      b.setAttribute("aria-hidden", "true");
+      b.setAttribute("data-news-open", b.getAttribute("data-news-open-dup"));
+      b.removeAttribute("data-news-open-dup");
+    });
+    var tickerLabelBtn = document.getElementById("tickerLabelBtn");
+    if(tickerLabelBtn) tickerLabelBtn.addEventListener("click", function(){
+      activateTab("news");
+    });
+    tickerTrackEl.addEventListener("click", function(e){
+      var btn = e.target.closest("[data-news-open]");
+      if(!btn) return;
+      var id = btn.getAttribute("data-news-open");
+      if(newsScope !== "all"){
+        newsScope = "all";
+        document.querySelectorAll("[data-news-scope]").forEach(function(b){
+          b.setAttribute("aria-pressed", b.getAttribute("data-news-scope") === "all" ? "true" : "false");
+        });
+        renderNews();
+      }
+      activateTab("news");
+      setTimeout(function(){
+        var card = document.getElementById("news-" + id);
+        if(!card) return;
+        var reduceMotion = window.matchMedia
+          && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        card.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block:"start"});
+        card.classList.add("flash");
+        setTimeout(function(){ card.classList.remove("flash"); }, 2200);
+      }, 60);
+    });
+  } else if(tickerEl){
+    tickerEl.hidden = true;
+  }
+  var tickerPauseBtn = document.getElementById("tickerPauseBtn");
+  if(tickerPauseBtn && tickerEl){
+    tickerPauseBtn.addEventListener("click", function(){
+      var paused = tickerEl.classList.toggle("paused");
+      tickerPauseBtn.setAttribute("aria-pressed", paused ? "true" : "false");
+      tickerPauseBtn.setAttribute("aria-label",
+        paused ? "تشغيل شريط الأخبار" : "إيقاف شريط الأخبار مؤقتًا");
+      document.getElementById("tickerPauseIcon").innerHTML = paused
+        ? '<path d="M8 5v14l11-7Z"/>'
+        : '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
+    });
+  }
 
   /* Date navigation: step a day either way, jump with the picker,
      or come straight back to today. */
@@ -4541,7 +4876,7 @@
     /* Never on «الإعدادات» / «الجداول» — those tabs show only their
        own content, even while a match is live. */
     sec.hidden = live.length === 0
-      || state.tab === "settings" || state.tab === "tables";
+      || state.tab === "settings" || state.tab === "tables" || state.tab === "news";
     if(live.length) document.getElementById("liveList").innerHTML =
       live.map(function(m){ return cardHTML(m, "live"); }).join("");
   }
@@ -4899,7 +5234,7 @@
       /* A hash saved while the «الكل» tab still existed lands on
          «النهاردة» instead, keeping its filters/date. */
       if(params.tab === "all") params.tab = "today";
-      var validTabs = {today:true, upcoming:true, results:true, tables:true, settings:true};
+      var validTabs = {today:true, upcoming:true, results:true, news:true, tables:true, settings:true};
       var validCats = {all:true, first:true, youth:true};
       var validSports = {};
       SPORTS.forEach(function(s){ validSports[s.id] = true; });
@@ -4920,8 +5255,9 @@
       try{ history.replaceState(null, "", window.location.pathname + window.location.search); }catch(e){}
       try{ history.scrollRestoration = "manual"; }catch(e){}
       render();
-      if(state.tab === "tables" || state.tab === "settings"){
-        var target = state.tab === "tables" ? standingsEl : settingsPanelEl;
+      if(state.tab === "tables" || state.tab === "settings" || state.tab === "news"){
+        var target = state.tab === "tables" ? standingsEl
+          : state.tab === "news" ? newsEl : settingsPanelEl;
         if(target) target.scrollIntoView({behavior:"auto", block:"start"});
       }
     })();
