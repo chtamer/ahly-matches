@@ -212,7 +212,6 @@
   .achievement .a-sub{color:var(--muted);font-weight:700;font-size:.96rem;margin-top:2px}
   .scorers.single{grid-template-columns:minmax(0,440px)}
   .status{font-size:.82rem;font-weight:700;padding:4px 12px;border-radius:999px;white-space:nowrap}
-  .status.upcoming{background:var(--red-soft);color:var(--red-deep)}
   .status.finished{background:var(--neutral-soft);color:var(--muted)}
   .status.tba{background:var(--amber-soft);color:var(--amber)}
   .meta{
@@ -3450,8 +3449,10 @@
       return '<span class="status finished">انتهت</span>';
     }
     if(m.status === "tba") return '<span class="status tba">الموعد لم يُعلن</span>';
-    if(m.date === TODAY) return '<span class="status upcoming">النهاردة</span>';
-    return '<span class="status upcoming">قادمة</span>';
+    /* Upcoming matches get no pill: the date/time line under the
+       teams already says when («النهاردة»/«قادمة» only repeated it
+       and took a whole extra row on the card). */
+    return "";
   }
   function metaIcon(kind){
     var p = {
@@ -3588,6 +3589,7 @@
       + (m.time ? ' · ' + esc(m.time)
          : m.timeNote ? ' · ' + esc(m.timeNote) : '')
       + (m.status === "live" && m.liveLabel ? ' · ' + esc(m.liveLabel) : '');
+    var pill = statusPill(m);
     return '<article class="match'+(open ? " open" : "")+(m.outcome ? " outcome-"+esc(m.outcome) : "")+'" data-match-card="'+esc(m.id)+'" data-sport="'+esc(m.sport)+'">'
       + '<button type="button" class="match-summary" data-toggle="'+esc(m.id)+'"'
       +   ' aria-expanded="'+open+'" aria-controls="'+esc(bodyId)+'"'
@@ -3597,7 +3599,7 @@
       +       esc(m.sportLabel)
       +       (catOf(m) === "youth" ? '' : ' <span class="team-tag">· '+esc(m.team)+'</span>')
       +       ' <span class="cat-badge'+(catOf(m) === "youth" ? " youth" : "")+'">'+esc(catLabelOf(m))+'</span></span>'
-      +     '<span class="summary-end">'+statusPill(m)+'</span>'
+      +     (pill ? '<span class="summary-end">'+pill+'</span>' : '')
       +   '</span>'
       +   '<span class="chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>'
       +   '<span class="summary-title">'+summaryTitleHTML(m)+'</span>'
