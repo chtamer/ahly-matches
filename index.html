@@ -754,7 +754,7 @@
   @keyframes skShimmer{to{transform:translateX(-100%)}}
   @media (prefers-reduced-motion: reduce){ .sk::after{animation:none} }
   .sk-top{display:flex;align-items:center;gap:10px}
-  .sk-ico{width:42px;height:42px;border-radius:13px;flex:0 0 auto}
+  .sk-ico{width:48px;height:48px;border-radius:15px;flex:0 0 auto}
   .sk-line{height:15px}
   .sk-w40{width:40%}.sk-w65{width:65%}.sk-w30{width:30%}
   .sk-title{height:20px;margin-top:12px}
@@ -1043,82 +1043,31 @@
   .panel,.live-section,.standings,.news-section{scroll-margin-top:calc(var(--appbar-h) + var(--ticker-h) + 12px)}
 
 
-  /* ---------- Legend picker mockups (اختار شكل الليجند) ----------
-     Comparison models only: merging the sport icon with the sport
-     name, the ♂/♀ badge and فريق أول in the card legend row.
-     The real legend stays as it is until a model is chosen. */
-  .legend-picker{margin-top:6px}
-  .lp-note{margin:0 0 12px;color:var(--muted);font-weight:600;font-size:.93rem;line-height:1.7}
-  .lp-grid{display:grid;grid-template-columns:1fr;gap:12px}
-  @media (min-width:760px){.lp-grid{grid-template-columns:1fr 1fr}}
-  .lp-model{
-    background:var(--card);border:1px solid var(--line);border-radius:16px;
-    box-shadow:var(--shadow);padding:14px 16px 16px;
+  /* ---------- Match-card legend: شكل ٢ «الأيقونة الكبيرة بشارة» ----------
+     Big sport-icon square with the ♂/♀ badge disc on its bottom
+     corner, sport name stacked over «فريق أول · رجال» beside it
+     (youth: «مواليد 2007 · ناشئين», sub-line in red). Scoped to
+     .match so the standings/news legends keep their compact
+     inline form. */
+  .match .sport-tag{gap:14px;flex-wrap:nowrap}
+  .match .sport-tag .sport-ico{
+    position:relative;width:48px;height:48px;border-radius:15px;
   }
-  .lp-head{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.02rem}
-  .lp-num{
-    width:28px;height:28px;border-radius:50%;background:#c8102e;color:#fff;flex:0 0 auto;
-    display:inline-flex;align-items:center;justify-content:center;font-size:.95rem;
+  .match .sport-tag .gender-badges{
+    position:absolute;bottom:-7px;inset-inline-end:-7px;gap:3px;
   }
-  .lp-examples{display:flex;flex-direction:column;gap:14px;margin-top:14px;align-items:flex-start}
-  .lp-ex{display:flex;align-items:center;max-width:100%}
-  .lp-ex[data-sport="basketball"]{--sport-solid:#d9480f}
-  .lp-ex[data-sport="football"]{--sport-solid:#15803d}
-  .lp-gender{
-    border-radius:50%;color:#fff;flex:0 0 auto;
-    display:inline-flex;align-items:center;justify-content:center;
+  .match .sport-tag .gender-badge{
+    width:24px;height:24px;border:2.5px solid var(--card);
   }
-  .lp-gender.male{background:#1463b8}
-  .lp-gender.female{background:#c2255c}
-  .lp-gender svg{display:block}
-  /* 1 — الشريط الموحّد: everything inside one soft sport-tinted pill */
-  .lp1{
-    display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;
-    background:var(--sport-soft);border-radius:999px;
-    padding:5px;padding-inline-end:15px;
-  }
-  .lp1 .lp-ico{
-    width:34px;height:34px;border-radius:50%;background:var(--sport-solid);color:#fff;
-    display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
-  }
-  .lp1 .lp-name{font-weight:800;font-size:1.02rem}
-  .lp1 .lp-sep{width:5px;height:5px;border-radius:50%;background:var(--muted);opacity:.55;flex:0 0 auto}
-  .lp1 .lp-gender{width:25px;height:25px}
-  .lp1 .lp-cat{font-weight:700;font-size:.9rem;color:var(--muted)}
-  /* 2 — الأيقونة الكبيرة: big icon square, gender badge on its
-     corner, name + فريق أول stacked beside it */
-  .lp2{display:inline-flex;align-items:center;gap:16px}
-  .lp2 .lp-ico{
-    position:relative;width:48px;height:48px;border-radius:15px;flex:0 0 auto;
-    background:var(--sport-soft);color:var(--sport);
-    display:inline-flex;align-items:center;justify-content:center;
-  }
-  .lp2 .lp-gender{
-    position:absolute;bottom:-7px;inset-inline-end:-7px;width:24px;height:24px;
-    border:2.5px solid var(--card);
-  }
-  .lp2 .lp-stack{display:flex;flex-direction:column;line-height:1.35}
-  .lp2 .lp-name{font-weight:800;font-size:1.08rem}
-  .lp2 .lp-cat{font-weight:700;font-size:.87rem;color:var(--muted)}
-  /* 3 — الشريط المقسوم: sport segment + gender segment, one bar */
-  .lp3{display:inline-flex;border-radius:999px;overflow:hidden;flex-wrap:wrap}
-  .lp3 .lp-seg{display:inline-flex;align-items:center;gap:8px;padding:8px 15px;color:#fff;font-weight:800}
-  .lp3 .lp-seg.sport{background:var(--sport-solid)}
-  .lp3 .lp-seg.male{background:#1463b8}
-  .lp3 .lp-seg.female{background:#c2255c}
-  .lp3 .lp-seg .lp-cat{font-size:.92rem}
-  /* 4 — الصف المضغوط: no boxes, sport-colour underline */
-  .lp-ex:has(.lp4){width:100%}
-  .lp4{
-    display:flex;align-items:center;gap:9px;width:100%;
-    border-bottom:3px solid var(--sport);padding-bottom:8px;
-  }
-  .lp4 .lp-ico{color:var(--sport);display:inline-flex;flex:0 0 auto}
-  .lp4 .lp-name{font-weight:800;font-size:1.05rem}
-  .lp4 .lp-gender{width:25px;height:25px}
-  .lp4 .lp-cat{
-    font-weight:700;font-size:.85rem;color:var(--muted);
-    border:1.5px solid var(--line);border-radius:999px;padding:2px 11px;white-space:nowrap;
+  .match .sport-tag .gender-badge svg{width:13px;height:13px}
+  .match .sport-stack{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+  .match .sport-name{font-weight:800;font-size:1.08rem;white-space:nowrap}
+  .match .sport-sub{font-weight:700;font-size:.87rem;color:var(--muted);white-space:nowrap}
+  .match .sport-sub.youth{color:var(--red-deep)}
+  @media (max-width:420px){
+    .match .sport-tag{gap:12px}
+    .match .sport-tag .sport-ico{width:44px;height:44px;border-radius:14px}
+    .match .sport-name{font-size:1.02rem}
   }
 
   /* ---------- News tab (الأخبار) ---------- */
@@ -1533,14 +1482,6 @@
     </button>
     <button type="button" class="back-today" id="backTodayBtn" hidden>ارجع للنهاردة</button>
   </div>
-
-  <section class="legend-picker" id="legendPicker" aria-label="اختار شكل دمج أيقونة الرياضة">
-    <div class="section-head">
-      <h2>اختار شكل الليجند</h2>
-    </div>
-    <p class="lp-note">نماذج لدمج أيقونة الرياضة مع اسمها وشارة رجال/سيدات وفريق أول في سطر واحد — قولّي رقم الشكل اللي يعجبك.</p>
-    <div class="lp-grid" id="legendPickerGrid"></div>
-  </section>
 
   <div class="section-head" id="matchesHead">
     <h2 id="sectionTitle">ماتشات النهاردة</h2>
@@ -4716,12 +4657,15 @@
      word (blue = men/boys, rose = women/girls; both for mixed).
      The word itself stays in aria-label/title, and in all data text
      elsewhere (details, competition names, share text). */
+  function genderKinds(team){
+    if(team === "رجال" || team === "ناشئين" || team === "ناشئون" || team === "شباب") return ["male"];
+    if(team === "سيدات" || team === "ناشئات") return ["female"];
+    if(team === "رجال وآنسات" || team === "رجال وسيدات") return ["male", "female"];
+    return [];
+  }
   function genderBadgeHTML(m){
     var team = m.team || "";
-    var kinds = [];
-    if(team === "رجال" || team === "ناشئين" || team === "ناشئون" || team === "شباب") kinds = ["male"];
-    else if(team === "سيدات" || team === "ناشئات") kinds = ["female"];
-    else if(team === "رجال وآنسات" || team === "رجال وسيدات") kinds = ["male", "female"];
+    var kinds = genderKinds(team);
     if(!kinds.length) return '<span class="team-tag">· ' + esc(team) + '</span>';
     var badges = kinds.map(function(k){
       return '<span class="gender-badge ' + k + '" aria-hidden="true">'
@@ -4739,6 +4683,20 @@
       if(short) label = short;
     }
     return label;
+  }
+  /* Match-card legend, شكل ٢ «الأيقونة الكبيرة بشارة»: the big
+     sport icon carries the ♂/♀ disc on its corner, with the sport
+     name stacked over «فريق أول · رجال» beside it. */
+  function matchLegendHTML(m){
+    var team = m.team || "";
+    var cat = legendCatLabel(m);
+    var sub = cat === team ? cat : cat + (team ? " · " + team : "");
+    var badge = genderKinds(team).length ? genderBadgeHTML(m) : "";
+    return '<span class="sport-tag"><span class="sport-ico">' + ballIcon(m.sport, 28)
+      + badge + '</span><span class="sport-stack">'
+      + '<span class="sport-name">' + esc(m.sportLabel) + '</span>'
+      + '<span class="sport-sub' + (catOf(m) === "youth" ? " youth" : "") + '">'
+      + esc(sub) + '</span></span></span>';
   }
   var reminded = {};
   /* Collapsible cards: every card starts folded — today's and live
@@ -4864,12 +4822,11 @@
     return (h < 10 ? "0" : "") + h + ":" + (p[1] || "00").slice(0, 2);
   }
   /* Match order in every list: live matches first, then the ones
-     still to come, and finished matches always below the live
-     ones (last). Within each of those groups, kickoff order:
-     النهاردة/selected day and اللي جاي ascending by date then
-     time, النتائج most recent first (date desc, then later
-     kickoff first; untimed matches still go after the timed
-     ones that day). Matches with no date yet go last. */
+     still to come (nearest kickoff first), and finished matches
+     always below both. Within the finished group the newest is
+     on top and the oldest match sits at the very bottom (date
+     desc, then later kickoff first; untimed matches go after
+     the timed ones that day, undated ones last of all). */
   function statusRank(m){
     if(m.status === "live") return 0;
     if(m.status === "finished" || m.status === "achievement") return 2;
@@ -4877,9 +4834,8 @@
   }
   function sortMatches(list, tab){
     return list.slice().sort(function(a,b){
-      var ad = a.date || "9999-99-99", bd = b.date || "9999-99-99";
-      if(tab === "results"){
-        var rd = bd.localeCompare(ad);
+      if(tab === "results" || (statusRank(a) === 2 && statusRank(b) === 2)){
+        var rd = (b.date || "").localeCompare(a.date || "");
         if(rd !== 0) return rd;
         var at = timeKey(a), bt = timeKey(b);
         if(at === "99:99" || bt === "99:99") return at.localeCompare(bt);
@@ -4887,7 +4843,7 @@
       }
       var r = statusRank(a) - statusRank(b);
       if(r !== 0) return r;
-      var d = ad.localeCompare(bd);
+      var d = (a.date || "9999-99-99").localeCompare(b.date || "9999-99-99");
       return d !== 0 ? d : timeKey(a).localeCompare(timeKey(b));
     });
   }
@@ -4899,7 +4855,6 @@
   var titleEl = document.getElementById("sectionTitle");
   var countEl = document.getElementById("sectionCount");
   var matchesHeadEl = document.getElementById("matchesHead");
-  var legendPickerEl = document.getElementById("legendPicker");
   var standingsEl = document.getElementById("standingsSection");
   var catFiltersWrapEl = document.getElementById("catFilters");
   var sportFiltersWrapEl = document.getElementById("sportFilters");
@@ -5362,10 +5317,7 @@
       +   ' aria-expanded="'+open+'" aria-controls="'+esc(bodyId)+'"'
       +   ' aria-label="'+(open ? "اقفل تفاصيل" : "افتح تفاصيل")+' ماتش '+esc(ahlyFirstSides(m).first)+(ahlyFirstSides(m).second ? " ضد "+esc(ahlyFirstSides(m).second) : "")+(m.status === "live" ? "، مباشر الآن" : "")+(liveNote ? "، "+esc(liveLabelText) : clock ? "، "+esc(clock.aria) : "")+'">'
       +   '<span class="summary-top">'
-      +     '<span class="sport-tag"><span class="sport-ico">'+ballIcon(m.sport,24)+'</span>'
-      +       esc(m.sportLabel)
-      +       genderBadgeHTML(m)
-      +       '<span class="cat-badge'+(catOf(m) === "youth" ? " youth" : "")+'">'+esc(legendCatLabel(m))+'</span></span>'
+      +     matchLegendHTML(m)
       +     (pill || clock
           ? '<span class="summary-end'+(clock ? " has-clock" : "")+(m.status === "live" ? " is-live" : "")+(clock && !pill ? " clock-only" : "")+'">'+pill+clockBadgeHTML(clock, m)+'</span>'
           : '')
@@ -5425,7 +5377,6 @@
     settingsPanelEl.hidden = !isSettings;
     newsEl.hidden = !isNews;
     matchesHeadEl.hidden = isTables || isSettings || isNews;
-    if(legendPickerEl) legendPickerEl.hidden = isTables || isSettings || isNews;
     controlsEl.hidden = isTables || isSettings || isNews;
     catFiltersWrapEl.hidden = isTables || isSettings || isNews;
     sportFiltersWrapEl.hidden = isTables || isSettings || isNews;
@@ -5573,8 +5524,8 @@
     return '<span class="news-gender ' + g.kind + '" role="img"'
       + ' aria-label="' + esc(g.label) + '">' + symbols + esc(g.label) + '</span>';
   }
-  /* News sport shown like the main-page card legend: the per-sport
-     coloured icon square + sport name (the رجال/سيدات word is
+  /* News sport: the per-sport coloured icon square + sport name
+     (the رجال/سيدات word is
      stripped here — it now lives in the big pill in the title).
      News items carry only sportLabel, so the sport key is read
      from it (a future sport/team field, when present, wins). */
@@ -6443,58 +6394,6 @@
   })();
 
 
-  /* Legend picker mockups: four ways to merge the sport icon with
-     the sport name, ♂/♀ badge and فريق أول, shown above the match
-     list for comparison. Examples only — the real card legend is
-     untouched until a model is chosen. Each model shows a men's
-     basketball row and a women's football row. */
-  function renderLegendPicker(){
-    var grid = document.getElementById("legendPickerGrid");
-    if(!grid) return;
-    var examples = [
-      {sport: "basketball", name: "كرة سلة", gender: "male", genderLabel: "رجال"},
-      {sport: "football", name: "كرة قدم", gender: "female", genderLabel: "سيدات"}
-    ];
-    function genderDisc(ex, size){
-      return '<span class="lp-gender ' + ex.gender + '" role="img" aria-label="'
-        + ex.genderLabel + '">' + genderSymbolSVG(ex.gender, size) + '</span>';
-    }
-    var models = [
-      {name: "الشريط الموحّد", html: function(ex){
-        return '<span class="lp1"><span class="lp-ico">' + ballIcon(ex.sport, 21) + '</span>'
-          + '<span class="lp-name">' + ex.name + '</span><span class="lp-sep"></span>'
-          + genderDisc(ex, 14) + '<span class="lp-cat">فريق أول</span></span>';
-      }},
-      {name: "الأيقونة الكبيرة بشارة", html: function(ex){
-        return '<span class="lp2"><span class="lp-ico">' + ballIcon(ex.sport, 28)
-          + genderDisc(ex, 13) + '</span><span class="lp-stack">'
-          + '<span class="lp-name">' + ex.name + '</span>'
-          + '<span class="lp-cat">فريق أول · ' + ex.genderLabel + '</span></span></span>';
-      }},
-      {name: "الشريط المقسوم لونين", html: function(ex){
-        return '<span class="lp3"><span class="lp-seg sport">' + ballIcon(ex.sport, 20)
-          + '<span>' + ex.name + '</span></span>'
-          + '<span class="lp-seg ' + ex.gender + '">' + genderSymbolSVG(ex.gender, 15)
-          + '<span class="lp-cat">فريق أول</span></span></span>';
-      }},
-      {name: "الصف المضغوط بخط سفلي", html: function(ex){
-        return '<span class="lp4"><span class="lp-ico">' + ballIcon(ex.sport, 27) + '</span>'
-          + '<span class="lp-name">' + ex.name + '</span>' + genderDisc(ex, 14)
-          + '<span class="lp-cat">فريق أول</span></span>';
-      }}
-    ];
-    grid.innerHTML = models.map(function(model, i){
-      return '<div class="lp-model"><div class="lp-head"><span class="lp-num">'
-        + (i + 1) + '</span>' + model.name + '</div><div class="lp-examples">'
-        + examples.map(function(ex){
-            return '<div class="lp-ex" data-sport="' + ex.sport + '">'
-              + model.html(ex) + '</div>';
-          }).join("")
-        + '</div></div>';
-    }).join("");
-  }
-  renderLegendPicker();
-
   renderLive();
 
   /* Skeleton cards are in the initial HTML; keep them for the first
@@ -6504,9 +6403,8 @@
     /* Rebuild each card's grey chips as the main-page match legend:
        coloured sport icon square + sport name, ♂/♀ badge instead of
        the رجال/سيدات word, then the category chip — فريق أول in gold,
-       مواليد YYYY (or ناشئين) in rose for youth. Same markup and
-       helpers as match cards, so the colours can never drift apart,
-       and freshly updated table markup gets restyled automatically. */
+       مواليد YYYY (or ناشئين) in rose for youth, so freshly updated
+       table markup gets restyled automatically. */
     var GENDER_WORDS = ["رجال", "سيدات", "ناشئات", "ناشئون", "شباب",
                         "رجال وسيدات", "رجال وآنسات"];
     document.querySelectorAll("#tablesList .table-card").forEach(function(card){
