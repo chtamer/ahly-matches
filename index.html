@@ -3742,13 +3742,75 @@
     "إف بي إيه الإيفواري": {flag:"🇨🇮", name:"كوت ديفوار"},
     "ألورون فارتا زافييرتشي البولندي": {flag:"🇵🇱", name:"بولندا"}
   };
-  function opponentCountryHTML(m, teamName){
+  function opponentCountryInfo(m, teamName){
     var opponent = m.home === "الأهلي" ? m.away : m.home;
-    if(!teamName || teamName !== opponent) return "";
+    if(!teamName || teamName !== opponent) return null;
     var c = m.opponentCountry
       ? {flag:m.opponentFlag || "", name:m.opponentCountry}
       : OPPONENT_COUNTRIES[teamName];
-    if(!c || !c.name) return "";
+    return (c && c.name) ? c : null;
+  }
+  /* Country adjectives (masculine) by country name, for names whose
+     adjective is not a plain country+ي derivation. Feminine (…ية) and
+     article-less forms are derived from these at render. */
+  var COUNTRY_ADJECTIVES = {
+    "أنجولا":"الأنجولي", "المغرب":"المغربي", "البرازيل":"البرازيلي",
+    "كازاخستان":"الكازاخستاني", "إندونيسيا":"الإندونيسي",
+    "إيطاليا":"الإيطالي", "الكونغو الديمقراطية":"الكونغولي",
+    "الكونغو":"الكونغولي", "كوت ديفوار":"الإيفواري", "بولندا":"البولندي",
+    "السعودية":"السعودي", "الإمارات":"الإماراتي", "قطر":"القطري",
+    "الكويت":"الكويتي", "البحرين":"البحريني", "عمان":"العماني",
+    "الأردن":"الأردني", "سوريا":"السوري", "لبنان":"اللبناني",
+    "العراق":"العراقي", "فلسطين":"الفلسطيني", "اليمن":"اليمني",
+    "ليبيا":"الليبي", "تونس":"التونسي", "الجزائر":"الجزائري",
+    "السودان":"السوداني", "موريتانيا":"الموريتاني", "تركيا":"التركي",
+    "إيران":"الإيراني", "اليابان":"الياباني", "كوريا الجنوبية":"الكوري",
+    "الصين":"الصيني", "الهند":"الهندي", "ألمانيا":"الألماني",
+    "فرنسا":"الفرنسي", "إسبانيا":"الإسباني", "البرتغال":"البرتغالي",
+    "إنجلترا":"الإنجليزي", "هولندا":"الهولندي", "بلجيكا":"البلجيكي",
+    "كرواتيا":"الكرواتي", "صربيا":"الصربي", "اليونان":"اليوناني",
+    "روسيا":"الروسي", "أوكرانيا":"الأوكراني", "الأرجنتين":"الأرجنتيني",
+    "المكسيك":"المكسيكي", "أمريكا":"الأمريكي",
+    "الولايات المتحدة":"الأمريكي", "كندا":"الكندي",
+    "أستراليا":"الأسترالي", "نيجيريا":"النيجيري", "غانا":"الغاني",
+    "السنغال":"السنغالي", "الكاميرون":"الكاميروني", "مالي":"المالي",
+    "زامبيا":"الزامبي", "تنزانيا":"التنزاني", "كينيا":"الكيني",
+    "إثيوبيا":"الإثيوبي", "جنوب أفريقيا":"الجنوب أفريقي"
+  };
+  /* When the flag + country line shows under a foreign opponent, the
+     name above it is the team name only: a trailing country adjective
+     (جيتيسو الكازاخستاني -> جيتيسو, الرجاء المغربي -> الرجاء) is
+     stripped at render. The stored full name stays untouched for
+     details, sharing and notifications, and Egyptian clubs (no
+     country line) are never altered. */
+  function opponentDisplayName(m, teamName){
+    var c = opponentCountryInfo(m, teamName);
+    if(!c) return teamName;
+    var candidates = [];
+    var adj = COUNTRY_ADJECTIVES[c.name];
+    if(adj) candidates.push(adj);
+    /* Generic derivation as a fallback: ال + country (minus its own
+       ال / trailing ا or ة) + ي, e.g. البرازيل -> البرازيلي. */
+    var base = c.name.replace(/^ال/, "").replace(/[اة]$/, "");
+    if(base && base.indexOf(" ") === -1) candidates.push("ال" + base + "ي");
+    for(var i = 0; i < candidates.length; i++){
+      var forms = [candidates[i], candidates[i] + "ة"];
+      if(candidates[i].indexOf("ال") === 0){
+        forms.push(candidates[i].slice(2), candidates[i].slice(2) + "ة");
+      }
+      for(var j = 0; j < forms.length; j++){
+        var suffix = " " + forms[j];
+        if(teamName.length > suffix.length
+            && teamName.slice(-suffix.length) === suffix){
+          return teamName.slice(0, -suffix.length).replace(/\s+$/, "");
+        }
+      }
+    }
+    return teamName;
+  }
+  function opponentCountryHTML(m, teamName){
+    var c = opponentCountryInfo(m, teamName);
+    if(!c) return "";
     return '<span class="opp-country">'
       + (c.flag ? '<span class="opp-flag" aria-hidden="true">' + esc(c.flag) + '</span> ' : '')
       + esc(c.name) + '</span>';
@@ -4038,8 +4100,8 @@
 
   function summaryTitleHTML(m){
     if(m.status === "achievement") return '<span class="sum-headline">'+esc(m.headline)+'</span>';
-    var homeName = '<span class="sum-name sum-home'+(m.home==="الأهلي"?' ahly-name':'')+'">'+esc(m.home)+opponentCountryHTML(m, m.home)+'</span>';
-    var awayName = '<span class="sum-name sum-away'+(m.away==="الأهلي"?' ahly-name':'')+'">'+esc(m.away)+opponentCountryHTML(m, m.away)+'</span>';
+    var homeName = '<span class="sum-name sum-home'+(m.home==="الأهلي"?' ahly-name':'')+'">'+esc(opponentDisplayName(m, m.home))+opponentCountryHTML(m, m.home)+'</span>';
+    var awayName = '<span class="sum-name sum-away'+(m.away==="الأهلي"?' ahly-name':'')+'">'+esc(opponentDisplayName(m, m.away))+opponentCountryHTML(m, m.away)+'</span>';
     if((m.status === "finished" || m.status === "live") && m.score){
       var parts = m.score.split("-");
       return homeName
