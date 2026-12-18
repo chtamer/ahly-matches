@@ -802,41 +802,46 @@
      Arrows step one day back/forward, the native date picker jumps
      to any date, and «ارجع للنهاردة» appears whenever the shown day
      is not today. Shown only in the «النهاردة» tab. */
-  /* Compact two-row box: prev | date (one line) + badge | next on
-     the first row, the date picker full-width underneath so the
-     whole date always shows, never clipped. The step buttons are
-     capped so large device font scaling can't squeeze the date
-     into a stacked column again. */
+  /* Vertical stack, nothing side-by-side with the date text so
+     nothing can overlap or clip it at narrow phone widths (or with
+     large device font scaling):
+       row 1: full date centered + «النهاردة» badge beside it
+       row 2: «اليوم اللي قبله» | «اليوم اللي بعده», equal halves
+       row 3: date picker, full width
+       row 4: «ارجع للنهاردة» when shown */
   .date-nav{
     margin-top:16px;background:var(--card);border:1px solid var(--line);
-    border-radius:18px;box-shadow:var(--shadow);padding:10px;
-    display:grid;grid-template-columns:minmax(58px,auto) minmax(0,1fr) minmax(58px,auto);
-    gap:8px;align-items:center;
+    border-radius:18px;box-shadow:var(--shadow);padding:12px;
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:10px;align-items:stretch;
     scroll-margin-top:calc(var(--appbar-h) + var(--controls-h) + 10px);
   }
   .date-step{
     border:0;background:var(--red-soft);color:var(--red-deep);
-    border-radius:14px;min-height:52px;padding:6px 8px;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-    font-weight:700;font-size:.8rem;line-height:1.2;text-align:center;
+    border-radius:14px;min-height:50px;padding:8px 6px;min-width:0;width:100%;
+    display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;
+    font-weight:700;font-size:.92rem;line-height:1.25;text-align:center;
   }
+  #prevDayBtn{grid-column:1;grid-row:2}
+  #nextDayBtn{grid-column:2;grid-row:2}
   .date-step svg{flex:none}
   .date-step:active{transform:translateY(1px)}
   .date-center{
-    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 8px;
-    min-width:0;text-align:center;
+    grid-column:1 / -1;grid-row:1;
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 9px;
+    min-width:0;text-align:center;padding:2px 4px 0;
   }
   .date-pick-label{
     font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
-    font-size:clamp(.98rem,4.4vw,1.14rem);font-weight:700;line-height:1.3;color:var(--ink);
-    white-space:nowrap;
+    font-size:clamp(1.05rem,5vw,1.25rem);font-weight:700;line-height:1.35;color:var(--ink);
+    overflow-wrap:break-word;
   }
   .date-rel{
     font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
     font-size:.8rem;font-weight:700;background:var(--red-soft);color:var(--red-deep);
     padding:2px 11px;border-radius:999px;white-space:nowrap;
   }
-  .date-input-row{grid-column:1 / -1}
+  .date-input-row{grid-column:1 / -1;grid-row:3;min-width:0}
   .date-input{
     width:100%;min-height:44px;box-sizing:border-box;
     border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);
@@ -844,14 +849,14 @@
   }
   .date-input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   .back-today{
-    grid-column:1 / -1;border:0;background:#c8102e;color:#fff;
+    grid-column:1 / -1;grid-row:4;border:0;background:#c8102e;color:#fff;
     font-weight:700;font-size:1rem;padding:11px 18px;border-radius:13px;min-height:46px;
     box-shadow:0 5px 16px rgba(200,16,46,.3);
   }
   .back-today:active{transform:translateY(1px)}
   @media (max-width:420px){
-    .date-nav{gap:6px;padding:8px}
-    .date-step{padding:6px 4px;font-size:.76rem;min-height:48px}
+    .date-nav{gap:8px;padding:10px}
+    .date-step{padding:8px 4px;font-size:.88rem;min-height:48px}
     .date-input{padding:7px 8px}
   }
 
