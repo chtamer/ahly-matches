@@ -44,7 +44,7 @@
     line-height:1.55;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
-  h1,h2,.cd-title,.side,.achievement .a-head,.section-head h2{
+  h1,h2,.cd-title,.section-head h2{
     font-family:"El Messiri","IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;
     letter-spacing:0;
   }
@@ -237,46 +237,13 @@
   }
   .cat-badge.youth{background:var(--red-soft);color:var(--red-deep)}
   .status.achievement{background:var(--gold-soft);color:var(--amber)}
-  .achievement{text-align:center;padding:8px 0 14px}
-  .achievement .a-head{font-size:1.32rem;font-weight:700;color:var(--red);line-height:1.4}
+  .achievement{text-align:center;padding:10px 0 0}
   .achievement .a-sub{color:var(--muted);font-weight:700;font-size:.96rem;margin-top:2px}
   .scorers.single{grid-template-columns:minmax(0,440px)}
   .status{font-size:.82rem;font-weight:700;padding:4px 12px;border-radius:999px;white-space:nowrap}
   .status.upcoming{background:var(--red-soft);color:var(--red-deep)}
   .status.finished{background:var(--neutral-soft);color:var(--muted)}
   .status.tba{background:var(--amber-soft);color:var(--amber)}
-  .versus{
-    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
-    text-align:center;padding:6px 0 12px;
-  }
-  .side{font-size:1.18rem;font-weight:700;line-height:1.35}
-  .side.ahly{color:var(--red)}
-  .score{
-    direction:ltr;font-size:1.9rem;font-weight:700;font-variant-numeric:tabular-nums;
-    background:var(--neutral-soft);border-radius:14px;padding:2px 18px;min-width:104px;
-  }
-  .score.vs{font-size:1rem;font-weight:700;color:var(--muted);padding:10px 18px}
-  /* Finished matches: each team's number sits right beside its own name,
-     so the scoreline reads correctly right-to-left (e.g. الأهلي 3 – 1 سادا). */
-  .versus.finished{gap:8px}
-  .versus.finished .side{
-    display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;
-  }
-  .versus.finished .team-name{min-width:0;overflow-wrap:break-word}
-  .versus.finished .side.home .team-name{text-align:center}
-  .versus.finished .side.away .team-name{text-align:center}
-  .side-score{
-    flex:0 0 auto;direction:ltr;unicode-bidi:isolate;
-    font-size:1.65rem;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;
-    background:var(--neutral-soft);color:var(--ink);
-    border-radius:13px;padding:3px 13px;min-width:52px;text-align:center;
-  }
-  .side-score.ahly-score{background:var(--red-soft);color:var(--red-deep)}
-  .versus-dash{font-size:1.4rem;font-weight:700;color:var(--muted)}
-  .outcome{font-size:.85rem;font-weight:700;text-align:center;margin:-5px 0 12px}
-  .outcome.win{color:var(--green)}
-  .outcome.loss{color:var(--red)}
-  .outcome.draw{color:var(--amber)}
   .meta{
     display:flex;flex-wrap:wrap;gap:6px 20px;border-top:1px dashed var(--line);
     padding-top:12px;font-size:.93rem;font-weight:600;color:var(--muted);
@@ -397,7 +364,6 @@
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
   @media (prefers-reduced-motion: reduce){ .live-badge .pulse{animation:none} }
   .status.live{background:#c8102e;color:#fff}
-  .live-clock{font-size:.9rem;font-weight:700;color:var(--red);text-align:center;margin:-5px 0 12px}
   .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .act-btn{
     border:1.5px solid var(--line);background:var(--card);color:var(--ink);
@@ -426,10 +392,6 @@
     padding:12px 18px;border-radius:14px;box-shadow:var(--shadow);max-width:520px;margin:0 auto;
   }
   @media (max-width:420px){
-    .side{font-size:1.02rem}
-    .versus.finished .side{font-size:.98rem;gap:7px}
-    .side-score{font-size:1.35rem;min-width:44px;padding:2px 9px;border-radius:11px}
-    .score{font-size:1.5rem;min-width:88px;padding:2px 10px}
     .cd-box{min-width:54px}
     .tab{font-size:.82rem}
   }
@@ -557,13 +519,11 @@
   }
   .summary-when{margin-top:3px;font-size:.87rem}
   .status{padding:4px 11px}
-  .side-score{font-size:2rem;min-width:62px;padding:4px 15px;border-radius:14px}
   .period .pair{font-size:1.02rem}
   .section-head{margin:18px 0 10px}
   @media (max-width:420px){
     .summary-when{font-size:.82rem;gap:2px 8px}
     .cd-when{font-size:.88rem}
-    .side-score{font-size:1.65rem;min-width:54px;padding:3px 11px}
     .summary-title .sum-score{font-size:1.18rem;min-width:38px;padding:1px 9px}
     .sport-ico{width:40px;height:40px}
   }
@@ -580,15 +540,9 @@
   }
   @keyframes liveRing{0%{box-shadow:0 0 0 0 rgba(200,16,46,.45)}100%{box-shadow:0 0 0 9px rgba(200,16,46,0)}}
   @media (prefers-reduced-motion: reduce){ .pulse-dot,.live-dot{animation:none} }
-  .match.outcome-win .sum-score.ahly-score,.match.outcome-win .side-score.ahly-score{background:var(--win-soft);color:var(--win)}
-  .match.outcome-loss .sum-score.ahly-score,.match.outcome-loss .side-score.ahly-score{background:var(--loss-soft);color:var(--loss)}
-  .match.outcome-draw .sum-score.ahly-score,.match.outcome-draw .side-score.ahly-score{background:var(--draw-soft);color:var(--draw)}
-  .outcome{
-    display:table;margin:-4px auto 12px;padding:3px 16px;border-radius:999px;font-size:.9rem;
-  }
-  .outcome.win{background:var(--win-soft);color:var(--win)}
-  .outcome.loss{background:var(--loss-soft);color:var(--loss)}
-  .outcome.draw{background:var(--draw-soft);color:var(--draw)}
+  .match.outcome-win .sum-score.ahly-score{background:var(--win-soft);color:var(--win)}
+  .match.outcome-loss .sum-score.ahly-score{background:var(--loss-soft);color:var(--loss)}
+  .match.outcome-draw .sum-score.ahly-score{background:var(--draw-soft);color:var(--draw)}
 
   /* Scoreline row, opponent wraps on the left: one flex row (RTL)
      with balanced side columns, so the score chips (or «ضد») sit
@@ -599,8 +553,9 @@
      column onto the next line under itself (سادا كروزيرو /
      البرازيلي) — never underneath «الأهلي» or the score, and never
      truncated. Each score chip stays beside its own team's name in
-     reading order. Applies to the collapsed summary and the
-     expanded versus row, finished (score) and upcoming (ضد) alike.
+     reading order. Applies to the collapsed summary only, finished
+     (score) and upcoming (ضد) alike; the expanded body never repeats
+     this row — it starts with the competition/date/time/venue meta.
      When «الأهلي» is the away side it takes the left column instead
      and a long home opponent wraps within the right column. */
   .summary-title{
@@ -657,37 +612,12 @@
     font-size:.78rem;font-weight:700;color:var(--muted);line-height:1.4;
   }
   .opp-flag{font-size:.95rem}
-  .versus{
-    display:flex;align-items:center;gap:7px;
-    line-height:1.45;padding:8px 2px 12px;
-  }
-  .versus .side,.versus.finished .side{
-    display:flex;align-items:center;gap:7px;min-width:0;
-  }
-  .versus .side.home{flex:1 1 0}
-  .versus .side.away{flex:1 1 0}
-  .versus .team-name{
-    white-space:normal;overflow:visible;text-overflow:clip;
-    overflow-wrap:break-word;font-size:1.18rem;min-width:0;
-  }
-  .versus .side.home .team-name{flex:1 1 auto;text-align:center}
-  .versus .side.away .team-name{flex:1 1 auto;text-align:center}
-  .versus .team-name.ahly-name{white-space:nowrap}
-  .versus .side-score{flex:0 0 auto;margin:0}
-  .versus-dash{flex:0 0 auto;margin:0}
-  .versus .score{flex:0 0 auto;white-space:nowrap}
-  .versus .score.vs{margin:0}
   @media (max-width:420px){
     .summary-title{gap:6px}
     .summary-title .sum-name{font-size:1.06rem}
     .cd-title{gap:6px}
     .cd-title .cd-name{font-size:1.06rem}
     .summary-title .sum-score{min-width:34px;padding:1px 7px}
-    .versus{gap:6px}
-    .versus .side,.versus.finished .side{gap:5px}
-    .versus .team-name{font-size:1.06rem}
-    .side-score{font-size:1.4rem;min-width:38px;padding:3px 7px;margin:0}
-    .score.vs{padding:8px 12px}
   }
 
   /* Bottom navigation (raised clear of the APK floating notifications pill) */
@@ -3606,12 +3536,6 @@
     if(m.date === TODAY) return '<span class="status upcoming">النهاردة</span>';
     return '<span class="status upcoming">قادمة</span>';
   }
-  function outcomeLabel(m){
-    if(m.status !== "finished") return "";
-    var map = {win:["win","فوز الأهلي"], loss:["loss","خسارة الأهلي"], draw:["draw","تعادل"]};
-    var o = map[m.outcome];
-    return o ? '<div class="outcome '+o[0]+'">'+o[1]+'</div>' : "";
-  }
   function metaIcon(kind){
     var p = {
       cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
@@ -3694,39 +3618,15 @@
   function cardHTML(m, ctx){
     var open = isExpanded(m);
     var bodyId = "match-body-" + (ctx || "list") + "-" + m.id;
-    var versus;
-    if(m.status === "achievement"){
-      versus = '<div class="achievement">'
-        + '<div class="a-head">'+isolateNums(m.headline)+'</div>'
-        + '<div class="a-sub">'+isolateNums(m.subline)+'</div>'
-        + '</div>';
-    } else if(m.status === "finished" || m.status === "live"){
-      /* Split the score so each number renders beside its own team:
-         home name + home number on the right, away number + away name
-         on the left — reads correctly right-to-left with no ambiguity. */
-      var parts = m.score.split("-");
-      var homeScore = (parts[0] || "").trim();
-      var awayScore = (parts[1] || "").trim();
-      versus = '<div class="versus finished">'
-        + '<div class="side home'+(m.home==="الأهلي"?" ahly":"")+'">'
-        +   '<span class="team-name'+(m.home==="الأهلي"?" ahly-name":"")+'">'+esc(m.home)+opponentCountryHTML(m, m.home)+'</span>'
-        +   '<span class="side-score'+(m.home==="الأهلي"?" ahly-score":"")+'" dir="ltr">'+esc(homeScore)+'</span>'
-        + '</div>'
-        + '<div class="versus-dash" aria-hidden="true">–</div>'
-        + '<div class="side away'+(m.away==="الأهلي"?" ahly":"")+'">'
-        +   '<span class="side-score'+(m.away==="الأهلي"?" ahly-score":"")+'" dir="ltr">'+esc(awayScore)+'</span>'
-        +   '<span class="team-name'+(m.away==="الأهلي"?" ahly-name":"")+'">'+esc(m.away)+opponentCountryHTML(m, m.away)+'</span>'
-        + '</div>'
-        + '</div>'
-        + (m.status === "live"
-            ? '<div class="live-clock">' + esc(m.liveLabel || "المباراة جارية الآن") + '</div>'
-            : outcomeLabel(m));
-    } else {
-      versus = '<div class="versus">'
-        + '<div class="side home'+(m.home==="الأهلي"?" ahly":"")+'"><span class="team-name'+(m.home==="الأهلي"?" ahly-name":"")+'">'+esc(m.home)+opponentCountryHTML(m, m.home)+'</span></div>'
-        + '<div class="score vs">ضد</div>'
-        + '<div class="side away'+(m.away==="الأهلي"?" ahly":"")+'"><span class="team-name'+(m.away==="الأهلي"?" ahly-name":"")+'">'+esc(m.away)+opponentCountryHTML(m, m.away)+'</span></div>'
-        + '</div>';
+    /* The summary already shows «الأهلي ضد المنافس» (or the score,
+       or an achievement headline), so the expanded body never repeats
+       that row: it starts with the competition/date/time/venue meta
+       below, then details and buttons. The outcome (فوز/خسارة/تعادل)
+       and live label already sit in the summary too. Only an
+       achievement card adds its subline, which the summary omits. */
+    var lead = "";
+    if(m.status === "achievement" && m.subline){
+      lead = '<div class="achievement"><div class="a-sub">'+isolateNums(m.subline)+'</div></div>';
     }
     var meta = "";
     meta += '<span class="tourn">'+metaIcon("trophy")+esc(m.tournament)+'</span>';
@@ -3788,8 +3688,8 @@
       + '</button>'
       + '<div class="match-body" id="'+esc(bodyId)+'"'+(open ? "" : ' inert aria-hidden="true"')+'>'
       +   '<div class="match-body-inner">'
-      +     versus
       +     '<div class="meta">'+meta+'</div>'
+      +     lead
       +     (m.note ? '<p class="details-note">'+isolateNums(m.note)+'</p>' : '')
       +     detailsHTML(m)
       +     lineupHTML(m)
