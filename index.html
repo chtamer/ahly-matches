@@ -76,8 +76,21 @@
   .hero .wrap{display:flex;flex-direction:column;gap:12px}
   .hero-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
   h1{color:var(--red-deep);margin:0;font-size:clamp(2rem,7vw,3rem);font-weight:700;line-height:1.15;letter-spacing:0}
+  /* Every numeric date in the app (news, matches, tables, the day
+     picker) is day/month/year read right-to-left: the day sits at
+     the right, then the month, then the year at the left. Separate
+     flex items in an RTL row guarantee that order on every browser
+     and WebView — the numbers never flip to month/day/year the way
+     a bare LTR string (or the native date field's locale format)
+     can. DOM/screen-reader order stays day/month/year. */
+  .num-date{
+    display:inline-flex;flex-direction:row;direction:rtl;unicode-bidi:isolate;
+    align-items:baseline;white-space:nowrap;text-align:right;
+    font-variant-numeric:tabular-nums;
+  }
+  .num-date .nd-sep{margin:0 1px}
   .date-chip{
-    display:inline-flex;align-items:center;gap:7px;
+    display:inline-flex;align-items:center;gap:7px;direction:rtl;text-align:right;
     background:#fff;border:1px solid #f0c9d0;color:var(--red-deep);
     padding:6px 14px;border-radius:999px;font-weight:700;font-size:.92rem;white-space:nowrap;
   }
@@ -136,7 +149,13 @@
   .section-head .n{color:var(--muted);font-weight:700;font-size:.9rem}
   /* Matches header: title + count chip on the right, toggle on the left,
      one tidy row that never wraps */
-  #matchesHead h2{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  /* A chosen day's title carries the full RTL numeric date
+     («ماتشات الخميس 17/12/2026»): let it wrap instead of
+     truncating the date away beside the count + toggle. */
+  #matchesHead h2{
+    min-width:0;overflow:visible;text-overflow:clip;white-space:normal;
+    font-size:clamp(1rem,4.6vw,1.18rem);line-height:1.35;text-align:right;
+  }
   #matchesHead .n{
     flex:0 0 auto;min-width:30px;text-align:center;white-space:nowrap;
     background:var(--red-soft);color:var(--red-deep);
@@ -184,10 +203,13 @@
   .summary-title .sum-score.ahly-score{background:var(--red-soft);color:var(--red-deep)}
   .summary-title .sum-vs{color:var(--muted);font-size:.92rem;font-weight:700;margin:0 7px}
   .summary-when{
-    display:flex;flex-wrap:nowrap;gap:2px 12px;align-items:center;justify-content:center;
-    margin-top:4px;color:var(--muted);font-weight:700;font-size:.9rem;text-align:center;
+    display:flex;flex-wrap:nowrap;gap:2px 12px;align-items:center;justify-content:flex-start;
+    margin-top:4px;color:var(--muted);font-weight:700;font-size:.9rem;text-align:right;direction:rtl;
   }
-  .summary-when .when-text{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+  .summary-when .when-text{
+    min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;
+    display:inline-flex;align-items:center;gap:7px;direction:rtl;
+  }
   /* Full live label line under the score, shown when the label
      qualifies the score (e.g. «آخر نتيجة موثقة») so the HT badge
      alone can't be read as a confirmed half-time score. */
@@ -246,6 +268,7 @@
     padding-top:12px;font-size:.93rem;font-weight:600;color:var(--muted);
   }
   .meta span{display:inline-flex;align-items:center;gap:6px}
+  .meta .meta-date{direction:rtl;text-align:right}
   .meta svg{flex:0 0 auto;color:var(--red)}
   .meta .tourn{color:var(--ink);font-weight:700}
   /* ---------- Match details (sets / periods / scorers) ---------- */
@@ -369,7 +392,7 @@
   .standings{margin-top:8px}
   .table-card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px;margin-bottom:12px}
   .table-card h3{margin:0 0 2px;font-size:1.12rem;font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
-  .table-card .t-sub{color:var(--muted);font-weight:600;font-size:.88rem;margin:0 0 10px}
+  .table-card .t-sub{color:var(--muted);font-weight:600;font-size:.88rem;margin:0 0 10px;text-align:right;direction:rtl}
   .stand-table{width:100%;border-collapse:collapse;font-size:.95rem;font-weight:600}
   .stand-table th,.stand-table td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start}
   .stand-table th{color:var(--muted);font-size:.85rem}
@@ -754,6 +777,8 @@
     box-shadow:0 3px 9px rgba(200,16,46,.3);
   }
   .credit b{font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:.86rem;color:var(--red-deep)}
+  .credit-lines{display:inline-flex;flex-direction:column;align-items:center;text-align:center;line-height:1.4}
+  .about-app .credit-lines{align-items:flex-start;text-align:right;margin-top:2px}
   .about-app{
     margin-top:20px;padding-top:16px;border-top:1px solid var(--line);
     display:flex;align-items:center;gap:13px;
@@ -834,20 +859,38 @@
   .date-pick-label{
     font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
     font-size:clamp(1.05rem,5vw,1.25rem);font-weight:700;line-height:1.35;color:var(--ink);
-    overflow-wrap:break-word;
+    overflow-wrap:break-word;direction:rtl;text-align:right;
+    display:inline-flex;align-items:baseline;gap:7px;flex-wrap:wrap;justify-content:center;
   }
   .date-rel{
     font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
     font-size:.8rem;font-weight:700;background:var(--red-soft);color:var(--red-deep);
     padding:2px 11px;border-radius:999px;white-space:nowrap;
   }
-  .date-input-row{grid-column:2;grid-row:2;min-width:0;display:flex}
-  .date-input{
-    flex:1;width:100%;min-width:0;min-height:52px;height:100%;box-sizing:border-box;
+  .date-input-row{grid-column:2;grid-row:2;min-width:0;display:flex;position:relative}
+  /* The visible face of the day picker is our own RTL day/month/year
+     text, right-aligned in the box with the calendar icon at the
+     far (left) end. The native date input sits on top of it with
+     its own locale-formatted text (month/day/year on many phones)
+     rendered transparent, so tapping still opens the system
+     picker but that format is never what the user reads. */
+  .date-input-display{
+    flex:1;width:100%;min-width:0;min-height:52px;box-sizing:border-box;
     border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);
-    padding:6px 3px;font-weight:700;font-size:clamp(.72rem,3.5vw,.95rem);text-align:center;
+    padding:6px 10px;font-weight:700;font-size:clamp(.72rem,3.5vw,.95rem);
+    display:flex;align-items:center;justify-content:flex-start;gap:6px;
+    direction:rtl;text-align:right;white-space:nowrap;overflow:hidden;
   }
-  .date-input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+  .date-input-display svg{flex:none;margin-inline-start:auto;color:var(--red)}
+  .date-input{
+    position:absolute;inset:0;width:100%;height:100%;min-width:0;box-sizing:border-box;
+    cursor:pointer;border:0;padding:0;margin:0;background:transparent;
+    color:transparent;caret-color:transparent;
+  }
+  .date-input::-webkit-datetime-edit{color:transparent}
+  .date-input::-webkit-calendar-picker-indicator{opacity:0;cursor:pointer}
+  .date-input::selection{background:transparent;color:transparent}
+  .date-input-row:focus-within .date-input-display{outline:2px solid var(--red);outline-offset:2px}
   .back-today{
     grid-column:1 / -1;grid-row:3;border:0;background:#c8102e;color:#fff;
     font-weight:700;font-size:1rem;padding:11px 18px;border-radius:13px;min-height:46px;
@@ -858,7 +901,7 @@
     .date-nav{gap:6px;padding:10px}
     .date-step{padding:8px 2px;min-height:50px}
     .date-step svg{width:15px;height:15px}
-    .date-input{padding:6px 2px;min-height:50px}
+    .date-input-display{padding:6px 7px;min-height:50px}
   }
 
   /* ---------- Splash: «الأهلي فوق الجميع» ----------
@@ -1031,10 +1074,10 @@
   .news-sport{gap:7px;font-size:.93rem}
   .news-sport .sport-ico{width:33px;height:33px;border-radius:10px}
   .news-sport .gender-badge{width:22px;height:22px}
-  /* Numeric news date sits at the right edge of the card (first in
-     the RTL row); the auto inline-end margin pushes the sport tag
-     to the opposite side. */
-  .news-time{margin-inline-end:auto;color:var(--muted);font-weight:700;font-size:.82rem;white-space:nowrap;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+  /* Numeric news date (day/month/year, read right-to-left) sits at
+     the right edge of the card (first in the RTL row); the auto
+     inline-end margin pushes the sport tag to the opposite side. */
+  .news-time{margin-inline-end:auto;color:var(--muted);font-weight:700;font-size:.82rem;white-space:nowrap;direction:rtl;text-align:right;font-variant-numeric:tabular-nums}
   .news-title{
     margin:0 0 6px;font-size:1.13rem;font-weight:700;line-height:1.5;
     font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
@@ -1135,7 +1178,7 @@
     <div class="hero-top">
       <span class="date-chip">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-        الجمعة 18 ديسمبر 2026
+        <span id="heroDateText"><span class="weekday">الجمعة</span> <time class="num-date" dir="rtl" datetime="2026-12-18" aria-label="الجمعة 18 ديسمبر 2026"><span aria-hidden="true">18</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">12</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">2026</span></time></span>
       </span>
       <span class="hero-meta">آخر تحديث 5:40 عصرًا</span>
     </div>
@@ -1180,7 +1223,7 @@
       <img data-eagle alt="" width="52" height="52" />
       <div>
         <h3>عن التطبيق</h3>
-        <p>ماتشات الأهلي — تطبيق جماهيري غير رسمي، مش تابع للنادي ولا بيستخدم شعاره الرسمي.<br />إعداد وتطوير: <span class="credit-name">تامر صلاح</span></p>
+        <p>ماتشات الأهلي — تطبيق جماهيري غير رسمي، مش تابع للنادي ولا بيستخدم شعاره الرسمي.<br /><span class="credit-lines"><span>إعداد</span><span class="credit-name">كيميائي/تامر صلاح</span></span></p>
       </div>
     </div>
   </section>
@@ -1203,7 +1246,7 @@
 <main class="wrap">
   <div class="date-nav" id="dateNav" aria-label="التنقل بين الأيام">
     <div class="date-center">
-      <span class="date-pick-label" id="selectedDateLabel">الجمعة 18 ديسمبر 2026</span><span class="date-rel" id="selectedDateRel">النهاردة</span>
+      <span class="date-pick-label" id="selectedDateLabel"><span class="weekday">الجمعة</span> <time class="num-date" dir="rtl" datetime="2026-12-18" aria-label="الجمعة 18 ديسمبر 2026"><span aria-hidden="true">18</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">12</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">2026</span></time></span><span class="date-rel" id="selectedDateRel">النهاردة</span>
     </div>
     <button type="button" class="date-step" id="prevDayBtn" aria-label="اليوم السابق">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
@@ -1211,7 +1254,8 @@
     </button>
     <div class="date-input-row">
       <label class="sr-only" for="dateInput">اختار التاريخ</label>
-      <input class="date-input" id="dateInput" type="date" dir="ltr" value="2026-12-18" aria-label="اختار التاريخ" />
+      <span class="date-input-display" aria-hidden="true"><span id="dateInputDisplay"><time class="num-date" dir="rtl" datetime="2026-12-18" aria-label="الجمعة 18 ديسمبر 2026"><span aria-hidden="true">18</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">12</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">2026</span></time></span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+      <input class="date-input" id="dateInput" type="date" dir="rtl" lang="ar-EG" value="2026-12-18" aria-label="اختار التاريخ" />
     </div>
     <button type="button" class="date-step" id="nextDayBtn" aria-label="اليوم التالي">
       اليوم التالي
@@ -1308,7 +1352,7 @@
   <footer>
     <p>المواعيد ممكن تتغير من الاتحادات والبطولات، فاتأكد من المصدر اللي تحت كل ماتش قبل ما تتحرك.</p>
     <p class="retention-note">النتائج المنتهية بتفضل ظاهرة 60 يوم، والماتشات اللي جاية بتظهر لحد 14 يوم قدام.</p>
-    <p class="credit"><img data-eagle alt="" width="30" height="30" /><span>إعداد وتطوير: <b>تامر صلاح</b></span></p>
+    <p class="credit"><img data-eagle alt="" width="30" height="30" /><span class="credit-lines"><span>إعداد</span><b>كيميائي/تامر صلاح</b></span></p>
   </footer>
 </main>
 
@@ -4230,6 +4274,59 @@
       + MONTHS_AR[d.getUTCMonth()]
       + (withYear ? " " + d.getUTCFullYear() : "");
   }
+  /* Numeric dates everywhere are day/month/year read right-to-left
+     (day at the right, year at the left) and right-aligned — never
+     the month/day/year order some phone locales give the native
+     date field. numericDateHTML builds the date from separate RTL
+     flex items so no browser/WebView bidi handling can flip it;
+     the DOM order (and the aria-label) stays day/month/year. */
+  function numericDateText(iso){
+    if(!isValidISODate(iso)) return "";
+    var p = iso.split("-");
+    return (+p[2]) + "/" + (+p[1]) + "/" + p[0];
+  }
+  function numericDateHTML(iso, extraClass){
+    if(!isValidISODate(iso)) return esc(iso || "");
+    var p = iso.split("-");
+    return '<time class="num-date' + (extraClass ? " " + extraClass : "")
+      + '" dir="rtl" datetime="' + iso + '" aria-label="'
+      + esc(formatDateAr(iso, true)) + '">'
+      + '<span aria-hidden="true">' + (+p[2]) + '</span>'
+      + '<span class="nd-sep" aria-hidden="true">/</span>'
+      + '<span aria-hidden="true">' + (+p[1]) + '</span>'
+      + '<span class="nd-sep" aria-hidden="true">/</span>'
+      + '<span aria-hidden="true">' + p[0] + '</span></time>';
+  }
+  function weekdayNumericDateHTML(iso){
+    if(!isValidISODate(iso)) return esc(iso || "");
+    var d = parseISODate(iso);
+    return '<span class="weekday">' + WEEKDAYS_AR[d.getUTCDay()] + '</span> '
+      + numericDateHTML(iso);
+  }
+  function matchDateHTML(m){
+    return isValidISODate(m.date) ? weekdayNumericDateHTML(m.date)
+      : esc(m.dateLabel || "");
+  }
+  /* Standings cards carry their update date as static text
+     («تحديث الأربعاء 16 ديسمبر 2026»); rewrite any full
+     day-month-name-year date there into the same RTL numeric form.
+     Ranges and partial dates («11-12 ديسمبر 2026», «منتصف ديسمبر»)
+     keep their wording, which already reads right-to-left. */
+  function numericizeTableDates(){
+    var re = /(الأحد|الإثنين|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)?\s*(\d{1,2})\s+(يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر)\s+(\d{4})/g;
+    document.querySelectorAll(".table-card .t-sub").forEach(function(el){
+      el.innerHTML = el.innerHTML.replace(re,
+        function(match, weekday, day, month, year, offset, whole){
+          var before = offset > 0 ? whole.charAt(offset - 1) : "";
+          if(before === "-" || /\d/.test(before)) return match;
+          var iso = year + "-" + ("0" + (MONTHS_AR.indexOf(month) + 1)).slice(-2)
+            + "-" + ("0" + day).slice(-2);
+          if(!isValidISODate(iso)) return match;
+          return (weekday ? '<span class="weekday">' + weekday + '</span> ' : "")
+            + numericDateHTML(iso);
+        });
+    });
+  }
   function relativeDayLabel(iso){
     var diff = Math.round((parseISODate(iso) - parseISODate(TODAY)) / 86400000);
     if(diff === 0) return "النهاردة";
@@ -4443,6 +4540,8 @@
   var dateInputEl = document.getElementById("dateInput");
   var selectedDateLabelEl = document.getElementById("selectedDateLabel");
   var selectedDateRelEl = document.getElementById("selectedDateRel");
+  var dateInputDisplayEl = document.getElementById("dateInputDisplay");
+  var heroDateTextEl = document.getElementById("heroDateText");
   var resetBtnEl = document.getElementById("resetBtn");
   var resetMode = "filters";
 
@@ -4450,17 +4549,22 @@
      the «النهاردة» tab, where it browses any chosen day. */
   function updateDateNav(){
     dateNavEl.hidden = state.tab !== "today";
-    selectedDateLabelEl.textContent = formatDateAr(state.date, true);
+    selectedDateLabelEl.innerHTML = weekdayNumericDateHTML(state.date);
+    if(dateInputDisplayEl) dateInputDisplayEl.innerHTML = numericDateHTML(state.date);
+    if(heroDateTextEl) heroDateTextEl.innerHTML = weekdayNumericDateHTML(TODAY);
     var rel = relativeDayLabel(state.date);
     selectedDateRelEl.textContent = rel;
     selectedDateRelEl.hidden = !rel;
     if(dateInputEl.value !== state.date) dateInputEl.value = state.date;
     dateInputEl.setAttribute("aria-label",
-      "اختار التاريخ، المعروض دلوقتي " + formatDateAr(state.date, true));
+      "اختار التاريخ، المعروض دلوقتي " + numericDateText(state.date)
+      + "، " + formatDateAr(state.date, true));
     prevDayBtn.setAttribute("aria-label",
-      "اليوم السابق: " + formatDateAr(shiftISODate(state.date, -1), true));
+      "اليوم السابق: " + numericDateText(shiftISODate(state.date, -1))
+      + "، " + formatDateAr(shiftISODate(state.date, -1), true));
     nextDayBtn.setAttribute("aria-label",
-      "اليوم التالي: " + formatDateAr(shiftISODate(state.date, 1), true));
+      "اليوم التالي: " + numericDateText(shiftISODate(state.date, 1))
+      + "، " + formatDateAr(shiftISODate(state.date, 1), true));
     backTodayBtn.hidden = state.date === TODAY;
   }
   function setSelectedDate(iso){
@@ -4708,7 +4812,7 @@
     }
     var meta = "";
     meta += '<span class="tourn">'+metaIcon("trophy")+esc(m.tournament)+'</span>';
-    meta += '<span>'+metaIcon("cal")+esc(m.dateLabel)+'</span>';
+    meta += '<span class="meta-date">'+metaIcon("cal")+matchDateHTML(m)+'</span>';
     if(m.time) meta += '<span>'+metaIcon("clock")+esc(m.time)+' بتوقيت القاهرة</span>';
     else if(m.timeNote) meta += '<span>'+metaIcon("clock")+esc(m.timeNote)+'</span>';
     if(m.venue) meta += '<span>'+metaIcon("pin")+esc(m.venue)+'</span>';
@@ -4748,9 +4852,9 @@
     /* Date/time only: the live clock (minute/HT) and FT live on the
        status-pill row above, not tacked onto this line where they
        used to truncate with an ellipsis. */
-    var when = esc(m.dateLabel.replace(/\s+\d{4}$/, ""))
-      + (m.time ? ' · ' + esc(m.time)
-         : m.timeNote ? ' · ' + esc(m.timeNote) : '');
+    var when = '<span class="when-date">' + matchDateHTML(m) + '</span>'
+      + (m.time ? '<span class="when-sep" aria-hidden="true">·</span><span class="when-time">' + esc(m.time) + '</span>'
+         : m.timeNote ? '<span class="when-sep" aria-hidden="true">·</span><span class="when-time">' + esc(m.timeNote) + '</span>' : '');
     var pill = statusPill(m);
     var clock = clockInfo(m);
     /* When the live label qualifies the score as the last verified
@@ -4853,9 +4957,9 @@
       return true;
     });
     filtered = sortMatches(filtered, state.tab);
-    titleEl.textContent = state.tab === "today" && state.date !== TODAY
-      ? "ماتشات " + formatDateAr(state.date, state.date.slice(0, 4) !== TODAY.slice(0, 4))
-      : TAB_TITLES[state.tab];
+    if(state.tab === "today" && state.date !== TODAY)
+      titleEl.innerHTML = "ماتشات " + weekdayNumericDateHTML(state.date);
+    else titleEl.textContent = TAB_TITLES[state.tab];
     /* Count chip shows just the number; the unit stays for screen readers */
     countEl.innerHTML = filtered.length
       ? filtered.length + '<span class="sr-only">' +
@@ -4883,8 +4987,8 @@
         resetBtnEl.textContent = "شوف اللي جاي";
       } else if(noMatchesThatDay){
         emptyTitleEl.textContent = "مفيش ماتشات مسجلة في اليوم ده";
-        emptyDescEl.textContent = "مفيش ماتشات للأهلي مسجلة عندنا يوم "
-          + formatDateAr(state.date, true)
+        emptyDescEl.innerHTML = "مفيش ماتشات للأهلي مسجلة عندنا يوم "
+          + weekdayNumericDateHTML(state.date)
           + ". جرّب «اليوم السابق» أو «اليوم التالي» اللي فوق، أو اختار تاريخ تاني.";
         resetMode = "today";
         resetBtnEl.textContent = "شوف ماتشات النهاردة";
@@ -4981,9 +5085,10 @@
       + (team ? genderBadgeHTML({team: team}) : '')
       + '</span>';
   }
-  /* News dates are shown as numbers only (18/12/2026): no weekday,
-     no month name, no «النهاردة», and no time, whatever wording the
-     data's publishedLabel carries. */
+  /* News dates are shown as numbers only, day/month/year read
+     right-to-left at the card's right edge: no weekday, no month
+     name, no «النهاردة», and no time, whatever wording the data's
+     publishedLabel carries. */
   function numericNewsDate(n){
     var iso = n.publishedDate || n.date || "";
     if(!isValidISODate(iso)){
@@ -5006,8 +5111,7 @@
       }
     }
     if(!isValidISODate(iso)) return null;
-    var p = iso.split("-");
-    return {iso: iso, text: (+p[2]) + "/" + (+p[1]) + "/" + p[0]};
+    return {iso: iso, text: numericDateText(iso)};
   }
   function newsCardHTML(n){
     var extIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4 11 13M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/></svg>';
@@ -5015,7 +5119,7 @@
     var newsDate = numericNewsDate(n);
     var topRow = (sportHTML || newsDate)
       ? '<div class="news-meta-row">'
-        + (newsDate ? '<time class="news-time" dir="ltr" datetime="' + newsDate.iso + '">' + newsDate.text + '</time>' : '')
+        + (newsDate ? numericDateHTML(newsDate.iso, "news-time") : '')
         + sportHTML
         + '</div>'
       : '';
@@ -5135,11 +5239,18 @@
   backTodayBtn.addEventListener("click", function(){
     setSelectedDate(TODAY);
   });
+  /* Tapping the (invisible) native field opens the system picker;
+     showPicker makes the same happen on desktop, where a click on
+     the transparent field would otherwise only focus a segment. */
+  dateInputEl.addEventListener("click", function(){
+    try{ if(dateInputEl.showPicker) dateInputEl.showPicker(); }catch(e){}
+  });
   dateInputEl.addEventListener("change", function(){
     if(isValidISODate(dateInputEl.value)) setSelectedDate(dateInputEl.value);
     else updateDateNav();
   });
   updateDateNav();
+  numericizeTableDates();
 
   /* Sport filters */
   var filtersEl = document.getElementById("sportFilters");
@@ -5515,8 +5626,10 @@
     ctx.fillText(m.dateLabel, W/2, 810);
     ctx.fillStyle = "#c8102e"; ctx.fillRect(0, H - 110, W, 110);
     ctx.fillStyle = "#ffffff";
-    ctx.font = '600 32px "Rubik",system-ui,Tahoma,sans-serif';
-    ctx.fillText("إعداد وتطوير: تامر صلاح · تطبيق جماهيري غير رسمي", W/2, H - 45);
+    ctx.font = '600 28px "Rubik",system-ui,Tahoma,sans-serif';
+    ctx.fillText("إعداد", W/2, H - 66);
+    ctx.font = '700 34px "Rubik",system-ui,Tahoma,sans-serif';
+    ctx.fillText("كيميائي/تامر صلاح", W/2, H - 26);
     canvas.toBlob(function(blob){
       if(!blob){ toast("معرفناش نجهّز الصورة، جرّب تاني"); return; }
       var fileName = "ahly-" + m.id + ".png";
