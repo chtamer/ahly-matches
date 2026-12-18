@@ -573,31 +573,41 @@
   .outcome.loss{background:var(--loss-soft);color:var(--loss)}
   .outcome.draw{background:var(--draw-soft);color:var(--draw)}
 
-  /* Centered scoreline, opponent name wraps in full: the title/score
-     line is centered in the card and a long opponent name wraps
-     naturally onto a second centered line instead of being truncated
-     with an ellipsis. Inline flow (not flex) is what makes every
-     wrapped line center as a whole; text-wrap:balance evens the two
-     lines out where supported. Each score chip stays beside its own
-     team's name in reading order (الأهلي 3 – 1 سادا كروزيرو البرازيلي).
-     Applies to the collapsed summary and the expanded versus row,
-     finished (score) and upcoming (ضد) alike. */
+  /* Scoreline row, opponent wraps on the left: one flex row (RTL)
+     with balanced side columns, so the score chips (or «ضد») sit
+     exactly in the center. «الأهلي» is on the right in red and never
+     wraps; the opponent name takes the left column, aligned to the
+     left of it. A long opponent name wraps in full within that left
+     column onto the next line under itself (سادا كروزيرو /
+     البرازيلي) — never underneath «الأهلي» or the score, and never
+     truncated. Each score chip stays beside its own team's name in
+     reading order. Applies to the collapsed summary and the
+     expanded versus row, finished (score) and upcoming (ضد) alike.
+     When «الأهلي» is the away side it takes the left column instead
+     and a long home opponent wraps within the right column. */
   .summary-title{
-    display:block;text-align:center;white-space:normal;
-    line-height:1.65;margin-top:8px;text-wrap:balance;
+    display:flex;align-items:center;gap:8px;
+    line-height:1.45;margin-top:8px;
   }
   .summary-title .sum-name{
-    display:inline;white-space:normal;overflow:visible;text-overflow:clip;
-    overflow-wrap:break-word;font-size:1.12rem;
+    white-space:normal;overflow:visible;text-overflow:clip;
+    overflow-wrap:break-word;font-size:1.12rem;min-width:0;
   }
-  .summary-title .sum-score{display:inline-block;vertical-align:middle;margin:2px 5px}
-  .summary-title .sum-dash{display:inline-block;vertical-align:middle;margin:0 1px;color:var(--muted)}
-  .summary-title .sum-vs{display:inline-block;vertical-align:middle;margin:0 7px;white-space:nowrap}
-  .summary-title .sum-headline{white-space:normal;overflow-wrap:break-word}
-  /* «أقرب ماتش جاي» title gets the same centered, wrapping treatment:
-     centered in the card, opponent name wraps in full onto a second
-     centered line instead of hugging the right edge, «الأهلي» in red
-     and the × separator muted like the match-card title lines. */
+  .summary-title .sum-home{flex:1 1 0;text-align:start}
+  .summary-title .sum-away{flex:1 1 0;text-align:left}
+  .summary-title .sum-name.ahly-name{white-space:nowrap}
+  .summary-title .sum-score-group{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
+  }
+  .summary-title .sum-score{margin:0}
+  .summary-title .sum-dash{color:var(--muted)}
+  .summary-title .sum-vs{flex:0 0 auto;margin:0;white-space:nowrap}
+  .summary-title .sum-headline{
+    flex:1 1 auto;text-align:center;white-space:normal;overflow-wrap:break-word;
+  }
+  /* «أقرب ماتش جاي» title stays simply centered: centered in the
+     card, opponent name wraps in full onto a second centered line,
+     «الأهلي» in red and the × separator muted. */
   .cd-title{
     text-align:center;white-space:normal;overflow:visible;text-overflow:clip;
     line-height:1.65;margin-top:8px;text-wrap:balance;
@@ -612,23 +622,33 @@
     color:var(--muted);font-size:.92rem;font-weight:700;
   }
   .versus{
-    display:block;text-align:center;white-space:normal;
-    line-height:1.7;padding:8px 2px 12px;text-wrap:balance;
+    display:flex;align-items:center;gap:7px;
+    line-height:1.45;padding:8px 2px 12px;
   }
-  .versus .side,.versus.finished .side{display:inline}
+  .versus .side,.versus.finished .side{
+    display:flex;align-items:center;gap:7px;min-width:0;
+  }
+  .versus .side.home{flex:1 1 0}
+  .versus .side.away{flex:1 1 0}
   .versus .team-name{
-    display:inline;white-space:normal;overflow:visible;text-overflow:clip;
-    overflow-wrap:break-word;font-size:1.18rem;
+    white-space:normal;overflow:visible;text-overflow:clip;
+    overflow-wrap:break-word;font-size:1.18rem;min-width:0;
   }
-  .versus .side-score{display:inline-block;vertical-align:middle;margin:2px 7px}
-  .versus-dash{display:inline-block;vertical-align:middle;margin:0 2px}
-  .versus .score{display:inline-block;vertical-align:middle;white-space:nowrap}
-  .versus .score.vs{margin:0 10px}
+  .versus .side.home .team-name{flex:1 1 auto;text-align:start}
+  .versus .side.away .team-name{flex:1 1 auto;text-align:left}
+  .versus .team-name.ahly-name{white-space:nowrap}
+  .versus .side-score{flex:0 0 auto;margin:0}
+  .versus-dash{flex:0 0 auto;margin:0}
+  .versus .score{flex:0 0 auto;white-space:nowrap}
+  .versus .score.vs{margin:0}
   @media (max-width:420px){
+    .summary-title{gap:6px}
     .summary-title .sum-name{font-size:1.06rem}
-    .summary-title .sum-score{min-width:36px;padding:1px 8px;margin:2px 4px}
+    .summary-title .sum-score{min-width:34px;padding:1px 7px}
+    .versus{gap:6px}
+    .versus .side,.versus.finished .side{gap:5px}
     .versus .team-name{font-size:1.06rem}
-    .side-score{font-size:1.5rem;min-width:46px;padding:3px 10px;margin:2px 5px}
+    .side-score{font-size:1.4rem;min-width:38px;padding:3px 7px;margin:0}
     .score.vs{padding:8px 12px}
   }
 
@@ -3593,17 +3613,19 @@
 
   function summaryTitleHTML(m){
     if(m.status === "achievement") return '<span class="sum-headline">'+esc(m.headline)+'</span>';
-    var homeName = '<span class="sum-name'+(m.home==="الأهلي"?' ahly-name':'')+'">'+esc(m.home)+'</span>';
-    var awayName = '<span class="sum-name'+(m.away==="الأهلي"?' ahly-name':'')+'">'+esc(m.away)+'</span>';
+    var homeName = '<span class="sum-name sum-home'+(m.home==="الأهلي"?' ahly-name':'')+'">'+esc(m.home)+'</span>';
+    var awayName = '<span class="sum-name sum-away'+(m.away==="الأهلي"?' ahly-name':'')+'">'+esc(m.away)+'</span>';
     if(m.status === "finished" || m.status === "live"){
       var parts = m.score.split("-");
       return homeName
-        + ' <bdi class="sum-score'+(m.home==="الأهلي"?" ahly-score":"")+'">'+esc((parts[0]||"").trim())+'</bdi>'
-        + ' <span class="sum-dash" aria-hidden="true">–</span> '
-        + '<bdi class="sum-score'+(m.away==="الأهلي"?" ahly-score":"")+'">'+esc((parts[1]||"").trim())+'</bdi> '
+        + '<span class="sum-score-group">'
+        + '<bdi class="sum-score'+(m.home==="الأهلي"?" ahly-score":"")+'">'+esc((parts[0]||"").trim())+'</bdi>'
+        + '<span class="sum-dash" aria-hidden="true">–</span>'
+        + '<bdi class="sum-score'+(m.away==="الأهلي"?" ahly-score":"")+'">'+esc((parts[1]||"").trim())+'</bdi>'
+        + '</span>'
         + awayName;
     }
-    return homeName + ' <span class="sum-vs">ضد</span> ' + awayName;
+    return homeName + '<span class="sum-vs">ضد</span>' + awayName;
   }
 
   function cardHTML(m, ctx){
