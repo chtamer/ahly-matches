@@ -802,28 +802,28 @@
      Arrows step one day back/forward, the native date picker jumps
      to any date, and «ارجع للنهاردة» appears whenever the shown day
      is not today. Shown only in the «النهاردة» tab. */
-  /* Vertical stack, nothing side-by-side with the date text so
-     nothing can overlap or clip it at narrow phone widths (or with
-     large device font scaling):
-       row 1: full date centered + «النهاردة» badge beside it
-       row 2: «اليوم اللي قبله» | «اليوم اللي بعده», equal halves
-       row 3: date picker, full width
-       row 4: «ارجع للنهاردة» when shown */
+  /* Row 1: full date centered + «النهاردة» badge beside it.
+     Row 2: «اليوم السابق» | date picker | «اليوم التالي» — all
+     three in one row, exactly equal width (1fr each) and equal
+     height (same min-height + stretch). Font sizes scale with the
+     viewport so nothing overlaps or clips at narrow phone widths.
+     Row 3: «ارجع للنهاردة» when shown. */
   .date-nav{
     margin-top:16px;background:var(--card);border:1px solid var(--line);
     border-radius:18px;box-shadow:var(--shadow);padding:12px;
-    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    gap:10px;align-items:stretch;
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+    gap:8px;align-items:stretch;
     scroll-margin-top:calc(var(--appbar-h) + var(--controls-h) + 10px);
   }
   .date-step{
     border:0;background:var(--red-soft);color:var(--red-deep);
-    border-radius:14px;min-height:50px;padding:8px 6px;min-width:0;width:100%;
-    display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;
-    font-weight:700;font-size:.92rem;line-height:1.25;text-align:center;
+    border-radius:14px;min-height:52px;padding:8px 4px;min-width:0;width:100%;
+    display:flex;flex-direction:row;align-items:center;justify-content:center;gap:3px;
+    font-weight:700;font-size:clamp(.74rem,3.7vw,.95rem);line-height:1.25;text-align:center;
+    white-space:nowrap;
   }
   #prevDayBtn{grid-column:1;grid-row:2}
-  #nextDayBtn{grid-column:2;grid-row:2}
+  #nextDayBtn{grid-column:3;grid-row:2}
   .date-step svg{flex:none}
   .date-step:active{transform:translateY(1px)}
   .date-center{
@@ -841,23 +841,24 @@
     font-size:.8rem;font-weight:700;background:var(--red-soft);color:var(--red-deep);
     padding:2px 11px;border-radius:999px;white-space:nowrap;
   }
-  .date-input-row{grid-column:1 / -1;grid-row:3;min-width:0}
+  .date-input-row{grid-column:2;grid-row:2;min-width:0;display:flex}
   .date-input{
-    width:100%;min-height:44px;box-sizing:border-box;
-    border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);
-    padding:7px 12px;font-weight:700;font-size:1rem;text-align:center;
+    flex:1;width:100%;min-width:0;min-height:52px;height:100%;box-sizing:border-box;
+    border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);
+    padding:6px 3px;font-weight:700;font-size:clamp(.72rem,3.5vw,.95rem);text-align:center;
   }
   .date-input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   .back-today{
-    grid-column:1 / -1;grid-row:4;border:0;background:#c8102e;color:#fff;
+    grid-column:1 / -1;grid-row:3;border:0;background:#c8102e;color:#fff;
     font-weight:700;font-size:1rem;padding:11px 18px;border-radius:13px;min-height:46px;
     box-shadow:0 5px 16px rgba(200,16,46,.3);
   }
   .back-today:active{transform:translateY(1px)}
   @media (max-width:420px){
-    .date-nav{gap:8px;padding:10px}
-    .date-step{padding:8px 4px;font-size:.88rem;min-height:48px}
-    .date-input{padding:7px 8px}
+    .date-nav{gap:6px;padding:10px}
+    .date-step{padding:8px 2px;min-height:50px}
+    .date-step svg{width:15px;height:15px}
+    .date-input{padding:6px 2px;min-height:50px}
   }
 
   /* ---------- Splash: «الأهلي فوق الجميع» ----------
@@ -1201,21 +1202,21 @@
 
 <main class="wrap">
   <div class="date-nav" id="dateNav" aria-label="التنقل بين الأيام">
-    <button type="button" class="date-step" id="prevDayBtn" aria-label="اليوم اللي قبله">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-      اليوم اللي قبله
-    </button>
     <div class="date-center">
       <span class="date-pick-label" id="selectedDateLabel">الجمعة 18 ديسمبر 2026</span><span class="date-rel" id="selectedDateRel">النهاردة</span>
     </div>
-    <button type="button" class="date-step" id="nextDayBtn" aria-label="اليوم اللي بعده">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
-      اليوم اللي بعده
+    <button type="button" class="date-step" id="prevDayBtn" aria-label="اليوم السابق">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      اليوم السابق
     </button>
     <div class="date-input-row">
       <label class="sr-only" for="dateInput">اختار التاريخ</label>
       <input class="date-input" id="dateInput" type="date" dir="ltr" value="2026-12-18" aria-label="اختار التاريخ" />
     </div>
+    <button type="button" class="date-step" id="nextDayBtn" aria-label="اليوم التالي">
+      اليوم التالي
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+    </button>
     <button type="button" class="back-today" id="backTodayBtn" hidden>ارجع للنهاردة</button>
   </div>
 
@@ -4457,9 +4458,9 @@
     dateInputEl.setAttribute("aria-label",
       "اختار التاريخ، المعروض دلوقتي " + formatDateAr(state.date, true));
     prevDayBtn.setAttribute("aria-label",
-      "اليوم اللي قبله: " + formatDateAr(shiftISODate(state.date, -1), true));
+      "اليوم السابق: " + formatDateAr(shiftISODate(state.date, -1), true));
     nextDayBtn.setAttribute("aria-label",
-      "اليوم اللي بعده: " + formatDateAr(shiftISODate(state.date, 1), true));
+      "اليوم التالي: " + formatDateAr(shiftISODate(state.date, 1), true));
     backTodayBtn.hidden = state.date === TODAY;
   }
   function setSelectedDate(iso){
@@ -4884,7 +4885,7 @@
         emptyTitleEl.textContent = "مفيش ماتشات مسجلة في اليوم ده";
         emptyDescEl.textContent = "مفيش ماتشات للأهلي مسجلة عندنا يوم "
           + formatDateAr(state.date, true)
-          + ". جرّب «اليوم اللي قبله» أو «اليوم اللي بعده» بالأسهم اللي فوق، أو اختار تاريخ تاني.";
+          + ". جرّب «اليوم السابق» أو «اليوم التالي» اللي فوق، أو اختار تاريخ تاني.";
         resetMode = "today";
         resetBtnEl.textContent = "شوف ماتشات النهاردة";
       } else if(state.tab === "today"){
