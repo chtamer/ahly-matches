@@ -927,8 +927,8 @@
   /* ---------- News ticker (شريط الأخبار المتحرك) ----------
      Fixed strip right under the app bar, always on screen: the
      latest headlines scroll by, tapping one opens the «الأخبار»
-     tab at that story. Pauses on hover/touch/focus and with its
-     own pause button; reduced motion stops the scroll. */
+     tab at that story. Pauses on mouse hover and with its own
+     pause button; reduced motion stops the scroll. */
   :root{--ticker-h:44px}
   .news-ticker{
     position:sticky;top:var(--appbar-h);z-index:35;
@@ -954,7 +954,13 @@
     animation:tickerScroll 110s linear infinite;will-change:transform;
   }
   @keyframes tickerScroll{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-  .news-ticker:hover .ticker-track,.news-ticker:focus-within .ticker-track,
+  /* Hover-pause only for a real mouse: on touch screens :hover and
+     :focus-within stick to the pause/play button after a tap, which
+     kept the track frozen even after pressing play again. The
+     .paused class from the button is the only touch pause. */
+  @media (hover:hover) and (pointer:fine){
+    .news-ticker:hover .ticker-track{animation-play-state:paused}
+  }
   .news-ticker.paused .ticker-track{animation-play-state:paused}
   .ticker-item{
     direction:rtl;flex:0 0 auto;border:0;background:transparent;color:#fff;
@@ -5061,6 +5067,9 @@
       document.getElementById("tickerPauseIcon").innerHTML = paused
         ? '<path d="M8 5v14l11-7Z"/>'
         : '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
+      /* Drop focus so no stuck focus/hover state can hold the
+         animation paused after pressing play on touch screens. */
+      tickerPauseBtn.blur();
     });
   }
 
