@@ -695,7 +695,7 @@
 
   /* ---------- Date navigation (الرجوع لتاريخ سابق) ----------
      Arrows step one day back/forward, the native date picker jumps
-     to any date, and «ارجع لنهاردة» appears whenever the shown day
+     to any date, and «ارجع للنهاردة» appears whenever the shown day
      is not today. Shown only in the «النهاردة» tab. */
   .date-nav{
     margin-top:16px;background:var(--card);border:1px solid var(--line);
@@ -879,7 +879,7 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
       اللي بعده
     </button>
-    <button type="button" class="back-today" id="backTodayBtn" hidden>ارجع لنهاردة</button>
+    <button type="button" class="back-today" id="backTodayBtn" hidden>ارجع للنهاردة</button>
   </div>
 
   <div class="section-head" id="matchesHead">
@@ -3444,7 +3444,7 @@
     expandedState = {};
     render();
     /* Bring the date bar (and the day's matches under it) into view,
-       so «ارجع لنهاردة» and the results are never hidden below the
+       so «ارجع للنهاردة» and the results are never hidden below the
        bottom navigation when the page was scrolled to the top. */
     var reduceMotion = window.matchMedia
       && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
