@@ -449,8 +449,9 @@
     .appbar .tool-btn{width:40px;height:40px;min-height:40px}
   }
 
-  /* Slim hero under the app bar: one compact row (date pill right,
-     «آخر تحديث» left in small muted text), a small centered
+  /* Slim hero under the ticker: one compact row («آخر تحديث» in
+     small muted text; the date lives in the pinned strip above
+     the ticker), a small centered
      description line that wraps in full (never truncated), then a
      single tiny disclaimer line — no tall striped block.
      Shown on match tabs only (hidden in الإعدادات/الجداول by the
@@ -819,13 +820,14 @@
   /* ---------- Date navigation (الرجوع لتاريخ سابق) ----------
      Arrows step one day back/forward, the native date picker jumps
      to any date, and «ارجع للنهاردة» appears whenever the shown day
-     is not today. Shown only in the «النهاردة» tab. */
-  /* Row 1: full date centered + «النهاردة» badge beside it.
-     Row 2: «اليوم السابق» | date picker | «اليوم التالي» — all
+     is not today. Shown only in the «النهاردة» tab. The date line
+     itself no longer lives in this block: it is pinned in the
+     .date-strip above the news ticker (see ticker section). */
+  /* Row 1: «اليوم السابق» | date picker | «اليوم التالي» — all
      three in one row, exactly equal width (1fr each) and equal
      height (same min-height + stretch). Font sizes scale with the
      viewport so nothing overlaps or clips at narrow phone widths.
-     Row 3: «ارجع للنهاردة» when shown. */
+     Row 2: «ارجع للنهاردة» when shown. */
   .date-nav{
     margin-top:16px;background:var(--card);border:1px solid var(--line);
     border-radius:18px;box-shadow:var(--shadow);padding:12px;
@@ -840,30 +842,28 @@
     font-weight:700;font-size:clamp(.74rem,3.7vw,.95rem);line-height:1.25;text-align:center;
     white-space:nowrap;
   }
-  #prevDayBtn{grid-column:1;grid-row:2}
-  #nextDayBtn{grid-column:3;grid-row:2}
+  #prevDayBtn{grid-column:1;grid-row:1}
+  #nextDayBtn{grid-column:3;grid-row:1}
   .date-step svg{flex:none}
   .date-step:active{transform:translateY(1px)}
-  .date-center{
-    grid-column:1 / -1;grid-row:1;
-    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 9px;
-    min-width:0;text-align:center;padding:2px 4px 0;
-  }
+  /* The pinned date line above the ticker: big, bold, deep red,
+     with the «النهاردة»/«امبارح»/«بكرة» badge solid red beside it
+     so the day reads at a glance from anywhere on the page. */
   .date-pick-label{
     font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
-    font-size:clamp(1.05rem,5vw,1.25rem);font-weight:700;line-height:1.35;color:var(--ink);
-    overflow-wrap:break-word;direction:rtl;text-align:right;
-    display:inline-flex;align-items:baseline;gap:7px;flex-wrap:wrap;justify-content:center;
+    font-size:clamp(1.05rem,5vw,1.25rem);font-weight:800;line-height:1.35;color:var(--red-deep);
+    direction:rtl;text-align:right;white-space:nowrap;
+    display:inline-flex;align-items:baseline;gap:7px;justify-content:center;
   }
   .date-rel{
     font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
-    font-size:.8rem;font-weight:700;background:var(--red-soft);color:var(--red-deep);
-    padding:2px 11px;border-radius:999px;white-space:nowrap;
+    font-size:.85rem;font-weight:800;background:#c8102e;color:#fff;
+    padding:2px 12px;border-radius:999px;white-space:nowrap;line-height:1.5;
   }
-  .date-input-row{grid-column:2;grid-row:2;min-width:0;display:flex;position:relative}
+  .date-input-row{grid-column:2;grid-row:1;min-width:0;display:flex;position:relative}
   /* The visible face of the day picker is the calendar icon only,
      centered in the box — no date text (the chosen day is already
-     written in full in the row above). The native date input sits
+     written in full in the pinned strip above the ticker). The native date input sits
      on top of it with its own locale-formatted text rendered
      transparent, so tapping the icon still opens the system
      picker. */
@@ -886,7 +886,7 @@
   .date-input::selection{background:transparent;color:transparent}
   .date-input-row:focus-within .date-input-display{outline:2px solid var(--red);outline-offset:2px}
   .back-today{
-    grid-column:1 / -1;grid-row:3;border:0;background:#c8102e;color:#fff;
+    grid-column:1 / -1;grid-row:2;border:0;background:#c8102e;color:#fff;
     font-weight:700;font-size:1rem;padding:11px 18px;border-radius:13px;min-height:46px;
     box-shadow:0 5px 16px rgba(200,16,46,.3);
   }
@@ -971,9 +971,24 @@
      latest headlines scroll by, tapping one opens the «الأخبار»
      tab at that story. Pauses on mouse hover and with its own
      pause button; reduced motion stops the scroll. */
-  :root{--ticker-h:44px}
+  :root{--ticker-h:44px;--date-h:42px}
+  /* Pinned date strip: the day line («الجمعة 18/12/2026» +
+     «النهاردة») sits clear and fixed between the app bar and the
+     news ticker, always on screen. It follows the day chosen in
+     the «النهاردة» tab, so stepping to another day updates it
+     (with «امبارح»/«بكرة» beside it) wherever the page is scrolled. */
+  .date-strip{
+    position:sticky;top:var(--appbar-h);z-index:36;
+    min-height:var(--date-h);
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    padding:4px 16px;text-align:center;
+    background:var(--bar);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .date-strip .date-cal{color:var(--red);display:inline-flex;flex:0 0 auto}
   .news-ticker{
-    position:sticky;top:var(--appbar-h);z-index:35;
+    position:sticky;top:calc(var(--appbar-h) + var(--date-h));z-index:35;
     background:#c8102e;color:#fff;
     box-shadow:0 6px 16px rgba(200,16,46,.28);
   }
@@ -1037,10 +1052,10 @@
     .ticker-label{padding:0 10px;font-size:.86rem}
     .ticker-item{font-size:.9rem}
   }
-  /* Filter bar sticks under app bar + ticker */
-  .controls{top:calc(var(--appbar-h) + var(--ticker-h))}
-  #matchesHead,.date-nav{scroll-margin-top:calc(var(--appbar-h) + var(--ticker-h) + var(--controls-h) + 10px)}
-  .panel,.live-section,.standings,.news-section{scroll-margin-top:calc(var(--appbar-h) + var(--ticker-h) + 12px)}
+  /* Filter bar sticks under app bar + date strip + ticker */
+  .controls{top:calc(var(--appbar-h) + var(--date-h) + var(--ticker-h))}
+  #matchesHead,.date-nav{scroll-margin-top:calc(var(--appbar-h) + var(--date-h) + var(--ticker-h) + var(--controls-h) + 10px)}
+  .panel,.live-section,.standings,.news-section{scroll-margin-top:calc(var(--appbar-h) + var(--date-h) + var(--ticker-h) + 12px)}
 
 
   /* ---------- Match-card legend: شكل ٢ «الأيقونة الكبيرة بشارة» ----------
@@ -1081,7 +1096,7 @@
   .news-card{
     background:var(--card);border:1px solid var(--line);border-radius:16px;
     box-shadow:var(--shadow);padding:15px 16px;
-    scroll-margin-top:calc(var(--appbar-h) + var(--ticker-h) + 14px);
+    scroll-margin-top:calc(var(--appbar-h) + var(--date-h) + var(--ticker-h) + 14px);
   }
   .news-card.flash{border-color:var(--red);box-shadow:0 0 0 2px var(--red-soft),var(--shadow)}
   /* Organized card header, same on every news card: row 1 is the
@@ -1379,6 +1394,11 @@
   </div>
 </header>
 
+<div class="date-strip" id="dateStrip" aria-label="تاريخ اليوم">
+  <span class="date-cal" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+  <span class="date-pick-label" id="selectedDateLabel"><span class="weekday">الجمعة</span> <time class="num-date" dir="rtl" datetime="2026-12-18" aria-label="الجمعة 18 ديسمبر 2026"><span aria-hidden="true">18</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">12</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">2026</span></time></span><span class="date-rel" id="selectedDateRel">النهاردة</span>
+</div>
+
 <div class="news-ticker" id="newsTicker">
   <div class="wrap ticker-inner" style="padding-inline:0">
     <button type="button" class="ticker-label" id="tickerLabelBtn" aria-label="افتح تاب الأخبار"><span class="pulse-dot" aria-hidden="true"></span>الأخبار</button>
@@ -1395,10 +1415,6 @@
 <section class="hero" id="heroSection">
   <div class="wrap">
     <div class="hero-top">
-      <span class="date-chip">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-        <span id="heroDateText"><span class="weekday">الجمعة</span> <time class="num-date" dir="rtl" datetime="2026-12-18" aria-label="الجمعة 18 ديسمبر 2026"><span aria-hidden="true">18</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">12</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">2026</span></time></span>
-      </span>
       <span class="hero-meta">آخر تحديث 7:20 مساءً</span>
     </div>
     <p class="hero-desc">كل ألعاب الأهلي — فريق أول وناشئين، ولايف قدم وسلة وطائرة</p>
@@ -1464,9 +1480,6 @@
 
 <main class="wrap">
   <div class="date-nav" id="dateNav" aria-label="التنقل بين الأيام">
-    <div class="date-center">
-      <span class="date-pick-label" id="selectedDateLabel"><span class="weekday">الجمعة</span> <time class="num-date" dir="rtl" datetime="2026-12-18" aria-label="الجمعة 18 ديسمبر 2026"><span aria-hidden="true">18</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">12</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">2026</span></time></span><span class="date-rel" id="selectedDateRel">النهاردة</span>
-    </div>
     <button type="button" class="date-step" id="prevDayBtn" aria-label="اليوم السابق">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
       اليوم السابق
@@ -4892,16 +4905,15 @@
   var dateInputEl = document.getElementById("dateInput");
   var selectedDateLabelEl = document.getElementById("selectedDateLabel");
   var selectedDateRelEl = document.getElementById("selectedDateRel");
-  var heroDateTextEl = document.getElementById("heroDateText");
   var resetBtnEl = document.getElementById("resetBtn");
   var resetMode = "filters";
 
-  /* Keep the date bar in sync with state.date; it only belongs to
-     the «النهاردة» tab, where it browses any chosen day. */
+  /* Keep the pinned date strip (above the ticker) and the day-step
+     buttons in sync with state.date. The buttons only belong to
+     the «النهاردة» tab; the strip stays pinned on every tab. */
   function updateDateNav(){
     dateNavEl.hidden = state.tab !== "today";
     selectedDateLabelEl.innerHTML = weekdayNumericDateHTML(state.date);
-    if(heroDateTextEl) heroDateTextEl.innerHTML = weekdayNumericDateHTML(TODAY);
     var rel = relativeDayLabel(state.date);
     selectedDateRelEl.textContent = rel;
     selectedDateRelEl.hidden = !rel;
