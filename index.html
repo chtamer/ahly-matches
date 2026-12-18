@@ -1084,12 +1084,67 @@
     font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   }
   .news-summary{margin:0;color:var(--muted);font-weight:600;font-size:.96rem;line-height:1.75}
-  .news-foot{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+  .news-foot{
+    margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;
+    display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;
+  }
   .news-link{
     display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:.95rem;
     color:var(--red);text-decoration:none;padding:7px 2px;min-height:40px;
   }
   .news-link:hover{text-decoration:underline}
+  /* Share this story: sends the headline + original-article link
+     (system share sheet, copy as the fallback). */
+  .news-share{
+    border:1.5px solid var(--red);background:transparent;color:var(--red);
+    font-weight:700;font-size:.92rem;padding:7px 16px;border-radius:999px;min-height:40px;
+    display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;
+    transition:background .15s,color .15s;
+  }
+  .news-share:active{background:var(--red);color:#fff}
+
+  /* ---------- Tournament kind badge (أيقونات البطولات) ----------
+     A small coloured badge beside the competition name in the
+     expanded match card, coloured + glyphed by competition kind
+     (league / cup / Africa / world / friendly / other) — generic
+     marks only, never an official competition logo. */
+  .meta .tourn{align-items:center}
+  .tourn-ico{
+    width:27px;height:27px;border-radius:9px;flex:0 0 auto;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--tourn-soft,#efeaec);color:var(--tourn,#6f5f64);
+  }
+  .meta .tourn-ico svg{color:inherit}
+  [data-tourn-kind="league"]{--tourn:#1d6fd1;--tourn-soft:#e1eefc}
+  [data-tourn-kind="cup"]{--tourn:#a16207;--tourn-soft:#fdf3d7}
+  [data-tourn-kind="africa"]{--tourn:#0f7a4d;--tourn-soft:#dcf2e4}
+  [data-tourn-kind="world"]{--tourn:#7c3aed;--tourn-soft:#efe7fd}
+  [data-tourn-kind="friendly"]{--tourn:#d6336c;--tourn-soft:#fde6ef}
+  [data-tourn-kind="other"]{--tourn:#8a5a2b;--tourn-soft:#f6ead9}
+  [data-theme="dark"] [data-tourn-kind="league"]{--tourn:#7aa7ff;--tourn-soft:#1b2a4a}
+  [data-theme="dark"] [data-tourn-kind="cup"]{--tourn:#e0a83e;--tourn-soft:#3a2f14}
+  [data-theme="dark"] [data-tourn-kind="africa"]{--tourn:#4cc38a;--tourn-soft:#173528}
+  [data-theme="dark"] [data-tourn-kind="world"]{--tourn:#c4a5ff;--tourn-soft:#2c1e4d}
+  [data-theme="dark"] [data-tourn-kind="friendly"]{--tourn:#ff8fb3;--tourn-soft:#3d1626}
+  [data-theme="dark"] [data-tourn-kind="other"]{--tourn:#e0b27a;--tourn-soft:#3a2a16}
+  /* Club + federation logos: small light PNGs (assets/logos/,
+     lazy-loaded) on a white chip so transparent and white-backed
+     crests read the same in light and dark mode. A logo that
+     fails to load hides itself — the opponent name / coloured
+     tournament badge carries on without it. */
+  .club-logo{
+    width:36px;height:36px;object-fit:contain;vertical-align:middle;
+    margin-inline-end:7px;background:#fff;border:1px solid var(--line);
+    border-radius:10px;padding:2px;
+  }
+  .meta .tourn-logo{
+    width:32px;height:32px;object-fit:contain;flex:0 0 auto;
+    background:#fff;border:1px solid var(--line);border-radius:9px;padding:2px;
+  }
+  .meta .tourn-logo.dark{background:#101828;border-color:#101828}
+  @media (max-width:420px){
+    .club-logo{width:32px;height:32px;border-radius:9px}
+  }
 
   /* Six bottom-nav tabs now (الأخبار added) */
   .bottom-nav-inner{grid-template-columns:repeat(6,1fr)}
@@ -4715,6 +4770,108 @@
     return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
   }
 
+  /* Competition kind from its name, for the coloured badge beside
+     it in the card details. Order matters: «كأس العالم» is world
+     (not cup), «دوري أبطال أفريقيا» / «كأس الكونفدرالية» are
+     Africa (not league/cup); «دوري السوبر» is a league while a
+     bare «نهائي السوبر» counts as a cup, so league is read first. */
+  function tournamentKind(name){
+    var t = String(name || "");
+    if(/العالم|عالمي|إنتركونتيننتال|انتركونتيننتال/i.test(t)) return "world";
+    if(/أفريقيا|افريقيا|الكونفدرالية|WBLA|\bBAL\b/i.test(t)) return "africa";
+    if(/ودي|ودية/.test(t)) return "friendly";
+    if(/دوري/.test(t)) return "league";
+    if(/كأس|السوبر/.test(t)) return "cup";
+    return "other";
+  }
+  function tournamentBadgeHTML(name){
+    var kind = tournamentKind(name);
+    var p = {
+      league:'<path d="M12 3l7 2.6V11c0 4.6-3 8.2-7 10-4-1.8-7-5.4-7-10V5.6Z"/><path d="M9 9.5h6M9 13h6"/>',
+      cup:'<path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 5H5a3 3 0 0 0 3.2 4M16 5h3a3 3 0 0 1-3.2 4M12 13v4M8.5 20h7M12 17l-1.8 3h3.6Z"/>',
+      africa:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/>',
+      world:'<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9Z"/>',
+      friendly:'<path d="M12 20.2 4.7 13a4.9 4.9 0 0 1 7-6.8l.3.3.3-.3a4.9 4.9 0 0 1 7 6.8Z"/>',
+      other:'<circle cx="12" cy="14.5" r="5"/><path d="M8.8 10.2 6.5 3h3.7L12 7l1.8-4h3.7l-2.3 7.2"/>'
+    }[kind];
+    return '<span class="tourn-ico" data-tourn-kind="' + kind + '" aria-hidden="true">'
+      + '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg></span>';
+  }
+
+  /* Opponent club logos beside the opponent's name in the card
+     summary. Small local PNGs under assets/logos/ (verified club
+     crests, lazy-loaded); an opponent with no verified logo here
+     simply shows its name alone, and a logo that fails to load
+     hides itself. Keys cover the stored name and the shorter
+     display name (country adjective stripped). */
+  var CLUB_LOGOS = {
+    "الزمالك":"zamalek", "المقاولون العرب":"mokawloon",
+    "غزل المحلة":"ghazl-mahalla", "سموحة":"smouha", "مسار":"masar",
+    "سيراميكا كليوباترا":"ceramica", "سبورتنج":"sporting",
+    "بيراميدز":"pyramids", "وادي دجلة":"wadi-degla",
+    "سي إن إس إس الكونغولي":"cnss", "سي إن إس إس":"cnss",
+    "سادا كروزيرو البرازيلي":"sada-cruzeiro", "سادا كروزيرو":"sada-cruzeiro",
+    "زد":"zed", "دلفي":"delphi",
+    "جيتيسو الكازاخستاني":"zhetysu", "جيتيسو":"zhetysu",
+    "جاكرتا بهايانكارا":"bhayangkara",
+    "بيروجيا الإيطالي":"perugia", "بيروجيا":"perugia",
+    "بريميرو دي أجوستو":"primeiro-agosto",
+    "بترول أسيوط":"petrol-assiut",
+    "بتروجيت":"petrojet", "بتروجيت السويس":"petrojet",
+    "المصرية للاتصالات":"telecom-egypt", "المصري":"masry",
+    "الرجاء المغربي":"raja", "الرجاء":"raja",
+    "الجونة":"gouna", "الاتحاد السكندري":"ittihad",
+    "الأوليمبي":"olympi", "إنبي":"enppi",
+    "إف بي إيه الإيفواري":"fba", "إف بي إيه":"fba",
+    "ألورون فارتا زافييرتشي البولندي":"zawiercie",
+    "ألورون فارتا زافييرتشي":"zawiercie",
+    "أبو قير للأسمدة":"abou-qir"
+  };
+  function clubLogoHTML(teamName, displayName){
+    if(!teamName || teamName === "الأهلي") return "";
+    var key = CLUB_LOGOS[teamName] || CLUB_LOGOS[displayName];
+    if(!key) return "";
+    return '<img class="club-logo" src="assets/logos/' + key + '.png" alt=""'
+      + ' loading="lazy" decoding="async" onerror="this.hidden=true">';
+  }
+
+  /* Federation / competition logo beside the tournament name:
+     global and African bodies for international competitions,
+     the Egyptian federation (or Premier League) for domestic
+     ones, by sport. Where no verified logo is mapped — or the
+     image fails to load — the coloured kind badge shows instead. */
+  function federationLogo(m){
+    var kind = tournamentKind(m.tournament), sport = m.sport, t = String(m.tournament || "");
+    if(/الكونفدرالية/.test(t)) return {key:"confederation-cup"};
+    if(/WBLA/i.test(t)) return {key:"wbla", dark:true};
+    if(kind === "world"){
+      if(sport === "volleyball") return {key:"fivb"};
+      if(sport === "basketball") return {key:"fiba"};
+      if(sport === "karate") return {key:"wkf"};
+      if(sport === "football") return {key:"fifa"};
+      return null;
+    }
+    if(kind === "africa"){
+      if(sport === "football") return {key:"caf"};
+      if(sport === "basketball") return {key:"fiba"};
+      return null;
+    }
+    if(sport === "football") return {key: kind === "league" ? "egypt-premier-league" : "efa"};
+    if(sport === "handball") return {key:"egypt-handball"};
+    if(sport === "basketball") return {key:"egypt-basketball"};
+    if(sport === "volleyball") return {key:"egypt-volleyball"};
+    return null;
+  }
+  function tournamentLogoHTML(m){
+    var badge = tournamentBadgeHTML(m.tournament);
+    var fed = federationLogo(m);
+    if(!fed) return badge;
+    return '<img class="tourn-logo' + (fed.dark ? " dark" : "") + '"'
+      + ' src="assets/logos/' + fed.key + '.png" alt="" loading="lazy" decoding="async"'
+      + ' onerror="this.hidden=true;this.nextElementSibling.hidden=false">'
+      + badge.replace('class="tourn-ico"', 'class="tourn-ico" hidden');
+  }
+
   /* Details block for finished matches. Ahly's number always comes
      first (rightmost in RTL), each number isolated with <bdi> so the
      pair can never render reversed. */
@@ -4779,8 +4936,10 @@
   function summaryTitleHTML(m){
     if(m.status === "achievement") return '<span class="sum-headline">'+esc(m.headline)+'</span>';
     var sides = ahlyFirstSides(m);
-    var firstName = '<span class="sum-name sum-home'+(sides.first==="الأهلي"?' ahly-name':'')+'">'+esc(opponentDisplayName(m, sides.first))+opponentCountryHTML(m, sides.first)+'</span>';
-    var secondName = '<span class="sum-name sum-away'+(sides.second==="الأهلي"?' ahly-name':'')+'">'+esc(opponentDisplayName(m, sides.second))+opponentCountryHTML(m, sides.second)+'</span>';
+    var firstDisplay = opponentDisplayName(m, sides.first);
+    var secondDisplay = opponentDisplayName(m, sides.second);
+    var firstName = '<span class="sum-name sum-home'+(sides.first==="الأهلي"?' ahly-name':'')+'">'+clubLogoHTML(sides.first, firstDisplay)+esc(firstDisplay)+opponentCountryHTML(m, sides.first)+'</span>';
+    var secondName = '<span class="sum-name sum-away'+(sides.second==="الأهلي"?' ahly-name':'')+'">'+clubLogoHTML(sides.second, secondDisplay)+esc(secondDisplay)+opponentCountryHTML(m, sides.second)+'</span>';
     if((m.status === "finished" || m.status === "live") && m.score){
       var parts = m.score.split("-");
       var firstScore = (parts[sides.swapped ? 1 : 0] || "").trim();
@@ -4810,7 +4969,7 @@
       lead = '<div class="achievement"><div class="a-sub">'+isolateNums(m.subline)+'</div></div>';
     }
     var meta = "";
-    meta += '<span class="tourn">'+metaIcon("trophy")+esc(m.tournament)+'</span>';
+    meta += '<span class="tourn">'+tournamentLogoHTML(m)+esc(m.tournament)+'</span>';
     meta += '<span class="meta-date">'+metaIcon("cal")+matchDateHTML(m)+'</span>';
     if(m.time) meta += '<span>'+metaIcon("clock")+esc(m.time)+' بتوقيت القاهرة</span>';
     else if(m.timeNote) meta += '<span>'+metaIcon("clock")+esc(m.timeNote)+'</span>';
@@ -5132,7 +5291,11 @@
       + '<h3 class="news-title">' + esc(n.title) + '</h3>'
       + '<p class="news-summary">' + isolateNums(n.summary) + '</p>'
       + '<div class="news-foot"><a class="news-link" href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer">'
-      + 'اقرأ الخبر الأصلي في ' + esc(n.source) + extIcon + '</a></div>'
+      + 'اقرأ الخبر الأصلي في ' + esc(n.source) + extIcon + '</a>'
+      + '<button type="button" class="news-share" data-news-share="' + esc(n.id) + '"'
+      + ' aria-label="شارك خبر: ' + esc(n.title) + '">'
+      + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.6 10.6 6.8-3.2M8.6 13.4l6.8 3.2"/></svg>'
+      + 'شارك الخبر</button></div>'
       + '</article>';
   }
   function renderNews(){
@@ -5144,6 +5307,52 @@
     newsListEl.hidden = items.length === 0;
     newsCountEl.textContent = items.length || "";
   }
+  /* «شارك الخبر»: the headline + the original article's link go to
+     the system share sheet; where that is unavailable (or fails for
+     a reason other than the user closing it) they are copied
+     instead, so the button always does something useful. */
+  function copyNewsText(text){
+    function done(){ toast("اتنسخ عنوان الخبر ولينكه — الصقه في أي مكان"); }
+    function legacyCopy(){
+      try{
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand("copy");
+        ta.remove();
+        if(ok) done();
+        else toast("معرفناش ننسخ — افتح الخبر وانسخ لينكه");
+      }catch(e){
+        toast("معرفناش ننسخ — افتح الخبر وانسخ لينكه");
+      }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, legacyCopy);
+    }else{
+      legacyCopy();
+    }
+  }
+  function shareNews(n){
+    var text = n.title + "\n" + n.url;
+    if(navigator.share){
+      navigator.share({title: n.title, text: n.title, url: n.url}).catch(function(err){
+        if(!err || err.name !== "AbortError") copyNewsText(text);
+      });
+    }else{
+      copyNewsText(text);
+    }
+  }
+  newsListEl.addEventListener("click", function(e){
+    var btn = e.target.closest("[data-news-share]");
+    if(!btn) return;
+    var id = btn.getAttribute("data-news-share");
+    var item = NEWS.filter(function(n){ return String(n.id) === id; })[0];
+    if(item) shareNews(item);
+  });
   document.querySelectorAll("[data-news-scope]").forEach(function(btn){
     btn.addEventListener("click", function(){
       newsScope = btn.getAttribute("data-news-scope");
