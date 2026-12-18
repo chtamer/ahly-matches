@@ -673,6 +673,11 @@
     .summary-end.has-clock.clock-only{justify-content:flex-end}
   }
   @media (prefers-reduced-motion: reduce){ .pulse-dot,.live-dot,.clock-badge,.status.live{animation:none} }
+  /* Brief highlight on the score pill when the in-page live poll
+     brings a new score, so the eye catches what changed. */
+  @keyframes scoreFlash{0%{background:rgba(200,16,46,.28)}100%{background:transparent}}
+  .sum-pill.score-flash{animation:scoreFlash 1.6s ease-out 2}
+  @media (prefers-reduced-motion: reduce){ .sum-pill.score-flash{animation:none} }
   .match.outcome-win .sum-score.ahly-score{background:var(--win-soft);color:var(--win)}
   .match.outcome-loss .sum-score.ahly-score{background:var(--loss-soft);color:var(--loss)}
   .match.outcome-draw .sum-score.ahly-score{background:var(--draw-soft);color:var(--draw)}
@@ -1754,7 +1759,7 @@
 <script type="application/json" id="ahly-data">
 {
   "schemaVersion": 1,
-  "lastUpdatedISO": "2026-12-18T20:27:18+02:00",
+  "lastUpdatedISO": "2026-12-18T20:27:00+02:00",
   "timezone": "Africa/Cairo",
   "live": {
     "sports": [
@@ -2117,17 +2122,9 @@
       "venue": "صالة الأمير عبد الله الفيصل بالجزيرة",
       "broadcast": "قناة الأهلي + Okasi Sport (بث أونلاين)",
       "status": "live",
-      "score": {
-        "home": 30,
-        "away": 9
-      },
-      "liveScore": {
-        "home": 30,
-        "away": 9
-      },
-      "live": {
-        "label": "الفترة الثانية"
-      },
+      "score": {"home": 30, "away": 9},
+      "liveScore": {"home": 30, "away": 9},
+      "live": {"label": "الفترة الثانية"},
       "lineup": null
     },
     {
@@ -2152,23 +2149,7 @@
       },
       "live": null,
       "lineup": null,
-      "stats": {
-        "topLabel": "أفضل لاعب في المباراة",
-        "topScorer": {
-          "name": "عصام تامر",
-          "team": "الأهلي",
-          "points": 23
-        },
-        "lines": [
-          "عصام تامر عمل دبل دبل: 23 نقطة و10 متابعات، مع 2 بلوك وتقييم كفاءة 26 في 22 دقيقة لعب"
-        ],
-        "sources": [
-          {
-            "label": "Basketball Stats",
-            "url": "https://www.facebook.com/basketball.stats/posts/pfbid0Gsz6TMatnxfLroRvFobTZWREuNkmUgUfo2uNaVuzm66A6w1qgNLmfC4sAn1g2zZxl"
-          }
-        ]
-      }
+      "stats": {"topLabel": "أفضل لاعب في المباراة", "topScorer": {"name": "عصام تامر", "team": "الأهلي", "points": 23}, "lines": ["عصام تامر عمل دبل دبل: 23 نقطة و10 متابعات، مع 2 بلوك وتقييم كفاءة 26 في 22 دقيقة لعب"], "sources": [{"label": "Basketball Stats", "url": "https://www.facebook.com/basketball.stats/posts/pfbid0Gsz6TMatnxfLroRvFobTZWREuNkmUgUfo2uNaVuzm66A6w1qgNLmfC4sAn1g2zZxl"}]}
     },
     {
       "id": "conf-raja",
@@ -2270,28 +2251,7 @@
       },
       "live": null,
       "lineup": null,
-      "stats": {
-        "topLabel": "أفضل مسجلي الأهلي",
-        "topScorer": {
-          "name": "محمد عسران",
-          "team": "الأهلي",
-          "points": 19
-        },
-        "lines": [
-          "الأهلي تفوق في حائط الصد 14 مقابل 7",
-          "مجموع نقاط الأشواط 93-91 لصالح الأهلي، بفارق نقطتين بس"
-        ],
-        "sources": [
-          {
-            "label": "Volleyball World",
-            "url": "https://www.volleyballworld.com/volleyball/competitions/club-world-championship-men/news/al-ahly-write-history-as-first-african-team-in-club-worlds-semis"
-          },
-          {
-            "label": "VolleyWeek",
-            "url": "https://volleyweek.bg/en/article/28952-Surprise-at-the-Club-World-Cup-Al-Ahly-knock-Sada-Cruzeiro-out-of-the-battle-for-medals"
-          }
-        ]
-      }
+      "stats": {"topLabel": "أفضل مسجلي الأهلي", "topScorer": {"name": "محمد عسران", "team": "الأهلي", "points": 19}, "lines": ["الأهلي تفوق في حائط الصد 14 مقابل 7", "مجموع نقاط الأشواط 93-91 لصالح الأهلي، بفارق نقطتين بس"], "sources": [{"label": "Volleyball World", "url": "https://www.volleyballworld.com/volleyball/competitions/club-world-championship-men/news/al-ahly-write-history-as-first-african-team-in-club-worlds-semis"}, {"label": "VolleyWeek", "url": "https://volleyweek.bg/en/article/28952-Surprise-at-the-Club-World-Cup-Al-Ahly-knock-Sada-Cruzeiro-out-of-the-battle-for-medals"}]}
     },
     {
       "id": "league-petrol",
@@ -2336,25 +2296,7 @@
       },
       "live": null,
       "lineup": null,
-      "stats": {
-        "topLabel": "هداف الماتش",
-        "topScorer": {
-          "name": "أحمد سامي",
-          "team": "الزمالك",
-          "points": 22
-        },
-        "lines": [
-          "جاستن فورمان أفضل مسجلي الأهلي بـ21 نقطة، وإبراهيم زهران 13 نقطة",
-          "مهاب ياسر (الزمالك) سجل 18 نقطة",
-          "ثلاثيات الأهلي 6 من 34 مقابل 9 من 22 للزمالك، والمتابعات 32 مقابل 44"
-        ],
-        "sources": [
-          {
-            "label": "Egy Basketball",
-            "url": "https://egybasketball.com/p/m-2907.html"
-          }
-        ]
-      }
+      "stats": {"topLabel": "هداف الماتش", "topScorer": {"name": "أحمد سامي", "team": "الزمالك", "points": 22}, "lines": ["جاستن فورمان أفضل مسجلي الأهلي بـ21 نقطة، وإبراهيم زهران 13 نقطة", "مهاب ياسر (الزمالك) سجل 18 نقطة", "ثلاثيات الأهلي 6 من 34 مقابل 9 من 22 للزمالك، والمتابعات 32 مقابل 44"], "sources": [{"label": "Egy Basketball", "url": "https://egybasketball.com/p/m-2907.html"}]}
     },
     {
       "id": "hand-smouha",
@@ -2399,24 +2341,7 @@
       },
       "live": null,
       "lineup": null,
-      "stats": {
-        "topLabel": "أكثر لاعبات الأهلي تسجيلًا",
-        "topScorer": {
-          "name": "زينة العلمي",
-          "team": "الأهلي",
-          "points": 13
-        },
-        "lines": [
-          "ميار خليفة سجلت 8 نقاط",
-          "زينة العلمي أنهت البطولة بـ38 نقطة في 3 مباريات"
-        ],
-        "sources": [
-          {
-            "label": "يلا كورة",
-            "url": "https://www.yallakora.com/volleyball/2889/news/577328/%D9%83%D8%B1%D8%A9-%D8%B7%D8%A7%D8%A6%D8%B1%D8%A9-%D8%B4%D9%88%D8%B7-%D8%A7%D8%B3%D8%AB%D9%86%D8%A7%D8%A6%D9%8A-%D9%81%D9%8A-%D8%AE%D8%B3%D8%A7%D8%B1%D8%A9-%D8%B3%D9%8A%D8%AF%D8%A7%D8%AA-%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%8A-%D8%A3%D9%85%D8%A7%D9%85-%D8%AC%D9%8A%D8%AA%D9%8A%D8%B3%D9%88-%D9%81%D9%8A-%D8%A8%D8%B7%D9%88%D9%84%D8%A9-%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85-%D9%84%D9%84%D8%A3%D9%86%D8%AF%D9%8A%D8%A9"
-          }
-        ]
-      }
+      "stats": {"topLabel": "أكثر لاعبات الأهلي تسجيلًا", "topScorer": {"name": "زينة العلمي", "team": "الأهلي", "points": 13}, "lines": ["ميار خليفة سجلت 8 نقاط", "زينة العلمي أنهت البطولة بـ38 نقطة في 3 مباريات"], "sources": [{"label": "يلا كورة", "url": "https://www.yallakora.com/volleyball/2889/news/577328/%D9%83%D8%B1%D8%A9-%D8%B7%D8%A7%D8%A6%D8%B1%D8%A9-%D8%B4%D9%88%D8%B7-%D8%A7%D8%B3%D8%AB%D9%86%D8%A7%D8%A6%D9%8A-%D9%81%D9%8A-%D8%AE%D8%B3%D8%A7%D8%B1%D8%A9-%D8%B3%D9%8A%D8%AF%D8%A7%D8%AA-%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%8A-%D8%A3%D9%85%D8%A7%D9%85-%D8%AC%D9%8A%D8%AA%D9%8A%D8%B3%D9%88-%D9%81%D9%8A-%D8%A8%D8%B7%D9%88%D9%84%D8%A9-%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85-%D9%84%D9%84%D8%A3%D9%86%D8%AF%D9%8A%D8%A9"}]}
     },
     {
       "id": "football-women",
@@ -2726,26 +2651,7 @@
       },
       "live": null,
       "lineup": null,
-      "stats": {
-        "topLabel": "هداف الماتش",
-        "topScorer": {
-          "name": "مراد خان",
-          "team": "جاكرتا بهايانكارا",
-          "points": 32
-        },
-        "lines": [
-          "مراد خان سجل 32 نقطة منها 5 إرسالات ساحقة",
-          "زياد محمد أفضل مسجلي الأهلي بـ23 نقطة كلها من الهجوم بنسبة نجاح 61%",
-          "يوسف حمدي عوض 13 نقطة، ومحمد عثمان الحداد 12 نقطة (7 بلوك)، ومحمد سعيدين 12 نقطة (3 إيس)",
-          "الإرسالات الساحقة 4 للأهلي مقابل 10 لجاكرتا، وحائط الصد متعادل 11-11"
-        ],
-        "sources": [
-          {
-            "label": "Volleyball World",
-            "url": "https://www.volleyballworld.com:443/news/bhayangkara-and-ziraat-mark-club-world-championship-debuts-with-victories"
-          }
-        ]
-      }
+      "stats": {"topLabel": "هداف الماتش", "topScorer": {"name": "مراد خان", "team": "جاكرتا بهايانكارا", "points": 32}, "lines": ["مراد خان سجل 32 نقطة منها 5 إرسالات ساحقة", "زياد محمد أفضل مسجلي الأهلي بـ23 نقطة كلها من الهجوم بنسبة نجاح 61%", "يوسف حمدي عوض 13 نقطة، ومحمد عثمان الحداد 12 نقطة (7 بلوك)، ومحمد سعيدين 12 نقطة (3 إيس)", "الإرسالات الساحقة 4 للأهلي مقابل 10 لجاكرتا، وحائط الصد متعادل 11-11"], "sources": [{"label": "Volleyball World", "url": "https://www.volleyballworld.com:443/news/bhayangkara-and-ziraat-mark-club-world-championship-debuts-with-victories"}]}
     },
     {
       "id": "volley-perugia",
@@ -2768,24 +2674,7 @@
       },
       "live": null,
       "lineup": null,
-      "stats": {
-        "topLabel": "هداف الماتش",
-        "topScorer": {
-          "name": "أوليه بلوتنيتسكي",
-          "team": "بيروجيا الإيطالي",
-          "points": 13
-        },
-        "lines": [
-          "محمد سعيدين وزياد محمد أفضل مسجلي الأهلي بـ11 نقطة لكل منهما، وسعيدين عمل 4 بلوك",
-          "خمسة لاعبين من بيروجيا وصلوا لأرقام مزدوجة في التسجيل"
-        ],
-        "sources": [
-          {
-            "label": "Volleyball World",
-            "url": "https://www.volleyballworld.com:443/news/warta-zawiercie-and-sir-perugia-book-first-semifinal-spots-at-club-worlds"
-          }
-        ]
-      }
+      "stats": {"topLabel": "هداف الماتش", "topScorer": {"name": "أوليه بلوتنيتسكي", "team": "بيروجيا الإيطالي", "points": 13}, "lines": ["محمد سعيدين وزياد محمد أفضل مسجلي الأهلي بـ11 نقطة لكل منهما، وسعيدين عمل 4 بلوك", "خمسة لاعبين من بيروجيا وصلوا لأرقام مزدوجة في التسجيل"], "sources": [{"label": "Volleyball World", "url": "https://www.volleyballworld.com:443/news/warta-zawiercie-and-sir-perugia-book-first-semifinal-spots-at-club-worlds"}]}
     },
     {
       "id": "wbla-cnss",
@@ -2808,27 +2697,7 @@
       },
       "live": null,
       "lineup": null,
-      "stats": {
-        "topLabel": "هدافة الماتش",
-        "topScorer": {
-          "name": "جينيبا ندياي",
-          "team": "الأهلي",
-          "points": 24
-        },
-        "lines": [
-          "ندياي سجلت 5 ثلاثيات من 8 محاولات في أقل من 22 دقيقة لعب",
-          "ديستني ليتلتون 15 نقطة و8 تمريرات حاسمة، ونادين محمد 14 نقطة و7 متابعات و5 تمريرات حاسمة",
-          "لاتيشيا أميهيري 12 نقطة و8 متابعات، وسيرا ديلارد 12 نقطة و6 تمريرات حاسمة و6 سرقات",
-          "نور الله عبد العليم 8 نقاط و12 متابعة، والأهلي عمل 26 تمريرة حاسمة وسجل 15 ثلاثية",
-          "جيليكا تونكارا أفضل مسجلات سي إن إس إس بـ17 نقطة و11 متابعة"
-        ],
-        "sources": [
-          {
-            "label": "Egy Basketball",
-            "url": "https://egybasketball.com/en/p/wbla-match-4865.html"
-          }
-        ]
-      }
+      "stats": {"topLabel": "هدافة الماتش", "topScorer": {"name": "جينيبا ندياي", "team": "الأهلي", "points": 24}, "lines": ["ندياي سجلت 5 ثلاثيات من 8 محاولات في أقل من 22 دقيقة لعب", "ديستني ليتلتون 15 نقطة و8 تمريرات حاسمة، ونادين محمد 14 نقطة و7 متابعات و5 تمريرات حاسمة", "لاتيشيا أميهيري 12 نقطة و8 متابعات، وسيرا ديلارد 12 نقطة و6 تمريرات حاسمة و6 سرقات", "نور الله عبد العليم 8 نقاط و12 متابعة، والأهلي عمل 26 تمريرة حاسمة وسجل 15 ثلاثية", "جيليكا تونكارا أفضل مسجلات سي إن إس إس بـ17 نقطة و11 متابعة"], "sources": [{"label": "Egy Basketball", "url": "https://egybasketball.com/en/p/wbla-match-4865.html"}]}
     },
     {
       "id": "wbla-fba",
@@ -2851,26 +2720,7 @@
       },
       "live": null,
       "lineup": null,
-      "stats": {
-        "topLabel": "هدافة الماتش",
-        "topScorer": {
-          "name": "إليزابيث دابو",
-          "team": "إف بي إيه الإيفواري",
-          "points": 37
-        },
-        "lines": [
-          "سيرا ديلارد أفضل مسجلات الأهلي بـ16 نقطة و7 متابعات و5 تمريرات حاسمة",
-          "هاجر عامر 15 نقطة، ولاتيشيا أميهيري 14 نقطة و13 متابعة (دبل دبل)",
-          "ديستني ليتلتون 12 نقطة، ونادين محمد 10 نقاط",
-          "الأهلي تفوق في المتابعات 49 مقابل 35، وسجل 28 رمية حرة من 33"
-        ],
-        "sources": [
-          {
-            "label": "Egy Basketball",
-            "url": "https://egybasketball.com/en/p/en-news-wbla-ahly-fba-2026-12-13.html"
-          }
-        ]
-      }
+      "stats": {"topLabel": "هدافة الماتش", "topScorer": {"name": "إليزابيث دابو", "team": "إف بي إيه الإيفواري", "points": 37}, "lines": ["سيرا ديلارد أفضل مسجلات الأهلي بـ16 نقطة و7 متابعات و5 تمريرات حاسمة", "هاجر عامر 15 نقطة، ولاتيشيا أميهيري 14 نقطة و13 متابعة (دبل دبل)", "ديستني ليتلتون 12 نقطة، ونادين محمد 10 نقاط", "الأهلي تفوق في المتابعات 49 مقابل 35، وسجل 28 رمية حرة من 33"], "sources": [{"label": "Egy Basketball", "url": "https://egybasketball.com/en/p/en-news-wbla-ahly-fba-2026-12-13.html"}]}
     },
     {
       "id": "volley-women-smouha",
@@ -3232,6 +3082,16 @@
     }
   ],
   "events": [
+    {
+      "id": "wbla-qf-period-1",
+      "type": "period_end",
+      "fixtureId": "wbla-qf",
+      "sport": "basketball",
+      "category": "first",
+      "title": "نهاية الفترة الأولى: الأهلي 28 – 9 بريميرو دي أجوستو",
+      "body": "كرة سلة سيدات: الأهلي × بريميرو دي أجوستو — نهاية الفترة الأولى بالنتيجة التراكمية الأهلي 28 – 9 بريميرو دي أجوستو — بطولة أفريقيا للأندية WBLA — ربع النهائي",
+      "timeISO": "2026-12-18T20:26:00+02:00"
+    },
     {
       "id": "wbla-qf-start",
       "type": "start",
@@ -4199,16 +4059,6 @@
       "title": "انتهى الماتش: الأهلي 102 – 59 الأوليمبي",
       "body": "كرة سلة رجال: الأهلي × الأوليمبي — النتيجة النهائية الأهلي 102 – 59 الأوليمبي — دوري أليانز الممتاز (دوري السوبر) — المجموعة الثانية، الجولة الأولى",
       "timeISO": "2026-12-18T17:40:00+02:00"
-    },
-    {
-      "id": "wbla-qf-period-1",
-      "type": "period_end",
-      "fixtureId": "wbla-qf",
-      "sport": "basketball",
-      "category": "first",
-      "title": "نهاية الفترة الأولى: الأهلي 28 – 9 بريميرو دي أجوستو",
-      "body": "كرة سلة سيدات: الأهلي × بريميرو دي أجوستو — بطولة أفريقيا للأندية WBLA — ربع النهائي",
-      "timeISO": "2026-12-18T20:26:29+02:00"
     }
   ]
 }
@@ -6361,6 +6211,140 @@
   document.addEventListener("visibilitychange", function(){
     if(!document.hidden) tickLiveClocks();
   });
+
+  /* ---------- Fast in-page live updates ----------
+     The page polls the small data.json sitting next to it on the
+     same domain (the ~8KB file the Android app already reads)
+     instead of waiting for a pull-to-refresh reload of the whole
+     page: every 20s while a match is live, every minute
+     otherwise, and never while the page is hidden — coming back
+     to it polls immediately. A fresh snapshot updates the live
+     card's score / period / minute and «آخر تحديث» in place
+     (fold state and scroll are kept); a snapshot older than the
+     one already shown is ignored, and a host with no data.json
+     (404) stops the polling quietly for this session. */
+  (function livePoll(){
+    if(!window.fetch || !/^https?:$/.test(window.location.protocol)) return;
+    var timer = null, inFlight = false, stopped = false;
+    function hasLive(){
+      return MATCHES.some(function(m){ return m.status === "live"; });
+    }
+    function schedule(){
+      if(stopped) return;
+      clearTimeout(timer);
+      timer = setTimeout(poll, hasLive() ? 20000 : 60000);
+    }
+    function fmtUpdated(iso){
+      var d = new Date(iso);
+      if(isNaN(d.getTime())) return null;
+      try{
+        var parts = new Intl.DateTimeFormat("en-US", {
+          hour:"numeric", minute:"2-digit", hour12:true,
+          timeZone:"Africa/Cairo"
+        }).formatToParts(d);
+        var h = "", min = "", ap = "";
+        parts.forEach(function(p){
+          if(p.type === "hour") h = p.value;
+          else if(p.type === "minute") min = p.value;
+          else if(p.type === "dayPeriod") ap = p.value;
+        });
+        if(!h || !min) return null;
+        return "آخر تحديث " + h + ":" + min + " "
+          + (ap === "AM" ? "صباحًا" : "مساءً");
+      }catch(e){ return null; }
+    }
+    function scoreText(sc){
+      if(!sc) return null;
+      if(typeof sc === "string") return sc;
+      if(typeof sc.home === "number" && typeof sc.away === "number")
+        return sc.home + " - " + sc.away;
+      return null;
+    }
+    function applyData(data){
+      if(!data || !Array.isArray(data.fixtures)) return;
+      var stamp = data.lastUpdatedISO || null;
+      if(stamp && DATA_UPDATED_ISO
+          && new Date(stamp).getTime() < new Date(DATA_UPDATED_ISO).getTime())
+        return; /* stale snapshot (cache) — never go backwards */
+      var changedIds = [];
+      data.fixtures.forEach(function(f){
+        if(!f || !f.id) return;
+        var m = null;
+        for(var i = 0; i < MATCHES.length; i++)
+          if(MATCHES[i].id === f.id){ m = MATCHES[i]; break; }
+        if(!m) return;
+        var before = JSON.stringify([m.status, m.score, m.liveLabel,
+                                     m.live, m.outcome, m.stats, m.details]);
+        if(f.status) m.status = f.status;
+        var sc = scoreText(f.liveScore || f.score);
+        if(sc !== null || f.status === "upcoming") m.score = sc;
+        m.live = f.live || null;
+        m.liveLabel = f.liveLabel || (f.live && f.live.label) || undefined;
+        if(f.outcome !== undefined) m.outcome = f.outcome || undefined;
+        if(f.stats !== undefined) m.stats = f.stats || undefined;
+        if(f.details !== undefined) m.details = f.details || undefined;
+        if(f.broadcast) m.broadcast = f.broadcast;
+        var after = JSON.stringify([m.status, m.score, m.liveLabel,
+                                    m.live, m.outcome, m.stats, m.details]);
+        if(after !== before) changedIds.push(m.id);
+      });
+      if(stamp && stamp !== DATA_UPDATED_ISO){
+        DATA_UPDATED_ISO = stamp;
+        var label = fmtUpdated(stamp);
+        var el = document.querySelector(".date-updated");
+        if(label && el && el.textContent !== label) el.textContent = label;
+      }
+      if(!changedIds.length) return;
+      var y = window.scrollY;
+      render();
+      renderLive();
+      ["today","upcoming","results"].forEach(function(t){
+        var el = document.querySelector('[data-cnt="' + t + '"]');
+        if(el) el.textContent = MATCHES.filter(function(m){
+          return t === "today"
+            ? (m.date === TODAY && !isLiveSectionMatch(m)) : inTab(m, t);
+        }).length;
+      });
+      changedIds.forEach(function(id){
+        document.querySelectorAll('[data-match-card="' + id + '"] .sum-pill')
+          .forEach(function(p){ p.classList.add("score-flash"); });
+      });
+      if(window.scrollY !== y) window.scrollTo(0, y);
+    }
+    function poll(){
+      if(stopped || inFlight) return;
+      if(document.hidden){ schedule(); return; }
+      inFlight = true;
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var abortTimer = ctrl
+        ? setTimeout(function(){ ctrl.abort(); }, 10000) : null;
+      fetch("data.json?t=" + Date.now(), {
+        cache:"no-store", credentials:"same-origin",
+        headers:{ "Accept":"application/json" },
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function(res){
+        if(res.status === 404 || res.status === 410){
+          stopped = true; /* this hosting has no data.json */
+          return null;
+        }
+        if(!res.ok) return null;
+        return res.json();
+      }).then(function(data){
+        if(data) applyData(data);
+      }).catch(function(){ /* offline / aborted — try again next tick */ })
+      .then(function(){
+        inFlight = false;
+        if(abortTimer) clearTimeout(abortTimer);
+        schedule();
+      });
+    }
+    document.addEventListener("visibilitychange", function(){
+      if(!document.hidden && !stopped){ clearTimeout(timer); poll(); }
+    });
+    /* First check shortly after load, so a score baked into the
+       page minutes ago refreshes without waiting a full cycle. */
+    timer = setTimeout(poll, 1200);
+  })();
 
   /* ---------- Toast ---------- */
   var toastEl = document.getElementById("toast"), toastTimer = null;
