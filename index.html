@@ -1015,6 +1015,16 @@
      stands clearly apart from the red ticker background and the
      white headline text. */
   .ticker-item .t-src{font-size:.78rem;font-weight:800;background:#f5c542;color:#8f0a22;padding:1px 9px;border-radius:999px}
+  /* ♂/♀ disc before each ticker headline, same blue/rose code as
+     the رجال/سيدات pill in the news-card title. */
+  .ticker-item .t-gender{
+    width:24px;height:24px;border-radius:50%;color:#fff;flex:0 0 auto;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .ticker-item .t-gender.male{background:#1463b8}
+  .ticker-item .t-gender.female{background:#c2255c}
+  .ticker-item .t-gender.both{background:linear-gradient(90deg,#c2255c 50%,#1463b8 50%)}
+  .ticker-item .t-gender svg{display:block}
   .ticker-sep{flex:0 0 auto;color:rgba(255,255,255,.65);font-size:.8rem;padding:0 8px}
   .ticker-pause{
     flex:0 0 auto;border:0;background:rgba(0,0,0,.22);color:#fff;
@@ -1031,6 +1041,85 @@
   .controls{top:calc(var(--appbar-h) + var(--ticker-h))}
   #matchesHead,.date-nav{scroll-margin-top:calc(var(--appbar-h) + var(--ticker-h) + var(--controls-h) + 10px)}
   .panel,.live-section,.standings,.news-section{scroll-margin-top:calc(var(--appbar-h) + var(--ticker-h) + 12px)}
+
+
+  /* ---------- Legend picker mockups (اختار شكل الليجند) ----------
+     Comparison models only: merging the sport icon with the sport
+     name, the ♂/♀ badge and فريق أول in the card legend row.
+     The real legend stays as it is until a model is chosen. */
+  .legend-picker{margin-top:6px}
+  .lp-note{margin:0 0 12px;color:var(--muted);font-weight:600;font-size:.93rem;line-height:1.7}
+  .lp-grid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media (min-width:760px){.lp-grid{grid-template-columns:1fr 1fr}}
+  .lp-model{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:14px 16px 16px;
+  }
+  .lp-head{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.02rem}
+  .lp-num{
+    width:28px;height:28px;border-radius:50%;background:#c8102e;color:#fff;flex:0 0 auto;
+    display:inline-flex;align-items:center;justify-content:center;font-size:.95rem;
+  }
+  .lp-examples{display:flex;flex-direction:column;gap:14px;margin-top:14px;align-items:flex-start}
+  .lp-ex{display:flex;align-items:center;max-width:100%}
+  .lp-ex[data-sport="basketball"]{--sport-solid:#d9480f}
+  .lp-ex[data-sport="football"]{--sport-solid:#15803d}
+  .lp-gender{
+    border-radius:50%;color:#fff;flex:0 0 auto;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .lp-gender.male{background:#1463b8}
+  .lp-gender.female{background:#c2255c}
+  .lp-gender svg{display:block}
+  /* 1 — الشريط الموحّد: everything inside one soft sport-tinted pill */
+  .lp1{
+    display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;
+    background:var(--sport-soft);border-radius:999px;
+    padding:5px;padding-inline-end:15px;
+  }
+  .lp1 .lp-ico{
+    width:34px;height:34px;border-radius:50%;background:var(--sport-solid);color:#fff;
+    display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  }
+  .lp1 .lp-name{font-weight:800;font-size:1.02rem}
+  .lp1 .lp-sep{width:5px;height:5px;border-radius:50%;background:var(--muted);opacity:.55;flex:0 0 auto}
+  .lp1 .lp-gender{width:25px;height:25px}
+  .lp1 .lp-cat{font-weight:700;font-size:.9rem;color:var(--muted)}
+  /* 2 — الأيقونة الكبيرة: big icon square, gender badge on its
+     corner, name + فريق أول stacked beside it */
+  .lp2{display:inline-flex;align-items:center;gap:16px}
+  .lp2 .lp-ico{
+    position:relative;width:48px;height:48px;border-radius:15px;flex:0 0 auto;
+    background:var(--sport-soft);color:var(--sport);
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .lp2 .lp-gender{
+    position:absolute;bottom:-7px;inset-inline-end:-7px;width:24px;height:24px;
+    border:2.5px solid var(--card);
+  }
+  .lp2 .lp-stack{display:flex;flex-direction:column;line-height:1.35}
+  .lp2 .lp-name{font-weight:800;font-size:1.08rem}
+  .lp2 .lp-cat{font-weight:700;font-size:.87rem;color:var(--muted)}
+  /* 3 — الشريط المقسوم: sport segment + gender segment, one bar */
+  .lp3{display:inline-flex;border-radius:999px;overflow:hidden;flex-wrap:wrap}
+  .lp3 .lp-seg{display:inline-flex;align-items:center;gap:8px;padding:8px 15px;color:#fff;font-weight:800}
+  .lp3 .lp-seg.sport{background:var(--sport-solid)}
+  .lp3 .lp-seg.male{background:#1463b8}
+  .lp3 .lp-seg.female{background:#c2255c}
+  .lp3 .lp-seg .lp-cat{font-size:.92rem}
+  /* 4 — الصف المضغوط: no boxes, sport-colour underline */
+  .lp-ex:has(.lp4){width:100%}
+  .lp4{
+    display:flex;align-items:center;gap:9px;width:100%;
+    border-bottom:3px solid var(--sport);padding-bottom:8px;
+  }
+  .lp4 .lp-ico{color:var(--sport);display:inline-flex;flex:0 0 auto}
+  .lp4 .lp-name{font-weight:800;font-size:1.05rem}
+  .lp4 .lp-gender{width:25px;height:25px}
+  .lp4 .lp-cat{
+    font-weight:700;font-size:.85rem;color:var(--muted);
+    border:1.5px solid var(--line);border-radius:999px;padding:2px 11px;white-space:nowrap;
+  }
 
   /* ---------- News tab (الأخبار) ---------- */
   .news-section{margin-top:8px}
@@ -1079,7 +1168,6 @@
   [data-theme="dark"] .news-lang{background:#1b2a4a;color:#7aa7ff}
   .news-sport{gap:7px;font-size:.93rem}
   .news-sport .sport-ico{width:33px;height:33px;border-radius:10px}
-  .news-sport .gender-badge{width:22px;height:22px}
   /* Numeric news date (day/month/year, read right-to-left) sits at
      the right edge of the card (first in the RTL row); the auto
      inline-end margin pushes the sport tag to the opposite side. */
@@ -1092,15 +1180,36 @@
     display:block;width:100%;text-align:start;background:transparent;border:0;
     padding:0;color:inherit;border-radius:12px;cursor:pointer;font:inherit;
   }
-  .news-title-row{display:flex;align-items:flex-start;gap:10px}
+  /* Title text wraps around the رجال/سيدات pill (floated to the
+     inline-start side) and the expand chevron, so the pill sits
+     at the very start of the title without squeezing the whole
+     headline into a narrow column. */
+  .news-title-row{display:block}
+  .news-title-row::after{content:"";display:block;clear:both}
+  /* رجال/سيدات pill at the very start of every news title: big,
+     solid blue (♂ رجال) or rose (♀ سيدات), same width on every
+     card so the eye separates men's from women's news at a
+     glance while scanning the titles. Mixed/general news gets
+     a half-blue half-rose «رجال وسيدات» pill. */
+  .news-gender{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    float:right;min-width:92px;min-height:36px;padding:5px 13px;
+    margin:1px 0 6px 10px;
+    border-radius:999px;color:#fff;font-size:1rem;font-weight:800;line-height:1.3;
+    white-space:nowrap;box-shadow:0 3px 9px rgba(0,0,0,.16);
+  }
+  .news-gender.male{background:#1463b8}
+  .news-gender.female{background:#c2255c}
+  .news-gender.both{background:linear-gradient(90deg,#c2255c 50%,#1463b8 50%)}
+  .news-gender svg{flex:0 0 auto;display:block}
   .news-title{
-    flex:1;min-width:0;margin:0;font-size:1.13rem;font-weight:700;line-height:1.5;
+    display:block;margin:0;font-size:1.13rem;font-weight:700;line-height:1.5;
     font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   }
   .news-chevron{
     width:32px;height:32px;border-radius:9px;background:var(--red-soft);color:var(--red);
-    border:1.5px solid var(--red);margin-top:2px;
-    display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+    border:1.5px solid var(--red);float:left;margin:2px 10px 6px 0;
+    display:inline-flex;align-items:center;justify-content:center;
     transition:transform .3s ease;
   }
   .news-card.open .news-chevron{transform:rotate(180deg)}
@@ -1424,6 +1533,14 @@
     </button>
     <button type="button" class="back-today" id="backTodayBtn" hidden>ارجع للنهاردة</button>
   </div>
+
+  <section class="legend-picker" id="legendPicker" aria-label="اختار شكل دمج أيقونة الرياضة">
+    <div class="section-head">
+      <h2>اختار شكل الليجند</h2>
+    </div>
+    <p class="lp-note">نماذج لدمج أيقونة الرياضة مع اسمها وشارة رجال/سيدات وفريق أول في سطر واحد — قولّي رقم الشكل اللي يعجبك.</p>
+    <div class="lp-grid" id="legendPickerGrid"></div>
+  </section>
 
   <div class="section-head" id="matchesHead">
     <h2 id="sectionTitle">ماتشات النهاردة</h2>
@@ -4585,6 +4702,16 @@
   }
   function catOf(m){ return m.category || "first"; }
   function catLabelOf(m){ return m.categoryLabel || "فريق أول"; }
+  /* ♂/♀ drawn as SVG so it reads at a glance in every font. */
+  function genderSymbolSVG(kind, size){
+    var paths = {
+      male: '<circle cx="10" cy="14" r="5.2"/><path d="M13.8 10.2 19.5 4.5"/><path d="M14.8 4.5h4.7v4.7"/>',
+      female: '<circle cx="12" cy="8.6" r="5.2"/><path d="M12 13.8v6.7"/><path d="M8.6 17.2h6.8"/>'
+    };
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none"'
+      + ' stroke="currentColor" stroke-width="2.5" stroke-linecap="round"'
+      + ' stroke-linejoin="round" aria-hidden="true">' + paths[kind] + '</svg>';
+  }
   /* Card legend: a clear ♂/♀ symbol badge instead of the رجال/سيدات
      word (blue = men/boys, rose = women/girls; both for mixed).
      The word itself stays in aria-label/title, and in all data text
@@ -4596,15 +4723,9 @@
     else if(team === "سيدات" || team === "ناشئات") kinds = ["female"];
     else if(team === "رجال وآنسات" || team === "رجال وسيدات") kinds = ["male", "female"];
     if(!kinds.length) return '<span class="team-tag">· ' + esc(team) + '</span>';
-    var paths = {
-      male: '<circle cx="10" cy="14" r="5.2"/><path d="M13.8 10.2 19.5 4.5"/><path d="M14.8 4.5h4.7v4.7"/>',
-      female: '<circle cx="12" cy="8.6" r="5.2"/><path d="M12 13.8v6.7"/><path d="M8.6 17.2h6.8"/>'
-    };
     var badges = kinds.map(function(k){
       return '<span class="gender-badge ' + k + '" aria-hidden="true">'
-        + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"'
-        + ' stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'
-        + paths[k] + '</svg></span>';
+        + genderSymbolSVG(k, 16) + '</span>';
     }).join("");
     return '<span class="gender-badges" role="img" aria-label="' + esc(team)
       + '" title="' + esc(team) + '">' + badges + '</span>';
@@ -4742,11 +4863,18 @@
     if(/صباح/.test(m.time) && h === 12) h = 0;
     return (h < 10 ? "0" : "") + h + ":" + (p[1] || "00").slice(0, 2);
   }
-  /* Every list is ordered by kickoff: النهاردة/selected day and
-     اللي جاي ascending by date then time, النتائج most recent
-     first (date desc, then later kickoff first; untimed matches
-     still go after the timed ones that day). Matches with no
-     date yet go last. */
+  /* Match order in every list: live matches first, then the ones
+     still to come, and finished matches always below the live
+     ones (last). Within each of those groups, kickoff order:
+     النهاردة/selected day and اللي جاي ascending by date then
+     time, النتائج most recent first (date desc, then later
+     kickoff first; untimed matches still go after the timed
+     ones that day). Matches with no date yet go last. */
+  function statusRank(m){
+    if(m.status === "live") return 0;
+    if(m.status === "finished" || m.status === "achievement") return 2;
+    return 1;
+  }
   function sortMatches(list, tab){
     return list.slice().sort(function(a,b){
       var ad = a.date || "9999-99-99", bd = b.date || "9999-99-99";
@@ -4757,6 +4885,8 @@
         if(at === "99:99" || bt === "99:99") return at.localeCompare(bt);
         return bt.localeCompare(at);
       }
+      var r = statusRank(a) - statusRank(b);
+      if(r !== 0) return r;
       var d = ad.localeCompare(bd);
       return d !== 0 ? d : timeKey(a).localeCompare(timeKey(b));
     });
@@ -4769,6 +4899,7 @@
   var titleEl = document.getElementById("sectionTitle");
   var countEl = document.getElementById("sectionCount");
   var matchesHeadEl = document.getElementById("matchesHead");
+  var legendPickerEl = document.getElementById("legendPicker");
   var standingsEl = document.getElementById("standingsSection");
   var catFiltersWrapEl = document.getElementById("catFilters");
   var sportFiltersWrapEl = document.getElementById("sportFilters");
@@ -5294,6 +5425,7 @@
     settingsPanelEl.hidden = !isSettings;
     newsEl.hidden = !isNews;
     matchesHeadEl.hidden = isTables || isSettings || isNews;
+    if(legendPickerEl) legendPickerEl.hidden = isTables || isSettings || isNews;
     controlsEl.hidden = isTables || isSettings || isNews;
     catFiltersWrapEl.hidden = isTables || isSettings || isNews;
     sportFiltersWrapEl.hidden = isTables || isSettings || isNews;
@@ -5405,10 +5537,47 @@
   var newsListEl = document.getElementById("newsList");
   var newsEmptyEl = document.getElementById("newsEmpty");
   var newsCountEl = document.getElementById("newsCount");
-  /* News sport shown exactly like the main-page card legend: the
-     per-sport coloured icon square + sport name + ♂/♀ badge. News
-     items carry only sportLabel, so the sport key is read from it
-     (a future sport/team field, when present, wins). */
+  /* Whose news is it — رجال or سيدات? Read from the team field /
+     sportLabel first («كرة سلة سيدات», «كرة طائرة رجال»); when the
+     label is unmarked, from the title/summary (سيدات, WBLA, رجال…).
+     General multi-sport news («ألعاب جماعية») is both. Anything
+     still unmarked is men's first-team news — in the data,
+     women's news is always marked سيدات somewhere, men's often
+     carries no mark at all. */
+  function newsGenderInfo(n){
+    var marked = (n.team || "") + " " + (n.sportLabel || "");
+    var female = /سيدات|ناشئات|آنسات/.test(marked);
+    var male = /رجال|ناشئين|ناشئون|شباب/.test(marked);
+    if(!female && !male){
+      if(/جماعية|ألعاب/.test(n.sportLabel || ""))
+        return {kind: "both", label: "رجال وسيدات"};
+      var text = (n.title || "") + " " + (n.summary || "");
+      female = /سيدات|ناشئات|آنسات|WBLA/.test(text);
+      male = /رجال|ناشئين|ناشئون/.test(text);
+      marked = text;
+    }
+    if(female && male) return {kind: "both", label: "رجال وسيدات"};
+    if(female)
+      return {kind: "female", label: /ناشئات/.test(marked) ? "ناشئات" : "سيدات"};
+    if(male && /ناشئين|ناشئون|شباب/.test(marked) && !/رجال/.test(marked))
+      return {kind: "male", label: "ناشئين"};
+    return {kind: "male", label: "رجال"};
+  }
+  /* Big ♂ رجال (blue) / ♀ سيدات (rose) pill at the start of the
+     news title, so men's and women's stories separate at a glance. */
+  function newsGenderBadgeHTML(n){
+    var g = newsGenderInfo(n);
+    var symbols = g.kind === "both"
+      ? genderSymbolSVG("male", 17) + genderSymbolSVG("female", 17)
+      : genderSymbolSVG(g.kind, 19);
+    return '<span class="news-gender ' + g.kind + '" role="img"'
+      + ' aria-label="' + esc(g.label) + '">' + symbols + esc(g.label) + '</span>';
+  }
+  /* News sport shown like the main-page card legend: the per-sport
+     coloured icon square + sport name (the رجال/سيدات word is
+     stripped here — it now lives in the big pill in the title).
+     News items carry only sportLabel, so the sport key is read
+     from it (a future sport/team field, when present, wins). */
   function newsSportHTML(n){
     var label = n.sportLabel || "";
     if(!label && !n.sport) return "";
@@ -5424,18 +5593,10 @@
       else if(/جماعية|ألعاب|سباحة|جمباز|قوى/.test(label)) key = "other";
       else key = "all";
     }
-    var team = n.team || "";
-    var name = label;
-    if(!team){
-      if(/رجال وسيدات|رجال وآنسات/.test(label)) team = "رجال وسيدات";
-      else if(/سيدات|ناشئات/.test(label)) team = /ناشئات/.test(label) ? "ناشئات" : "سيدات";
-      else if(/رجال|ناشئين|ناشئون|شباب/.test(label)) team = /رجال/.test(label) ? "رجال" : "ناشئين";
-      if(team) name = label.replace(/\s*(رجال وسيدات|رجال وآنسات|سيدات|ناشئات|رجال|ناشئين|ناشئون|شباب)\s*/g, " ").trim() || label;
-    }
+    var name = label.replace(/\s*(رجال وسيدات|رجال وآنسات|سيدات|ناشئات|رجال|ناشئين|ناشئون|شباب)\s*/g, " ").trim() || label;
     return '<span class="sport-tag news-sport" data-sport="' + esc(key) + '">'
       + '<span class="sport-ico">' + ballIcon(key, 21) + '</span>'
       + esc(name)
-      + (team ? genderBadgeHTML({team: team}) : '')
       + '</span>';
   }
   /* News dates are shown as numbers only, day/month/year read
@@ -5489,15 +5650,17 @@
     return '<article class="news-card' + (open ? " open" : "") + '" id="news-' + esc(n.id) + '">'
       + '<button type="button" class="news-head" data-news-toggle="' + esc(n.id) + '"'
       + ' aria-expanded="' + open + '" aria-controls="' + esc(bodyId) + '"'
-      + ' aria-label="' + (open ? "اقفل تفاصيل خبر: " : "افتح تفاصيل خبر: ") + esc(n.title) + '">'
+      + ' aria-label="' + (open ? "اقفل تفاصيل خبر " : "افتح تفاصيل خبر ")
+      + esc(newsGenderInfo(n).label) + ": " + esc(n.title) + '">'
       + '<span class="news-meta">' + topRow
       + '<span class="news-meta-row news-chips-row"><span class="news-source"><span>' + esc(n.source) + '</span></span>'
       + '<span class="news-scope' + (n.scope === "global" ? " global" : "") + '">'
       + (n.scope === "global" ? "موقع عالمي" : "موقع مصري") + '</span>'
       + (n.lang ? '<span class="news-lang">' + esc(langLabel(n.lang)) + '</span>' : '')
       + '</span></span>'
-      + '<span class="news-title-row"><span class="news-title">' + esc(n.title) + '</span>'
-      + '<span class="news-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></span>'
+      + '<span class="news-title-row">' + newsGenderBadgeHTML(n)
+      + '<span class="news-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>'
+      + '<span class="news-title">' + esc(n.title) + '</span></span>'
       + '</button>'
       + '<div class="news-body" id="' + esc(bodyId) + '"' + (open ? "" : ' inert aria-hidden="true"') + '>'
       + '<div class="news-body-inner">'
@@ -5619,8 +5782,15 @@
   var tickerTrackEl = document.getElementById("tickerTrack");
   if(tickerEl && tickerTrackEl && NEWS.length){
     var tickerItems = NEWS.map(function(n){
+      var g = newsGenderInfo(n);
+      var symbols = g.kind === "both"
+        ? genderSymbolSVG("male", 11) + genderSymbolSVG("female", 11)
+        : genderSymbolSVG(g.kind, 14);
       return '<span class="ticker-item" data-news-open="' + esc(n.id) + '">'
-        + '<span class="t-src">' + esc(n.source) + '</span><span>' + esc(n.title) + '</span></span>'
+        + '<span class="t-src">' + esc(n.source) + '</span>'
+        + '<span class="t-gender ' + g.kind + '" role="img" aria-label="'
+        + esc(g.label) + '">' + symbols + '</span>'
+        + '<span>' + esc(n.title) + '</span></span>'
         + '<span class="ticker-sep" aria-hidden="true">◆</span>';
     }).join("");
     tickerTrackEl.innerHTML = tickerItems + tickerItems.replace(/data-news-open/g, "data-news-open-dup");
@@ -5798,7 +5968,7 @@
     sec.hidden = live.length === 0
       || state.tab === "settings" || state.tab === "tables" || state.tab === "news";
     if(live.length) document.getElementById("liveList").innerHTML =
-      live.map(function(m){ return cardHTML(m, "live"); }).join("");
+      sortMatches(live, "today").map(function(m){ return cardHTML(m, "live"); }).join("");
   }
 
   /* Local live-clock ticker («الدقيقة تمشي حتى لو مفيش أبديت»):
@@ -6271,6 +6441,59 @@
       }
     }, true);
   })();
+
+
+  /* Legend picker mockups: four ways to merge the sport icon with
+     the sport name, ♂/♀ badge and فريق أول, shown above the match
+     list for comparison. Examples only — the real card legend is
+     untouched until a model is chosen. Each model shows a men's
+     basketball row and a women's football row. */
+  function renderLegendPicker(){
+    var grid = document.getElementById("legendPickerGrid");
+    if(!grid) return;
+    var examples = [
+      {sport: "basketball", name: "كرة سلة", gender: "male", genderLabel: "رجال"},
+      {sport: "football", name: "كرة قدم", gender: "female", genderLabel: "سيدات"}
+    ];
+    function genderDisc(ex, size){
+      return '<span class="lp-gender ' + ex.gender + '" role="img" aria-label="'
+        + ex.genderLabel + '">' + genderSymbolSVG(ex.gender, size) + '</span>';
+    }
+    var models = [
+      {name: "الشريط الموحّد", html: function(ex){
+        return '<span class="lp1"><span class="lp-ico">' + ballIcon(ex.sport, 21) + '</span>'
+          + '<span class="lp-name">' + ex.name + '</span><span class="lp-sep"></span>'
+          + genderDisc(ex, 14) + '<span class="lp-cat">فريق أول</span></span>';
+      }},
+      {name: "الأيقونة الكبيرة بشارة", html: function(ex){
+        return '<span class="lp2"><span class="lp-ico">' + ballIcon(ex.sport, 28)
+          + genderDisc(ex, 13) + '</span><span class="lp-stack">'
+          + '<span class="lp-name">' + ex.name + '</span>'
+          + '<span class="lp-cat">فريق أول · ' + ex.genderLabel + '</span></span></span>';
+      }},
+      {name: "الشريط المقسوم لونين", html: function(ex){
+        return '<span class="lp3"><span class="lp-seg sport">' + ballIcon(ex.sport, 20)
+          + '<span>' + ex.name + '</span></span>'
+          + '<span class="lp-seg ' + ex.gender + '">' + genderSymbolSVG(ex.gender, 15)
+          + '<span class="lp-cat">فريق أول</span></span></span>';
+      }},
+      {name: "الصف المضغوط بخط سفلي", html: function(ex){
+        return '<span class="lp4"><span class="lp-ico">' + ballIcon(ex.sport, 27) + '</span>'
+          + '<span class="lp-name">' + ex.name + '</span>' + genderDisc(ex, 14)
+          + '<span class="lp-cat">فريق أول</span></span>';
+      }}
+    ];
+    grid.innerHTML = models.map(function(model, i){
+      return '<div class="lp-model"><div class="lp-head"><span class="lp-num">'
+        + (i + 1) + '</span>' + model.name + '</div><div class="lp-examples">'
+        + examples.map(function(ex){
+            return '<div class="lp-ex" data-sport="' + ex.sport + '">'
+              + model.html(ex) + '</div>';
+          }).join("")
+        + '</div></div>';
+    }).join("");
+  }
+  renderLegendPicker();
 
   renderLive();
 
