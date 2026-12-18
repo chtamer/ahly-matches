@@ -472,12 +472,11 @@
     .appbar .tool-btn{width:40px;height:40px;min-height:40px}
   }
 
-  /* Slim hero under the ticker: a small centered description
-     line that wraps in full (never truncated), then a single
-     tiny disclaimer line — no tall striped block. The date and
-     «آخر تحديث» live in the pinned strip above the ticker.
-     Shown on match tabs only (hidden in الإعدادات/الجداول by the
-     tab logic). */
+  /* Slim hero under the pinned ticker + date row: a small
+     centered description line that wraps in full (never
+     truncated), then a single tiny disclaimer line — no tall
+     striped block. Shown on match tabs only (hidden in
+     الإعدادات/الجداول/الأخبار by the tab logic). */
   .hero{
     background:linear-gradient(150deg,#fff 0%,#fff5f6 60%,#ffe9ec 100%);
     padding:8px 0 7px;border-bottom-width:3px;
@@ -834,68 +833,84 @@
   @keyframes ptrSpin{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion: reduce){ .ptr.refreshing .ptr-icon{animation:none} }
 
-  /* ---------- Date navigation (الرجوع لتاريخ سابق) ----------
-     Arrows step one day back/forward, the native date picker jumps
-     to any date, and «ارجع للنهاردة» appears whenever the shown day
-     is not today. Shown only in the «النهاردة» tab. The date line
-     itself no longer lives in this block: it is pinned in the
-     .date-strip above the news ticker (see ticker section). */
-  /* Row 1: «اليوم السابق» | date picker | «اليوم التالي» — all
-     three in one row, exactly equal width (1fr each) and equal
-     height (same min-height + stretch). Font sizes scale with the
-     viewport so nothing overlaps or clips at narrow phone widths.
-     Row 2: «ارجع للنهاردة» when shown. */
+  /* ---------- Date navigation (نموذج ٣ المنفّذ) ----------
+     The news ticker is the first strip after the app bar; under it
+     the day-navigation row pins with it: «اليوم السابق» on the
+     right, the weekday name centred with the small numeric date
+     under it, «اليوم التالي» on the left, and «ارجع للنهاردة»
+     under the row whenever another day is shown. The calendar
+     picker itself is a round button in the app bar beside the
+     dark-mode button, and «آخر تحديث» sits small under the app
+     name. The row only belongs to the «النهاردة» tab; picking a
+     date from the app bar on any other tab jumps to that day. */
+  .brand-stack{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+  .date-updated{
+    font-size:.7rem;font-weight:600;color:var(--muted);
+    white-space:nowrap;line-height:1.35;
+  }
+  /* Calendar picker in the app bar: red-ringed circle beside the
+     dark-mode button. The native date input sits on top of it
+     with its locale-formatted text transparent, so tapping the
+     circle opens the system picker. */
+  .appbar .date-input-row{
+    position:relative;flex:0 0 auto;width:42px;height:42px;display:flex;
+  }
+  .date-input-display{
+    flex:1;width:100%;height:100%;box-sizing:border-box;border-radius:50%;
+    border:1.5px solid var(--red);background:var(--red-soft);color:var(--red);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+  }
+  .date-input-display svg{flex:none;width:19px;height:19px}
+  .date-input{
+    position:absolute;inset:0;width:100%;height:100%;min-width:0;box-sizing:border-box;
+    cursor:pointer;border:0;padding:0;margin:0;background:transparent;
+    color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent;
+    font-size:1px;border-radius:50%;
+  }
+  .date-input::-webkit-datetime-edit{color:transparent;-webkit-text-fill-color:transparent}
+  .date-input::-webkit-calendar-picker-indicator{opacity:0;cursor:pointer}
+  .date-input::selection{background:transparent;color:transparent}
+  .date-input-row:focus-within .date-input-display{outline:2px solid var(--red);outline-offset:2px}
+  @media (max-width:560px){
+    .appbar .date-input-row{width:40px;height:40px}
+    .date-updated{font-size:.66rem}
+  }
+  @media (max-width:380px){
+    .brand h1{font-size:17px}
+    .date-updated{font-size:.62rem}
+  }
   .date-nav{
-    margin-top:16px;background:var(--card);border:1px solid var(--line);
-    border-radius:18px;box-shadow:var(--shadow);padding:12px;
-    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
-    gap:8px;align-items:stretch;
-    scroll-margin-top:calc(var(--appbar-h) + var(--controls-h) + 10px);
+    background:var(--bar);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .date-nav-inner{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);
+    gap:8px;align-items:stretch;padding-top:8px;padding-bottom:8px;
   }
   .date-step{
     border:0;background:var(--red-soft);color:var(--red-deep);
-    border-radius:14px;min-height:52px;padding:8px 4px;min-width:0;width:100%;
+    border-radius:14px;min-height:56px;padding:8px 4px;min-width:0;width:100%;
     display:flex;flex-direction:row;align-items:center;justify-content:center;gap:3px;
-    font-weight:700;font-size:clamp(.74rem,3.7vw,.95rem);line-height:1.25;text-align:center;
+    font-weight:700;font-size:clamp(.78rem,3.7vw,.95rem);line-height:1.25;text-align:center;
     white-space:nowrap;
   }
   #prevDayBtn{grid-column:1;grid-row:1}
   #nextDayBtn{grid-column:3;grid-row:1}
   .date-step svg{flex:none}
   .date-step:active{transform:translateY(1px)}
-  /* The pinned date line above the ticker: big, bold, deep red,
-     so the day reads at a glance from anywhere on the page. */
-  .date-pick-label{
+  /* Centre box: weekday name big, numeric date small under it. */
+  .date-center{
+    grid-column:2;grid-row:1;min-width:0;overflow:hidden;
+    border:1.5px solid var(--line);border-radius:14px;background:var(--card);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    padding:5px 4px;text-align:center;
+  }
+  .date-center-wd{
     font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
-    font-size:clamp(1.05rem,5vw,1.25rem);font-weight:800;line-height:1.35;color:var(--red-deep);
-    direction:rtl;text-align:right;white-space:nowrap;
-    display:inline-flex;align-items:baseline;gap:7px;justify-content:center;
+    font-weight:800;font-size:1.18rem;line-height:1.3;color:var(--red-deep);white-space:nowrap;
   }
-  .date-input-row{grid-column:2;grid-row:1;min-width:0;display:flex;position:relative}
-  /* The visible face of the day picker is the calendar icon only,
-     centered in the box — no date text (the chosen day is already
-     written in full in the pinned strip above the ticker). The native date input sits
-     on top of it with its own locale-formatted text rendered
-     transparent, so tapping the icon still opens the system
-     picker. */
-  .date-input-display{
-    flex:1;width:100%;min-width:0;min-height:52px;box-sizing:border-box;
-    border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);
-    padding:6px 5px;
-    display:flex;align-items:center;justify-content:center;
-    overflow:hidden;
-  }
-  .date-input-display svg{flex:none;width:26px;height:26px;color:var(--red)}
-  .date-input{
-    position:absolute;inset:0;width:100%;height:100%;min-width:0;box-sizing:border-box;
-    cursor:pointer;border:0;padding:0;margin:0;background:transparent;
-    color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent;
-    font-size:1px;
-  }
-  .date-input::-webkit-datetime-edit{color:transparent;-webkit-text-fill-color:transparent}
-  .date-input::-webkit-calendar-picker-indicator{opacity:0;cursor:pointer}
-  .date-input::selection{background:transparent;color:transparent}
-  .date-input-row:focus-within .date-input-display{outline:2px solid var(--red);outline-offset:2px}
+  .date-center-num{font-weight:700;font-size:.8rem;line-height:1.35;color:var(--muted)}
   .back-today{
     grid-column:1 / -1;grid-row:2;border:0;background:#c8102e;color:#fff;
     font-weight:700;font-size:1rem;padding:11px 18px;border-radius:13px;min-height:46px;
@@ -903,106 +918,11 @@
   }
   .back-today:active{transform:translateY(1px)}
   @media (max-width:420px){
-    .date-nav{gap:6px;padding:10px}
-    .date-step{padding:8px 2px;min-height:50px}
+    .date-nav-inner{gap:6px;padding-top:7px;padding-bottom:7px}
+    .date-step{padding:8px 2px;min-height:54px}
     .date-step svg{width:15px;height:15px}
-    .date-input-display{padding:6px 5px;min-height:50px}
-  }
-
-  /* ---------- Preview models: date-nav block moved up ----------
-     Temporary design preview (user asked to see the design before
-     executing). The settled basis in every model: the weekday name
-     centred with the date small under it, «اليوم السابق» on its
-     right and «اليوم التالي» on its left, the news ticker as the
-     first strip after the title, and «ارجع للنهاردة» under the row
-     on another day. The models differ only in where the calendar
-     button and «آخر تحديث» sit. Nothing here is live — the real
-     block below keeps working untouched. Remove once a model is
-     chosen. */
-  .pv{
-    margin-top:16px;background:var(--card);border:2px dashed var(--red);
-    border-radius:18px;padding:14px;box-shadow:var(--shadow);
-  }
-  .pv-title{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-  .pv-title h2{margin:0;font-size:1.12rem;line-height:1.4}
-  .pv-badge{background:#c8102e;color:#fff;font-weight:800;font-size:.78rem;padding:2px 11px;border-radius:999px}
-  .pv-note{margin:6px 0 0;color:var(--muted);font-weight:600;font-size:.9rem;line-height:1.7}
-  .pv-model{margin-top:18px}
-  .pv-model-head{display:flex;align-items:center;gap:9px}
-  .pv-num{
-    flex:0 0 auto;width:30px;height:30px;border-radius:50%;
-    background:#c8102e;color:#fff;font-weight:800;font-size:1rem;
-    display:inline-flex;align-items:center;justify-content:center;
-  }
-  .pv-model-head h3{margin:0;font-size:1.02rem;line-height:1.4}
-  .pv-state{margin:10px 0 6px;color:var(--muted);font-weight:700;font-size:.82rem}
-  .pv-mock{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
-  .pv-appbar{
-    display:flex;align-items:center;gap:8px;padding:5px 12px;
-    background:var(--bar);border-bottom:1px solid var(--line);
-  }
-  .pv-appbar img{height:36px;width:auto;display:block}
-  .pv-appbar .pv-brand{font-weight:800;font-size:1.05rem;color:var(--red-deep);white-space:nowrap}
-  .pv-brand-stack{display:flex;flex-direction:column;line-height:1.3;min-width:0}
-  .pv-brand-upd{font-size:.62rem;font-weight:600;color:var(--muted);white-space:nowrap}
-  .pv-moon,.pv-appbar-cal{
-    flex:0 0 auto;width:34px;height:34px;border-radius:50%;
-    border:1.5px solid var(--line);
-    display:inline-flex;align-items:center;justify-content:center;
-  }
-  .pv-moon{margin-inline-start:auto;color:var(--ink)}
-  .pv-appbar-cal{margin-inline-start:auto;color:var(--red);border-color:var(--red);background:var(--red-soft)}
-  .pv-appbar-cal + .pv-moon{margin-inline-start:0}
-  .pv-ticker{
-    background:#c8102e;color:#fff;display:flex;align-items:center;gap:9px;
-    padding:8px 12px;font-weight:700;font-size:.85rem;line-height:1.4;
-  }
-  [data-theme="dark"] .pv-ticker{background:#8f0a22}
-  .pv-ticker .pv-tlabel{background:rgba(0,0,0,.22);padding:1px 10px;border-radius:999px;white-space:nowrap}
-  .pv-ticker .pv-ttext{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  /* The settled row: previous day | weekday over small date | next day */
-  .pv-row{
-    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);
-    gap:7px;align-items:stretch;padding:9px 10px;background:var(--bar);
-  }
-  .pv .date-step{min-height:58px;font-size:clamp(.78rem,3.6vw,.92rem)}
-  .pv-cal{
-    border:1.5px solid var(--line);border-radius:14px;background:var(--card);
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-    padding:6px 4px;min-width:0;overflow:hidden;text-align:center;
-  }
-  .pv-wd-row{display:flex;align-items:center;gap:6px}
-  .pv-wd-row svg{flex:none;color:var(--red)}
-  .pv-cal-wd{font-weight:800;font-size:1.18rem;line-height:1.3;color:var(--red-deep);white-space:nowrap}
-  .pv-cal-num{font-weight:700;font-size:.8rem;line-height:1.35;color:var(--muted);white-space:nowrap}
-  .pv-cal-upd{font-size:.62rem;font-weight:600;color:var(--muted);white-space:nowrap;line-height:1.35}
-  /* Model 2: a thin row under the navigation for calendar + updated */
-  .pv-meta{
-    display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
-    padding:7px 10px;background:var(--bar);border-top:1px dashed var(--line);
-    font-size:.8rem;font-weight:700;color:var(--muted);text-align:center;
-  }
-  .pv-meta-cal{
-    display:inline-flex;align-items:center;gap:6px;
-    border:1.5px solid var(--red);background:var(--red-soft);color:var(--red-deep);
-    border-radius:999px;padding:3px 12px;font-weight:800;white-space:nowrap;
-  }
-  .pv-meta-cal svg{flex:none;color:var(--red)}
-  .pv-back{
-    background:#c8102e;color:#fff;font-weight:700;text-align:center;
-    padding:8px 10px;font-size:.92rem;line-height:1.45;
-  }
-  .pv-cap{margin:8px 0 0;padding-inline-start:19px;color:var(--muted);font-weight:600;font-size:.88rem;line-height:1.75}
-  .pv-cap li{margin:1px 0}
-  .pv-ask{margin:18px 0 2px;font-weight:800;color:var(--red-deep);text-align:center;font-size:.98rem;line-height:1.7}
-  @media (max-width:420px){
-    .pv{padding:12px 10px}
-    .pv-row{gap:5px;padding:8px 7px}
-    .pv-cal-wd{font-size:1.05rem}
-    .pv-cal-num{font-size:.74rem}
-    .pv-cal-upd{font-size:.58rem}
-    .pv-meta{gap:7px;font-size:.74rem;padding:6px 7px}
-    .pv-meta-cal{padding:3px 9px}
+    .date-center-wd{font-size:1.05rem}
+    .date-center-num{font-size:.74rem}
   }
 
   /* ---------- Splash: «الأهلي فوق الجميع» ----------
@@ -1074,49 +994,18 @@
   }
 
   /* ---------- News ticker (شريط الأخبار المتحرك) ----------
-     Pinned right under the date strip, always on screen while
-     scrolling: the latest headlines scroll by, tapping one opens
-     the «الأخبار» tab at that story. Pauses on mouse hover and
-     with its own pause button; reduced motion stops the scroll. */
-  :root{--ticker-h:44px;--date-h:42px}
-  /* Date strip + ticker pin together as one block under the app
-     bar, so the ticker always sits immediately below the date
-     line with no gap or overlap whatever their rendered heights
-     (font scaling included) — the pair sticks, not each strip
-     at its own guessed offset. */
+     The first strip after the app bar, pinned with the
+     date-navigation row under it as one block, always on screen
+     while scrolling: the latest headlines scroll by, tapping one
+     opens the «الأخبار» tab at that story. Pauses on mouse hover
+     and with its own pause button; reduced motion stops the
+     scroll. --pinned-h is the block's real rendered height
+     (ticker + date row, taller with «ارجع للنهاردة», ticker only
+     off the «النهاردة» tab), kept in sync by script so the filter
+     bar sticks exactly under it with no gap or overlap. */
+  :root{--ticker-h:44px;--pinned-h:117px}
   .pinned-head{
     position:sticky;top:var(--appbar-h);z-index:36;
-  }
-  /* Pinned date strip: the day line («الجمعة 18/12/2026») sits
-     clear and fixed between the app bar and the news ticker,
-     always on screen, centred. It follows the day chosen in the
-     «النهاردة» tab, so stepping to another day updates it
-     wherever the page is scrolled. «آخر تحديث» lives here too,
-     as a small muted stamp at the far end of the same strip
-     (wrapping to two short lines) instead of taking its own
-     row in the hero. */
-  .date-strip{
-    min-height:var(--date-h);
-    display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
-    align-items:center;gap:8px;
-    padding:4px 12px;text-align:center;
-    background:var(--bar);
-    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-    border-bottom:1px solid var(--line);
-  }
-  .date-strip-main{
-    grid-column:2;min-width:0;
-    display:flex;align-items:center;justify-content:center;gap:9px;
-  }
-  .date-strip .date-cal{color:var(--red);display:inline-flex;flex:0 0 auto}
-  .date-updated{
-    grid-column:3;justify-self:end;max-width:5.6em;
-    font-size:.66rem;line-height:1.3;font-weight:600;color:var(--muted);
-    text-align:center;
-  }
-  @media (max-width:380px){
-    .date-pick-label{font-size:.98rem}
-    .date-updated{font-size:.6rem;max-width:5.2em}
   }
   .news-ticker{
     background:#c8102e;color:#fff;
@@ -1174,10 +1063,10 @@
     .ticker-label{padding:0 10px;font-size:.86rem}
     .ticker-item{font-size:.9rem}
   }
-  /* Filter bar sticks under app bar + date strip + ticker */
-  .controls{top:calc(var(--appbar-h) + var(--date-h) + var(--ticker-h))}
-  #matchesHead,.date-nav{scroll-margin-top:calc(var(--appbar-h) + var(--date-h) + var(--ticker-h) + var(--controls-h) + 10px)}
-  .panel,.live-section,.standings,.news-section{scroll-margin-top:calc(var(--appbar-h) + var(--date-h) + var(--ticker-h) + 12px)}
+  /* Filter bar sticks under app bar + pinned ticker/date block */
+  .controls{top:calc(var(--appbar-h) + var(--pinned-h))}
+  #matchesHead{scroll-margin-top:calc(var(--appbar-h) + var(--pinned-h) + var(--controls-h) + 10px)}
+  .panel,.live-section,.standings,.news-section{scroll-margin-top:calc(var(--appbar-h) + var(--pinned-h) + 12px)}
 
 
   /* ---------- Card legend: شكل ٢ «الأيقونة الكبيرة بشارة» ----------
@@ -1218,7 +1107,7 @@
   .news-card{
     background:var(--card);border:1px solid var(--line);border-radius:16px;
     box-shadow:var(--shadow);padding:15px 16px;
-    scroll-margin-top:calc(var(--appbar-h) + var(--date-h) + var(--ticker-h) + 14px);
+    scroll-margin-top:calc(var(--appbar-h) + var(--pinned-h) + 14px);
   }
   .news-card.flash{border-color:var(--red);box-shadow:0 0 0 2px var(--red-soft),var(--shadow)}
   /* Organized card header, same on every news card: row 1 is the
@@ -1538,9 +1427,17 @@
   <div class="wrap appbar-inner">
     <div class="brand">
       <img class="eagle" id="eagleLogo" src="data:image/png;base64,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" alt="شعار الأهلي" width="31" height="52" fetchpriority="high" />
-      <h1>ماتشات الأهلي</h1>
+      <div class="brand-stack">
+        <h1>ماتشات الأهلي</h1>
+        <span class="date-updated">آخر تحديث 7:20 مساءً</span>
+      </div>
     </div>
     <div class="toolbar">
+      <div class="date-input-row">
+        <label class="sr-only" for="dateInput">اختار التاريخ</label>
+        <span class="date-input-display" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+        <input class="date-input" id="dateInput" type="date" dir="rtl" lang="ar-EG" value="2026-12-18" aria-label="اختار التاريخ" />
+      </div>
       <button type="button" class="tool-btn" id="themeBtn" aria-pressed="false" aria-label="الوضع الليلي">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg>
         <span class="tool-label" id="themeBtnLabel">الوضع الليلي</span>
@@ -1549,16 +1446,8 @@
   </div>
 </header>
 
-<!-- Date strip + news ticker pin together under the app bar -->
-<div class="pinned-head">
-<div class="date-strip" id="dateStrip" aria-label="تاريخ اليوم">
-  <span class="date-strip-main">
-    <span class="date-cal" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
-    <span class="date-pick-label" id="selectedDateLabel"><span class="weekday">الجمعة</span> <time class="num-date" dir="rtl" datetime="2026-12-18" aria-label="الجمعة 18 ديسمبر 2026"><span aria-hidden="true">18</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">12</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">2026</span></time></span>
-  </span>
-  <span class="date-updated">آخر تحديث 7:20 مساءً</span>
-</div>
-
+<!-- News ticker first after the title, date row under it; both pin together -->
+<div class="pinned-head" id="pinnedHead">
 <div class="news-ticker" id="newsTicker">
   <div class="wrap ticker-inner" style="padding-inline:0">
     <button type="button" class="ticker-label" id="tickerLabelBtn" aria-label="افتح تاب الأخبار"><span class="pulse-dot" aria-hidden="true"></span>الأخبار</button>
@@ -1568,6 +1457,21 @@
     <button type="button" class="ticker-pause" id="tickerPauseBtn" aria-pressed="false" aria-label="إيقاف شريط الأخبار مؤقتًا">
       <svg id="tickerPauseIcon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
     </button>
+  </div>
+</div>
+
+<div class="date-nav" id="dateNav" aria-label="التنقل بين الأيام">
+  <div class="wrap date-nav-inner">
+    <button type="button" class="date-step" id="prevDayBtn" aria-label="اليوم السابق">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      اليوم السابق
+    </button>
+    <div class="date-center" id="selectedDateLabel"><span class="date-center-wd">الجمعة</span><time class="num-date date-center-num" dir="rtl" datetime="2026-12-18" aria-label="الجمعة 18 ديسمبر 2026"><span aria-hidden="true">18</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">12</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">2026</span></time></div>
+    <button type="button" class="date-step" id="nextDayBtn" aria-label="اليوم التالي">
+      اليوم التالي
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+    </button>
+    <button type="button" class="back-today" id="backTodayBtn" hidden>ارجع للنهاردة</button>
   </div>
 </div>
 </div><!-- /.pinned-head -->
@@ -1637,194 +1541,6 @@
 </div>
 
 <main class="wrap">
-  <!-- Design preview only: the settled basis is the weekday name
-       centred with the date small under it, previous/next day on
-       its right and left, and the ticker as the first strip after
-       the title; the models differ only in where the calendar
-       button and «آخر تحديث» sit. Not executed yet — the real
-       block below is untouched. -->
-  <section class="pv" id="dateMovePreview" aria-label="معاينة تصميم نقل بلوك التاريخ لفوق">
-    <div class="pv-title">
-      <span class="pv-badge">معاينة</span>
-      <h2>بلوك التاريخ فوق — اختار مكان التقويم وآخر تحديث</h2>
-    </div>
-    <p class="pv-note">دي نماذج للعرض بس، لسه ما اتنفذش حاجة، والبلوك الحالي شغال زي ما هو تحت النماذج. الأساس ثابت في التلاتة زي ما قلت: اسم اليوم في النص وتحته التاريخ صغير، ويمينه زرار اليوم السابق وشماله زرار اليوم التالي، وشريط الأخبار أول شريط بعد العنوان، و«ارجع للنهاردة» بيظهر تحت التنقل لما تتنقل ليوم تاني. الفرق بين النماذج مكان زرار التقويم و«آخر تحديث» بس.</p>
-
-    <div class="pv-model">
-      <div class="pv-model-head"><span class="pv-num">١</span><h3>كله في النص — التقويم جنب اسم اليوم وآخر تحديث تحت التاريخ</h3></div>
-      <p class="pv-state">وانت في النهاردة:</p>
-      <div class="pv-mock" aria-hidden="true">
-        <div class="pv-appbar">
-          <img data-eagle alt="" width="20" height="34" />
-          <span class="pv-brand">ماتشات الأهلي</span>
-          <span class="pv-moon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg></span>
-        </div>
-        <div class="pv-ticker"><span class="pv-tlabel">● الأخبار</span><span class="pv-ttext">شريط الأخبار أول شريط بعد العنوان مباشرة</span></div>
-        <div class="pv-row">
-          <div class="date-step"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>اليوم السابق</div>
-          <div class="pv-cal">
-            <span class="pv-wd-row"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="pv-cal-wd pv-today-wd">الجمعة</span></span>
-            <span class="pv-cal-num pv-today-num" dir="ltr">2026/12/18</span>
-            <span class="pv-cal-upd pv-updated">آخر تحديث 7:20 مساءً</span>
-          </div>
-          <div class="date-step">اليوم التالي<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></div>
-        </div>
-      </div>
-      <p class="pv-state">لما تتنقل ليوم تاني:</p>
-      <div class="pv-mock" aria-hidden="true">
-        <div class="pv-ticker"><span class="pv-tlabel">● الأخبار</span><span class="pv-ttext">شريط الأخبار أول شريط بعد العنوان مباشرة</span></div>
-        <div class="pv-row">
-          <div class="date-step"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>اليوم السابق</div>
-          <div class="pv-cal">
-            <span class="pv-wd-row"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="pv-cal-wd pv-yday-wd">الخميس</span></span>
-            <span class="pv-cal-num pv-yday-num" dir="ltr">2026/12/17</span>
-            <span class="pv-cal-upd pv-updated">آخر تحديث 7:20 مساءً</span>
-          </div>
-          <div class="date-step">اليوم التالي<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></div>
-        </div>
-        <div class="pv-back">ارجع للنهاردة — <span class="pv-today-full">الجمعة 2026/12/18</span></div>
-      </div>
-      <ul class="pv-cap">
-        <li>أيقونة التقويم صغيرة جنب اسم اليوم، ودوسة النص كله تفتح التقويم وتختار أي تاريخ.</li>
-        <li>«آخر تحديث» سطر صغير تحت التاريخ في النص، فكل حاجة في سطر التنقل نفسه ومفيش ارتفاع زيادة وهو مثبت.</li>
-        <li>عيبه إن «آخر تحديث» هيبقى بخط صغير قوي عشان يوسع في النص.</li>
-      </ul>
-    </div>
-
-    <div class="pv-model">
-      <div class="pv-model-head"><span class="pv-num">٢</span><h3>سطر صغير تحت التنقل للتقويم وآخر تحديث</h3></div>
-      <p class="pv-state">وانت في النهاردة:</p>
-      <div class="pv-mock" aria-hidden="true">
-        <div class="pv-appbar">
-          <img data-eagle alt="" width="20" height="34" />
-          <span class="pv-brand">ماتشات الأهلي</span>
-          <span class="pv-moon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg></span>
-        </div>
-        <div class="pv-ticker"><span class="pv-tlabel">● الأخبار</span><span class="pv-ttext">شريط الأخبار أول شريط بعد العنوان مباشرة</span></div>
-        <div class="pv-row">
-          <div class="date-step"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>اليوم السابق</div>
-          <div class="pv-cal">
-            <span class="pv-cal-wd pv-today-wd">الجمعة</span>
-            <span class="pv-cal-num pv-today-num" dir="ltr">2026/12/18</span>
-          </div>
-          <div class="date-step">اليوم التالي<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></div>
-        </div>
-        <div class="pv-meta"><span class="pv-meta-cal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>اختار تاريخ</span><span aria-hidden="true">·</span><span class="pv-updated">آخر تحديث 7:20 مساءً</span></div>
-      </div>
-      <p class="pv-state">لما تتنقل ليوم تاني:</p>
-      <div class="pv-mock" aria-hidden="true">
-        <div class="pv-ticker"><span class="pv-tlabel">● الأخبار</span><span class="pv-ttext">شريط الأخبار أول شريط بعد العنوان مباشرة</span></div>
-        <div class="pv-row">
-          <div class="date-step"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>اليوم السابق</div>
-          <div class="pv-cal">
-            <span class="pv-cal-wd pv-yday-wd">الخميس</span>
-            <span class="pv-cal-num pv-yday-num" dir="ltr">2026/12/17</span>
-          </div>
-          <div class="date-step">اليوم التالي<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></div>
-        </div>
-        <div class="pv-meta"><span class="pv-meta-cal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>اختار تاريخ</span><span aria-hidden="true">·</span><span class="pv-updated">آخر تحديث 7:20 مساءً</span></div>
-        <div class="pv-back">ارجع للنهاردة — <span class="pv-today-full">الجمعة 2026/12/18</span></div>
-      </div>
-      <ul class="pv-cap">
-        <li>النص نضيف: اسم اليوم وتحته التاريخ صغير بس، من غير أي حاجة تانية تزحمه.</li>
-        <li>تحت التنقل سطر رفيع في النص: زرار «اختار تاريخ» بأيقونة التقويم، وجنبه «آخر تحديث» بخط مقروء.</li>
-        <li>أوضحهم لزرار التقويم، بس السطر الزيادة هياكل ارتفاع أكبر وهو مثبت وانت بتسكرول.</li>
-      </ul>
-    </div>
-
-    <div class="pv-model">
-      <div class="pv-model-head"><span class="pv-num">٣</span><h3>التقويم فوق جنب الوضع الليلي وآخر تحديث تحت اسم التطبيق</h3></div>
-      <p class="pv-state">وانت في النهاردة:</p>
-      <div class="pv-mock" aria-hidden="true">
-        <div class="pv-appbar">
-          <img data-eagle alt="" width="20" height="34" />
-          <span class="pv-brand-stack"><span class="pv-brand">ماتشات الأهلي</span><span class="pv-brand-upd pv-updated">آخر تحديث 7:20 مساءً</span></span>
-          <span class="pv-appbar-cal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
-          <span class="pv-moon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg></span>
-        </div>
-        <div class="pv-ticker"><span class="pv-tlabel">● الأخبار</span><span class="pv-ttext">شريط الأخبار أول شريط بعد العنوان مباشرة</span></div>
-        <div class="pv-row">
-          <div class="date-step"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>اليوم السابق</div>
-          <div class="pv-cal">
-            <span class="pv-cal-wd pv-today-wd">الجمعة</span>
-            <span class="pv-cal-num pv-today-num" dir="ltr">2026/12/18</span>
-          </div>
-          <div class="date-step">اليوم التالي<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></div>
-        </div>
-      </div>
-      <p class="pv-state">لما تتنقل ليوم تاني:</p>
-      <div class="pv-mock" aria-hidden="true">
-        <div class="pv-appbar">
-          <img data-eagle alt="" width="20" height="34" />
-          <span class="pv-brand-stack"><span class="pv-brand">ماتشات الأهلي</span><span class="pv-brand-upd pv-updated">آخر تحديث 7:20 مساءً</span></span>
-          <span class="pv-appbar-cal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
-          <span class="pv-moon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg></span>
-        </div>
-        <div class="pv-ticker"><span class="pv-tlabel">● الأخبار</span><span class="pv-ttext">شريط الأخبار أول شريط بعد العنوان مباشرة</span></div>
-        <div class="pv-row">
-          <div class="date-step"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>اليوم السابق</div>
-          <div class="pv-cal">
-            <span class="pv-cal-wd pv-yday-wd">الخميس</span>
-            <span class="pv-cal-num pv-yday-num" dir="ltr">2026/12/17</span>
-          </div>
-          <div class="date-step">اليوم التالي<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></div>
-        </div>
-        <div class="pv-back">ارجع للنهاردة — <span class="pv-today-full">الجمعة 2026/12/18</span></div>
-      </div>
-      <ul class="pv-cap">
-        <li>زرار التقويم دايرة فوق على الشمال جنب زرار الوضع الليلي، و«آخر تحديث» بخط صغير تحت اسم التطبيق على اليمين.</li>
-        <li>سطر التنقل نفسه أنضف وأقصر: يوم سابق، اسم اليوم والتاريخ، يوم تالي، وبس.</li>
-        <li>عيبه إن زرار التقويم بعيد عن التاريخ، فممكن ما يتلاحظش إنه بتاع اختيار اليوم.</li>
-      </ul>
-    </div>
-
-    <p class="pv-ask">قولّي الرقم (١ أو ٢ أو ٣) وأنا أنفّذه، أو قولّي مكان تاني للتقويم وآخر تحديث.</p>
-  </section>
-  <script>
-    /* Preview models: keep the mock dates on the real Cairo today
-       (and yesterday for the "another day" state), and mirror the
-       live «آخر تحديث» stamp, so the preview never goes stale. */
-    (function(){
-      var days = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
-      function cairoDate(offset){
-        var parts = {};
-        new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"numeric",day:"numeric"})
-          .formatToParts(new Date()).forEach(function(p){ parts[p.type] = p.value; });
-        var d = new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day + offset));
-        return { wd: days[d.getUTCDay()],
-                 num: d.getUTCFullYear() + "/" + (d.getUTCMonth() + 1) + "/" + d.getUTCDate() };
-      }
-      function fill(cls, text){
-        document.querySelectorAll("." + cls).forEach(function(el){ el.textContent = text; });
-      }
-      var today = cairoDate(0), yday = cairoDate(-1);
-      fill("pv-today-wd", today.wd); fill("pv-today-num", today.num);
-      fill("pv-today-full", today.wd + " " + today.num);
-      fill("pv-yday-wd", yday.wd); fill("pv-yday-num", yday.num);
-      fill("pv-yday-full", yday.wd + " " + yday.num);
-      var upd = document.querySelector(".date-strip .date-updated");
-      if(upd) fill("pv-updated", upd.textContent.trim());
-    })();
-  </script>
-
-  <div class="date-nav" id="dateNav" aria-label="التنقل بين الأيام">
-    <button type="button" class="date-step" id="prevDayBtn" aria-label="اليوم السابق">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-      اليوم السابق
-    </button>
-    <div class="date-input-row">
-      <label class="sr-only" for="dateInput">اختار التاريخ</label>
-      <span class="date-input-display" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
-      <input class="date-input" id="dateInput" type="date" dir="rtl" lang="ar-EG" value="2026-12-18" aria-label="اختار التاريخ" />
-    </div>
-    <button type="button" class="date-step" id="nextDayBtn" aria-label="اليوم التالي">
-      اليوم التالي
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
-    </button>
-    <button type="button" class="back-today" id="backTodayBtn" hidden>ارجع للنهاردة</button>
-  </div>
-
-
   <div class="section-head" id="matchesHead">
     <h2 id="sectionTitle">ماتشات النهاردة</h2>
     <span class="n" id="sectionCount"></span>
@@ -5250,6 +4966,7 @@
   var liveSectionEl = document.getElementById("liveSection");
   var newsEl = document.getElementById("newsSection");
   var TAB_TITLES = {today:"ماتشات النهاردة", upcoming:"اللي جاي", results:"آخر النتائج", news:"الأخبار", tables:"الجداول", settings:"الإعدادات"};
+  var pinnedHeadEl = document.getElementById("pinnedHead");
   var dateNavEl = document.getElementById("dateNav");
   var prevDayBtn = document.getElementById("prevDayBtn");
   var nextDayBtn = document.getElementById("nextDayBtn");
@@ -5259,15 +4976,24 @@
   var resetBtnEl = document.getElementById("resetBtn");
   var resetMode = "filters";
 
-  /* Keep the pinned date strip (above the ticker) and the day-step
-     buttons in sync with state.date. The buttons only belong to
-     the «النهاردة» tab; the strip stays pinned on every tab. */
+  /* The pinned block (ticker + date row) changes height with the
+     tab and with «ارجع للنهاردة»; publish its real height so the
+     sticky filter bar and scroll margins sit exactly under it. */
+  function syncPinnedHeight(){
+    if(pinnedHeadEl)
+      document.documentElement.style.setProperty(
+        "--pinned-h", pinnedHeadEl.offsetHeight + "px");
+  }
+  /* Keep the pinned date row (under the ticker) and the app-bar
+     calendar in sync with state.date: weekday name centred with
+     the small numeric date under it. The row only belongs to the
+     «النهاردة» tab; the ticker and the calendar stay on every tab. */
   function updateDateNav(){
     dateNavEl.hidden = state.tab !== "today";
-    /* Design preview models ride with the block they preview. */
-    var previewEl = document.getElementById("dateMovePreview");
-    if(previewEl) previewEl.hidden = state.tab !== "today";
-    selectedDateLabelEl.innerHTML = weekdayNumericDateHTML(state.date);
+    selectedDateLabelEl.innerHTML =
+      '<span class="date-center-wd">'
+      + WEEKDAYS_AR[parseISODate(state.date).getUTCDay()] + '</span>'
+      + numericDateHTML(state.date, "date-center-num");
     if(dateInputEl.value !== state.date) dateInputEl.value = state.date;
     dateInputEl.setAttribute("aria-label",
       "اختار التاريخ، المعروض دلوقتي " + numericDateText(state.date)
@@ -5279,18 +5005,23 @@
       "اليوم التالي: " + numericDateText(shiftISODate(state.date, 1))
       + "، " + formatDateAr(shiftISODate(state.date, 1), true));
     backTodayBtn.hidden = state.date === TODAY;
+    backTodayBtn.innerHTML = "ارجع للنهاردة — " + weekdayNumericDateHTML(TODAY);
+    syncPinnedHeight();
   }
   function setSelectedDate(iso){
     if(!isValidISODate(iso)) return;
     state.date = iso;
     expandedState = {};
+    /* The calendar lives in the app bar on every tab: picking a
+       date elsewhere jumps to that day in the «النهاردة» tab. */
+    if(state.tab !== "today"){ activateTab("today"); return; }
     render();
-    /* Bring the date bar (and the day's matches under it) into view,
-       so «ارجع للنهاردة» and the results are never hidden below the
-       bottom navigation when the page was scrolled to the top. */
+    /* The date row is pinned, so stepping a day from deep in the
+       list brings the new day's matches back to their start under
+       the sticky bars instead of leaving the reader mid-list. */
     var reduceMotion = window.matchMedia
       && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    dateNavEl.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block:"start"});
+    matchesHeadEl.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block:"start"});
   }
 
   function statusPill(m){
@@ -5872,7 +5603,7 @@
     var target = name === "tables" ? standingsEl
       : name === "news" ? newsEl
       : name === "settings" ? settingsPanelEl
-      : name === "today" ? dateNavEl : matchesHeadEl;
+      : matchesHeadEl;
     var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     target.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block:"start"});
   }
@@ -6263,6 +5994,9 @@
     else updateDateNav();
   });
   updateDateNav();
+  if(window.ResizeObserver && pinnedHeadEl)
+    new ResizeObserver(syncPinnedHeight).observe(pinnedHeadEl);
+  window.addEventListener("resize", syncPinnedHeight);
   numericizeTableDates();
 
   /* Sport filters */
