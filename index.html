@@ -911,10 +911,14 @@
 
   /* ---------- Preview models: date-nav block moved up ----------
      Temporary design preview (user asked to see the design before
-     executing): three numbered mockups of the pinned top area with
-     the day-navigation block moved up to the date strip's place and
-     today's date shown. Nothing here is live — the real block below
-     keeps working untouched. Remove once a model is chosen. */
+     executing). The settled basis in every model: the weekday name
+     centred with the date small under it, «اليوم السابق» on its
+     right and «اليوم التالي» on its left, the news ticker as the
+     first strip after the title, and «ارجع للنهاردة» under the row
+     on another day. The models differ only in where the calendar
+     button and «آخر تحديث» sit. Nothing here is live — the real
+     block below keeps working untouched. Remove once a model is
+     chosen. */
   .pv{
     margin-top:16px;background:var(--card);border:2px dashed var(--red);
     border-radius:18px;padding:14px;box-shadow:var(--shadow);
@@ -939,11 +943,16 @@
   }
   .pv-appbar img{height:36px;width:auto;display:block}
   .pv-appbar .pv-brand{font-weight:800;font-size:1.05rem;color:var(--red-deep);white-space:nowrap}
-  .pv-moon{
-    margin-inline-start:auto;flex:0 0 auto;width:34px;height:34px;border-radius:50%;
-    border:1.5px solid var(--line);color:var(--ink);
+  .pv-brand-stack{display:flex;flex-direction:column;line-height:1.3;min-width:0}
+  .pv-brand-upd{font-size:.62rem;font-weight:600;color:var(--muted);white-space:nowrap}
+  .pv-moon,.pv-appbar-cal{
+    flex:0 0 auto;width:34px;height:34px;border-radius:50%;
+    border:1.5px solid var(--line);
     display:inline-flex;align-items:center;justify-content:center;
   }
+  .pv-moon{margin-inline-start:auto;color:var(--ink)}
+  .pv-appbar-cal{margin-inline-start:auto;color:var(--red);border-color:var(--red);background:var(--red-soft)}
+  .pv-appbar-cal + .pv-moon{margin-inline-start:0}
   .pv-ticker{
     background:#c8102e;color:#fff;display:flex;align-items:center;gap:9px;
     padding:8px 12px;font-weight:700;font-size:.85rem;line-height:1.4;
@@ -951,40 +960,49 @@
   [data-theme="dark"] .pv-ticker{background:#8f0a22}
   .pv-ticker .pv-tlabel{background:rgba(0,0,0,.22);padding:1px 10px;border-radius:999px;white-space:nowrap}
   .pv-ticker .pv-ttext{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* The settled row: previous day | weekday over small date | next day */
   .pv-row{
-    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);
     gap:7px;align-items:stretch;padding:9px 10px;background:var(--bar);
   }
-  .pv-row.equal{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
-  .pv .date-step{min-height:52px}
+  .pv .date-step{min-height:58px;font-size:clamp(.78rem,3.6vw,.92rem)}
   .pv-cal{
     border:1.5px solid var(--line);border-radius:14px;background:var(--card);
-    display:flex;align-items:center;justify-content:center;gap:7px;
-    padding:4px 6px;min-width:0;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    padding:6px 4px;min-width:0;overflow:hidden;text-align:center;
   }
-  .pv-cal svg{flex:none;color:var(--red)}
-  .pv-cal-stack{display:flex;flex-direction:column;align-items:center;line-height:1.3;min-width:0}
-  .pv-cal-wd{font-weight:700;font-size:.82rem;color:var(--ink);white-space:nowrap}
-  .pv-cal-num{font-weight:800;font-size:1.02rem;color:var(--red-deep);white-space:nowrap}
-  .pv-cal-upd{font-size:.6rem;font-weight:600;color:var(--muted);white-space:nowrap;line-height:1.35}
+  .pv-wd-row{display:flex;align-items:center;gap:6px}
+  .pv-wd-row svg{flex:none;color:var(--red)}
+  .pv-cal-wd{font-weight:800;font-size:1.18rem;line-height:1.3;color:var(--red-deep);white-space:nowrap}
+  .pv-cal-num{font-weight:700;font-size:.8rem;line-height:1.35;color:var(--muted);white-space:nowrap}
+  .pv-cal-upd{font-size:.62rem;font-weight:600;color:var(--muted);white-space:nowrap;line-height:1.35}
+  /* Model 2: a thin row under the navigation for calendar + updated */
+  .pv-meta{
+    display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+    padding:7px 10px;background:var(--bar);border-top:1px dashed var(--line);
+    font-size:.8rem;font-weight:700;color:var(--muted);text-align:center;
+  }
+  .pv-meta-cal{
+    display:inline-flex;align-items:center;gap:6px;
+    border:1.5px solid var(--red);background:var(--red-soft);color:var(--red-deep);
+    border-radius:999px;padding:3px 12px;font-weight:800;white-space:nowrap;
+  }
+  .pv-meta-cal svg{flex:none;color:var(--red)}
   .pv-back{
     background:#c8102e;color:#fff;font-weight:700;text-align:center;
     padding:8px 10px;font-size:.92rem;line-height:1.45;
   }
-  .pv-card{margin:9px 10px;border:1px solid var(--line);border-radius:16px;padding:10px;background:var(--card);box-shadow:var(--shadow)}
-  .pv-card .date-strip{border-bottom:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0 2px 9px;min-height:0}
-  .pv-card .pv-row{padding:0;background:transparent}
-  .pv-card .pv-back{margin-top:8px;border-radius:13px;padding:10px}
-  .pv-strip-wrap{background:var(--bar)}
   .pv-cap{margin:8px 0 0;padding-inline-start:19px;color:var(--muted);font-weight:600;font-size:.88rem;line-height:1.75}
   .pv-cap li{margin:1px 0}
   .pv-ask{margin:18px 0 2px;font-weight:800;color:var(--red-deep);text-align:center;font-size:.98rem;line-height:1.7}
   @media (max-width:420px){
     .pv{padding:12px 10px}
     .pv-row{gap:5px;padding:8px 7px}
-    .pv-cal{gap:4px;padding:4px 3px}
-    .pv-cal-num{font-size:.92rem}
-    .pv-cal-wd{font-size:.76rem}
+    .pv-cal-wd{font-size:1.05rem}
+    .pv-cal-num{font-size:.74rem}
+    .pv-cal-upd{font-size:.58rem}
+    .pv-meta{gap:7px;font-size:.74rem;padding:6px 7px}
+    .pv-meta-cal{padding:3px 9px}
   }
 
   /* ---------- Splash: «الأهلي فوق الجميع» ----------
@@ -1619,18 +1637,21 @@
 </div>
 
 <main class="wrap">
-  <!-- Design preview only: models for moving the date-nav block up
-       to the pinned date strip's place, with today's date shown.
-       Not executed yet — the real block below is untouched. -->
+  <!-- Design preview only: the settled basis is the weekday name
+       centred with the date small under it, previous/next day on
+       its right and left, and the ticker as the first strip after
+       the title; the models differ only in where the calendar
+       button and «آخر تحديث» sit. Not executed yet — the real
+       block below is untouched. -->
   <section class="pv" id="dateMovePreview" aria-label="معاينة تصميم نقل بلوك التاريخ لفوق">
     <div class="pv-title">
       <span class="pv-badge">معاينة</span>
-      <h2>بلوك التاريخ فوق — اختار الشكل</h2>
+      <h2>بلوك التاريخ فوق — اختار مكان التقويم وآخر تحديث</h2>
     </div>
-    <p class="pv-note">دي نماذج للعرض بس، لسه ما اتنفذش حاجة. كل نموذج بيوريك الجزء اللي فوق زي ما هيبقى: اسم التطبيق، وبعده على طول شريط الأخبار أول شريط، وبعده بلوك التنقل بالتاريخ مثبت. والبلوك الحالي شغال زي ما هو تحت النماذج.</p>
+    <p class="pv-note">دي نماذج للعرض بس، لسه ما اتنفذش حاجة، والبلوك الحالي شغال زي ما هو تحت النماذج. الأساس ثابت في التلاتة زي ما قلت: اسم اليوم في النص وتحته التاريخ صغير، ويمينه زرار اليوم السابق وشماله زرار اليوم التالي، وشريط الأخبار أول شريط بعد العنوان، و«ارجع للنهاردة» بيظهر تحت التنقل لما تتنقل ليوم تاني. الفرق بين النماذج مكان زرار التقويم و«آخر تحديث» بس.</p>
 
     <div class="pv-model">
-      <div class="pv-model-head"><span class="pv-num">١</span><h3>سطر واحد مدمج — التاريخ في النص</h3></div>
+      <div class="pv-model-head"><span class="pv-num">١</span><h3>كله في النص — التقويم جنب اسم اليوم وآخر تحديث تحت التاريخ</h3></div>
       <p class="pv-state">وانت في النهاردة:</p>
       <div class="pv-mock" aria-hidden="true">
         <div class="pv-appbar">
@@ -1642,12 +1663,9 @@
         <div class="pv-row">
           <div class="date-step"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>اليوم السابق</div>
           <div class="pv-cal">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-            <span class="pv-cal-stack">
-              <span class="pv-cal-wd pv-today-wd">الجمعة</span>
-              <span class="pv-cal-num pv-today-num" dir="ltr">2026/12/18</span>
-              <span class="pv-cal-upd pv-updated">آخر تحديث 7:20 مساءً</span>
-            </span>
+            <span class="pv-wd-row"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="pv-cal-wd pv-today-wd">الجمعة</span></span>
+            <span class="pv-cal-num pv-today-num" dir="ltr">2026/12/18</span>
+            <span class="pv-cal-upd pv-updated">آخر تحديث 7:20 مساءً</span>
           </div>
           <div class="date-step">اليوم التالي<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></div>
         </div>
@@ -1658,26 +1676,23 @@
         <div class="pv-row">
           <div class="date-step"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>اليوم السابق</div>
           <div class="pv-cal">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-            <span class="pv-cal-stack">
-              <span class="pv-cal-wd pv-yday-wd">الخميس</span>
-              <span class="pv-cal-num pv-yday-num" dir="ltr">2026/12/17</span>
-              <span class="pv-cal-upd pv-updated">آخر تحديث 7:20 مساءً</span>
-            </span>
+            <span class="pv-wd-row"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="pv-cal-wd pv-yday-wd">الخميس</span></span>
+            <span class="pv-cal-num pv-yday-num" dir="ltr">2026/12/17</span>
+            <span class="pv-cal-upd pv-updated">آخر تحديث 7:20 مساءً</span>
           </div>
           <div class="date-step">اليوم التالي<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></div>
         </div>
         <div class="pv-back">ارجع للنهاردة — <span class="pv-today-full">الجمعة 2026/12/18</span></div>
       </div>
       <ul class="pv-cap">
-        <li>أخف شكل: سطر واحد مثبت تحت شريط الأخبار مكان سطر التاريخ، فمش بياكل مساحة زيادة من الشاشة.</li>
-        <li>تاريخ اليوم ظاهر في النص، ودوسته تفتح التقويم، و«آخر تحديث» بخط صغير تحت التاريخ.</li>
-        <li>«ارجع للنهاردة» بيظهر سطر أحمر تحت التنقل بس لما تكون في يوم تاني، ومكتوب فيه تاريخ النهاردة.</li>
+        <li>أيقونة التقويم صغيرة جنب اسم اليوم، ودوسة النص كله تفتح التقويم وتختار أي تاريخ.</li>
+        <li>«آخر تحديث» سطر صغير تحت التاريخ في النص، فكل حاجة في سطر التنقل نفسه ومفيش ارتفاع زيادة وهو مثبت.</li>
+        <li>عيبه إن «آخر تحديث» هيبقى بخط صغير قوي عشان يوسع في النص.</li>
       </ul>
     </div>
 
     <div class="pv-model">
-      <div class="pv-model-head"><span class="pv-num">٢</span><h3>البلوك زي ما هو، منقول فوق</h3></div>
+      <div class="pv-model-head"><span class="pv-num">٢</span><h3>سطر صغير تحت التنقل للتقويم وآخر تحديث</h3></div>
       <p class="pv-state">وانت في النهاردة:</p>
       <div class="pv-mock" aria-hidden="true">
         <div class="pv-appbar">
@@ -1686,110 +1701,84 @@
           <span class="pv-moon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg></span>
         </div>
         <div class="pv-ticker"><span class="pv-tlabel">● الأخبار</span><span class="pv-ttext">شريط الأخبار أول شريط بعد العنوان مباشرة</span></div>
-        <div class="pv-card">
-          <div class="date-strip">
-            <span class="date-strip-main">
-              <span class="date-cal"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
-              <span class="date-pick-label pv-today-full">الجمعة 2026/12/18</span>
-            </span>
-            <span class="date-updated pv-updated">آخر تحديث 7:20 مساءً</span>
+        <div class="pv-row">
+          <div class="date-step"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>اليوم السابق</div>
+          <div class="pv-cal">
+            <span class="pv-cal-wd pv-today-wd">الجمعة</span>
+            <span class="pv-cal-num pv-today-num" dir="ltr">2026/12/18</span>
           </div>
-          <div class="pv-row equal">
-            <div class="date-step"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>اليوم السابق</div>
-            <span class="date-input-display"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
-            <div class="date-step">اليوم التالي<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></div>
-          </div>
+          <div class="date-step">اليوم التالي<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></div>
         </div>
+        <div class="pv-meta"><span class="pv-meta-cal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>اختار تاريخ</span><span aria-hidden="true">·</span><span class="pv-updated">آخر تحديث 7:20 مساءً</span></div>
       </div>
       <p class="pv-state">لما تتنقل ليوم تاني:</p>
       <div class="pv-mock" aria-hidden="true">
         <div class="pv-ticker"><span class="pv-tlabel">● الأخبار</span><span class="pv-ttext">شريط الأخبار أول شريط بعد العنوان مباشرة</span></div>
-        <div class="pv-card">
-          <div class="date-strip">
-            <span class="date-strip-main">
-              <span class="date-cal"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
-              <span class="date-pick-label pv-yday-full">الخميس 2026/12/17</span>
-            </span>
-            <span class="date-updated pv-updated">آخر تحديث 7:20 مساءً</span>
+        <div class="pv-row">
+          <div class="date-step"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>اليوم السابق</div>
+          <div class="pv-cal">
+            <span class="pv-cal-wd pv-yday-wd">الخميس</span>
+            <span class="pv-cal-num pv-yday-num" dir="ltr">2026/12/17</span>
           </div>
-          <div class="pv-row equal">
-            <div class="date-step"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>اليوم السابق</div>
-            <span class="date-input-display"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
-            <div class="date-step">اليوم التالي<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></div>
-          </div>
-          <div class="pv-back">ارجع للنهاردة</div>
+          <div class="date-step">اليوم التالي<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></div>
         </div>
+        <div class="pv-meta"><span class="pv-meta-cal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>اختار تاريخ</span><span aria-hidden="true">·</span><span class="pv-updated">آخر تحديث 7:20 مساءً</span></div>
+        <div class="pv-back">ارجع للنهاردة — <span class="pv-today-full">الجمعة 2026/12/18</span></div>
       </div>
       <ul class="pv-cap">
-        <li>البلوك الحالي زي ما هو بالظبط، منقول فوق تحت شريط الأخبار ومثبت، والتاريخ سطر واضح فوق أزراره و«آخر تحديث» على طرفه.</li>
-        <li>أوضحهم في القراءة، بس أطولهم وهو مثبت، فهياكل مساحة أكبر من الشاشة على طول وانت بتسكرول.</li>
+        <li>النص نضيف: اسم اليوم وتحته التاريخ صغير بس، من غير أي حاجة تانية تزحمه.</li>
+        <li>تحت التنقل سطر رفيع في النص: زرار «اختار تاريخ» بأيقونة التقويم، وجنبه «آخر تحديث» بخط مقروء.</li>
+        <li>أوضحهم لزرار التقويم، بس السطر الزيادة هياكل ارتفاع أكبر وهو مثبت وانت بتسكرول.</li>
       </ul>
     </div>
 
     <div class="pv-model">
-      <div class="pv-model-head"><span class="pv-num">٣</span><h3>تاريخ النهاردة ثابت، والتنقل تحته</h3></div>
+      <div class="pv-model-head"><span class="pv-num">٣</span><h3>التقويم فوق جنب الوضع الليلي وآخر تحديث تحت اسم التطبيق</h3></div>
       <p class="pv-state">وانت في النهاردة:</p>
       <div class="pv-mock" aria-hidden="true">
         <div class="pv-appbar">
           <img data-eagle alt="" width="20" height="34" />
-          <span class="pv-brand">ماتشات الأهلي</span>
+          <span class="pv-brand-stack"><span class="pv-brand">ماتشات الأهلي</span><span class="pv-brand-upd pv-updated">آخر تحديث 7:20 مساءً</span></span>
+          <span class="pv-appbar-cal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
           <span class="pv-moon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg></span>
         </div>
         <div class="pv-ticker"><span class="pv-tlabel">● الأخبار</span><span class="pv-ttext">شريط الأخبار أول شريط بعد العنوان مباشرة</span></div>
-        <div class="pv-strip-wrap">
-          <div class="date-strip">
-            <span class="date-strip-main">
-              <span class="date-cal"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
-              <span class="date-pick-label pv-today-full">الجمعة 2026/12/18</span>
-            </span>
-            <span class="date-updated pv-updated">آخر تحديث 7:20 مساءً</span>
-          </div>
-        </div>
         <div class="pv-row">
           <div class="date-step"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>اليوم السابق</div>
           <div class="pv-cal">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-            <span class="pv-cal-stack">
-              <span class="pv-cal-wd pv-today-wd">الجمعة</span>
-              <span class="pv-cal-num pv-today-num" dir="ltr">2026/12/18</span>
-            </span>
+            <span class="pv-cal-wd pv-today-wd">الجمعة</span>
+            <span class="pv-cal-num pv-today-num" dir="ltr">2026/12/18</span>
           </div>
           <div class="date-step">اليوم التالي<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></div>
         </div>
       </div>
       <p class="pv-state">لما تتنقل ليوم تاني:</p>
       <div class="pv-mock" aria-hidden="true">
-        <div class="pv-ticker"><span class="pv-tlabel">● الأخبار</span><span class="pv-ttext">شريط الأخبار أول شريط بعد العنوان مباشرة</span></div>
-        <div class="pv-strip-wrap">
-          <div class="date-strip">
-            <span class="date-strip-main">
-              <span class="date-cal"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
-              <span class="date-pick-label pv-today-full">الجمعة 2026/12/18</span>
-            </span>
-            <span class="date-updated pv-updated">آخر تحديث 7:20 مساءً</span>
-          </div>
+        <div class="pv-appbar">
+          <img data-eagle alt="" width="20" height="34" />
+          <span class="pv-brand-stack"><span class="pv-brand">ماتشات الأهلي</span><span class="pv-brand-upd pv-updated">آخر تحديث 7:20 مساءً</span></span>
+          <span class="pv-appbar-cal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+          <span class="pv-moon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg></span>
         </div>
+        <div class="pv-ticker"><span class="pv-tlabel">● الأخبار</span><span class="pv-ttext">شريط الأخبار أول شريط بعد العنوان مباشرة</span></div>
         <div class="pv-row">
           <div class="date-step"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>اليوم السابق</div>
           <div class="pv-cal">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-            <span class="pv-cal-stack">
-              <span class="pv-cal-wd pv-yday-wd">الخميس</span>
-              <span class="pv-cal-num pv-yday-num" dir="ltr">2026/12/17</span>
-            </span>
+            <span class="pv-cal-wd pv-yday-wd">الخميس</span>
+            <span class="pv-cal-num pv-yday-num" dir="ltr">2026/12/17</span>
           </div>
           <div class="date-step">اليوم التالي<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></div>
         </div>
-        <div class="pv-back">ارجع للنهاردة</div>
+        <div class="pv-back">ارجع للنهاردة — <span class="pv-today-full">الجمعة 2026/12/18</span></div>
       </div>
       <ul class="pv-cap">
-        <li>سطر التاريخ يفضل زي ما هو، وبيعرض تاريخ النهاردة الحقيقي على طول حتى لو بتتصفح يوم تاني.</li>
-        <li>التنقل تحته على طول، وتاريخ اليوم اللي بتتصفحه مكتوب في زرار التقويم اللي في النص.</li>
-        <li>وانت في النهاردة التاريخ هيبقى مكتوب مرتين (فوق وفي النص)، وارتفاعه أطول من نموذج ١ وأقصر من نموذج ٢.</li>
+        <li>زرار التقويم دايرة فوق على الشمال جنب زرار الوضع الليلي، و«آخر تحديث» بخط صغير تحت اسم التطبيق على اليمين.</li>
+        <li>سطر التنقل نفسه أنضف وأقصر: يوم سابق، اسم اليوم والتاريخ، يوم تالي، وبس.</li>
+        <li>عيبه إن زرار التقويم بعيد عن التاريخ، فممكن ما يتلاحظش إنه بتاع اختيار اليوم.</li>
       </ul>
     </div>
 
-    <p class="pv-ask">قولّي الرقم (١ أو ٢ أو ٣) وأنا أنفّذه، أو قولّي تعديل على أي نموذج.</p>
+    <p class="pv-ask">قولّي الرقم (١ أو ٢ أو ٣) وأنا أنفّذه، أو قولّي مكان تاني للتقويم وآخر تحديث.</p>
   </section>
   <script>
     /* Preview models: keep the mock dates on the real Cairo today
