@@ -1030,7 +1030,10 @@
   .news-sport{gap:7px;font-size:.93rem}
   .news-sport .sport-ico{width:33px;height:33px;border-radius:10px}
   .news-sport .gender-badge{width:22px;height:22px}
-  .news-time{margin-inline-start:auto;color:var(--muted);font-weight:700;font-size:.82rem;white-space:nowrap}
+  /* Numeric news date sits at the right edge of the card (first in
+     the RTL row); the auto inline-end margin pushes the sport tag
+     to the opposite side. */
+  .news-time{margin-inline-end:auto;color:var(--muted);font-weight:700;font-size:.82rem;white-space:nowrap;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
   .news-title{
     margin:0 0 6px;font-size:1.13rem;font-weight:700;line-height:1.5;
     font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
@@ -4977,12 +4980,42 @@
       + (team ? genderBadgeHTML({team: team}) : '')
       + '</span>';
   }
+  /* News dates are shown as numbers only (18/12/2026): no weekday,
+     no month name, no «النهاردة», and no time, whatever wording the
+     data's publishedLabel carries. */
+  function numericNewsDate(n){
+    var iso = n.publishedDate || n.date || "";
+    if(!isValidISODate(iso)){
+      var label = String(n.publishedLabel || "")
+        .replace(/[٠-٩]/g, function(c){ return "٠١٢٣٤٥٦٧٨٩".indexOf(c); })
+        .replace(/[۰-۹]/g, function(c){ return "۰۱۲۳۴۵۶۷۸۹".indexOf(c); });
+      var m = label.match(/(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})/);
+      if(m){
+        iso = m[3] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2);
+      }else{
+        for(var i = 0; i < MONTHS_AR.length && !isValidISODate(iso); i++){
+          var mm = label.match(new RegExp("(\\d{1,2})\\s+" + MONTHS_AR[i] + "\\s+(\\d{4})"));
+          if(mm) iso = mm[2] + "-" + ("0" + (i + 1)).slice(-2) + "-" + ("0" + mm[1]).slice(-2);
+        }
+        if(!isValidISODate(iso)){
+          if(/النهاردة|اليوم/.test(label)) iso = TODAY;
+          else if(/امبارح|أمس/.test(label)) iso = shiftISODate(TODAY, -1);
+          else if(/بكرة|غدًا|غدا/.test(label)) iso = shiftISODate(TODAY, 1);
+        }
+      }
+    }
+    if(!isValidISODate(iso)) return null;
+    var p = iso.split("-");
+    return {iso: iso, text: (+p[2]) + "/" + (+p[1]) + "/" + p[0]};
+  }
   function newsCardHTML(n){
     var extIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4 11 13M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/></svg>';
     var sportHTML = newsSportHTML(n);
-    var topRow = (sportHTML || n.publishedLabel)
-      ? '<div class="news-meta-row">' + sportHTML
-        + (n.publishedLabel ? '<span class="news-time">' + esc(n.publishedLabel) + '</span>' : '')
+    var newsDate = numericNewsDate(n);
+    var topRow = (sportHTML || newsDate)
+      ? '<div class="news-meta-row">'
+        + (newsDate ? '<time class="news-time" dir="ltr" datetime="' + newsDate.iso + '">' + newsDate.text + '</time>' : '')
+        + sportHTML
         + '</div>'
       : '';
     return '<article class="news-card" id="news-' + esc(n.id) + '">'
