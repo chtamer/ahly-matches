@@ -1322,6 +1322,117 @@
     .match .summary-title .sum-pill .sum-score{font-size:1.1rem}
   }
 
+  /* ---------- Sport-icon picker models (اقتراحات لوجوهات الرياضات) ----------
+     Temporary comparison section above the match list: the current
+     icon set first (for reference), then four alternative sets,
+     each showing every sport on one aligned row (4×2 on phones)
+     plus the same basketball legend as it would sit on a card.
+     Nothing here changes the live icons — the chosen set gets
+     applied (and this section removed) once the user picks a
+     number. Glyph geometry is shared; each set restyles the same
+     parts (.sh shape, .ln seams, .st structure, .fl/.dot filled
+     details, .ac accent panel, .acln karate belt). */
+  .ico-models .section-head{margin:18px 0 4px}
+  .ico-models .section-head h2{white-space:normal}
+  .im-intro{margin:0 0 14px;color:var(--muted);font-weight:600;font-size:.93rem;line-height:1.7}
+  .im-card{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    box-shadow:var(--shadow);padding:14px 16px 12px;margin-bottom:12px;
+  }
+  .im-head{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+  .im-num{
+    min-width:38px;height:38px;padding:0 12px;border-radius:999px;flex:0 0 auto;
+    background:#c8102e;color:#fff;font-weight:800;font-size:1.05rem;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .im-current .im-num{background:var(--neutral-soft);color:var(--muted);font-size:.88rem}
+  .im-name{font-weight:800;font-size:1.06rem;line-height:1.35}
+  .im-desc{color:var(--muted);font-weight:600;font-size:.87rem;line-height:1.5}
+  .im-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px 6px}
+  .im-tile{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+  .im-tile-label{font-weight:700;font-size:.8rem;color:var(--ink);white-space:nowrap;line-height:1.3}
+  .im-ico{
+    width:54px;height:54px;flex:0 0 auto;position:relative;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .im-glyph{width:34px;height:34px;overflow:visible}
+  .im-glyph *{stroke-linecap:round;stroke-linejoin:round}
+  .im-example{
+    margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  }
+  .im-example-label{color:var(--muted);font-weight:700;font-size:.85rem;white-space:nowrap}
+  .im-legend{display:inline-flex;align-items:center;gap:14px}
+  .im-legend .im-ico{width:48px;height:48px}
+  .im-legend .im-glyph{width:30px;height:30px}
+  .im-legend .gender-badges{position:absolute;bottom:-7px;inset-inline-end:-7px;z-index:2}
+  .im-legend .gender-badge{width:24px;height:24px;border:2.5px solid var(--card)}
+  .im-legend .gender-badge svg{width:13px;height:13px}
+  .im-stack{display:flex;flex-direction:column;line-height:1.35}
+  .im-legend-name{font-weight:800;font-size:1.08rem;white-space:nowrap}
+  .im-legend-sub{font-weight:700;font-size:.87rem;color:var(--muted);white-space:nowrap}
+  @media (max-width:640px){
+    .im-grid{grid-template-columns:repeat(4,1fr)}
+    .im-card{padding:13px 12px 11px}
+  }
+
+  /* الحالي: thin sport-coloured outline on a soft tint (as live) */
+  .im-current .im-ico{background:var(--sport-soft);color:var(--sport);border-radius:15px}
+
+  /* ١ الممتلئ الصريح: white filled glyph on the solid sport colour */
+  .im-filled .im-ico{background:var(--sport);border-radius:16px;color:#fff}
+  .im-filled .sh{fill:#fff;stroke:none}
+  .im-filled .ln{fill:none;stroke:var(--sport);stroke-width:1.7}
+  .im-filled .st{fill:none;stroke:#fff;stroke-width:2.7}
+  .im-filled .fl{fill:var(--sport);stroke:none}
+  .im-filled .dot{fill:#fff;stroke:var(--sport);stroke-width:1.2}
+  .im-filled .ac{fill:var(--sport);opacity:.25;stroke:none}
+  .im-filled .acln{fill:none;stroke:var(--sport);stroke-width:2.6}
+
+  /* ٢ الواقعي الملوّن: natural ball colours in a soft disc */
+  .im-real .im-ico{background:var(--sport-soft);border-radius:50%}
+  .im-real .sh{fill:var(--r1);stroke:var(--r4,var(--r3));stroke-width:1.6}
+  .im-real .ln{fill:none;stroke:var(--r5,var(--r3));stroke-width:1.5}
+  .im-real .st{fill:none;stroke:var(--r3);stroke-width:2.7}
+  .im-real .fl{fill:var(--r2);stroke:none}
+  .im-real .dot{fill:var(--r2);stroke:var(--r3);stroke-width:1.2}
+  .im-real .ac{fill:var(--r2);stroke:none}
+  .im-real .acln{fill:none;stroke:#c8102e;stroke-width:2.6}
+  .im-real [data-sport="football"]{--r1:#ffffff;--r2:#20242a;--r3:#20242a}
+  .im-real [data-sport="handball"]{--r1:#8b5cf6;--r2:#facc15;--r3:#ffffff;--r4:#5b21b6}
+  .im-real [data-sport="basketball"]{--r1:#fb7c1e;--r2:#7c2d12;--r3:#5b2106}
+  .im-real [data-sport="volleyball"]{--r1:#ffffff;--r2:#2563eb;--r3:#1e40af}
+  .im-real [data-sport="tabletennis"]{--r1:#dc2626;--r2:#ffffff;--r3:#92400e;--r4:#991b1b}
+  .im-real [data-sport="karate"]{--r1:#ffffff;--r2:#f0be96;--r3:#23272e}
+  .im-real [data-sport="squash"]{--r1:#e0f7fa;--r2:#111827;--r3:#0e7490;--r5:#7dd3e0}
+  .im-real [data-sport="other"]{--r1:#fbbf24;--r2:#b45309;--r3:#92400e}
+
+  /* ٣ الأحمر الموحّد: every sport in thick Ahly red, framed */
+  .im-red .im-ico{background:var(--card);border:2.5px solid var(--red);border-radius:16px;color:var(--red)}
+  .im-red .sh{fill:none;stroke:var(--red);stroke-width:2.4}
+  .im-red .ln{fill:none;stroke:var(--red);stroke-width:2}
+  .im-red .st{fill:none;stroke:var(--red);stroke-width:2.9}
+  .im-red .fl{fill:var(--red);stroke:none}
+  .im-red .dot{fill:var(--red);stroke:none}
+  .im-red .ac{fill:var(--red);opacity:.16;stroke:none}
+  .im-red .acln{fill:none;stroke:var(--red);stroke-width:2.6}
+
+  /* ٤ درع الأهلي: sport-coloured glyph inside a club-crest shield */
+  .im-shield .im-ico{background:transparent}
+  .im-shield-bg{position:absolute;inset:0;width:100%;height:100%}
+  .im-shield-bg .shield-body{fill:var(--card);stroke:#c8102e;stroke-width:2.4}
+  .im-shield-bg .shield-stripe{fill:#c8102e}
+  [data-theme="dark"] .im-shield-bg .shield-body{stroke:#ff4d6d}
+  .im-shield .im-glyph{position:relative;z-index:1;transform:translateY(3px);width:30px;height:30px}
+  .im-shield .im-legend .im-glyph{width:27px;height:27px}
+  .im-shield .sh{fill:var(--sport-soft);stroke:var(--sport);stroke-width:2}
+  .im-shield .ln{fill:none;stroke:var(--sport);stroke-width:1.7}
+  .im-shield .st{fill:none;stroke:var(--sport);stroke-width:2.7}
+  .im-shield .fl{fill:var(--sport);stroke:none}
+  .im-shield .dot{fill:var(--sport);stroke:none}
+  .im-shield .ac{fill:var(--sport);opacity:.22;stroke:none}
+  .im-shield .acln{fill:none;stroke:#c8102e;stroke-width:2.6}
+
 </style>
 </head>
 <body>
@@ -1484,6 +1595,14 @@
     </button>
     <button type="button" class="back-today" id="backTodayBtn" hidden>ارجع للنهاردة</button>
   </div>
+
+  <section class="ico-models" id="iconModels" aria-label="اقتراحات أشكال أيقونات الرياضات">
+    <div class="section-head">
+      <h2>اختار شكل أيقونات الرياضات</h2>
+    </div>
+    <p class="im-intro">دي ٤ اقتراحات جديدة لشكل أيقونات الرياضات في ليجند الكروت، والحالي فوقهم للمقارنة. اللي شغال في الكروت دلوقتي هو الحالي ومش هيتغير لحد ما تقولي رقم الشكل اللي يعجبك.</p>
+    <div id="iconModelsList"></div>
+  </section>
 
   <div class="section-head" id="matchesHead">
     <h2 id="sectionTitle">ماتشات النهاردة</h2>
@@ -4714,6 +4833,85 @@
       + '<span class="sport-sub' + (catOf(m) === "youth" ? " youth" : "") + '">'
       + esc(sub) + '</span></span></span>';
   }
+
+  /* ---------- Sport-icon picker models ----------
+     Comparison only: renders the current set plus four alternative
+     glyph styles above the match list so the user can pick a
+     number. The live icons (ballIcon) are untouched until then;
+     applying the choice means restyling ballIcon/the legend CSS
+     and deleting this block, its section and its CSS. */
+  var ALT_GLYPHS = {
+    football: '<circle class="sh" cx="12" cy="12" r="9"/>'
+      + '<path class="fl" d="M12 8.4 15.2 10.7 14 14.4H10L8.8 10.7Z"/>'
+      + '<path class="ln" d="M12 3v5.4M20.5 9.6l-5.3 1.1M17.7 18.5 14 14.4M6.3 18.5 10 14.4M3.5 9.6l5.3 1.1"/>',
+    handball: '<circle class="sh" cx="12" cy="12" r="9"/>'
+      + '<path class="ln" d="M6.4 5.4c2.9 1.5 4.3 3.9 4.3 6.7M17.6 5.4c-2.9 1.5-4.3 3.9-4.3 6.7M4.9 16.6c2.3-1.3 4.7-1.7 7.1-1.3 2.4-.4 4.8 0 7.1 1.3"/>',
+    basketball: '<circle class="sh" cx="12" cy="12" r="9"/>'
+      + '<path class="ln" d="M3 12h18M12 3v18M5.6 5.4c2.9 3.3 2.9 9.9 0 13.2M18.4 5.4c-2.9 3.3-2.9 9.9 0 13.2"/>',
+    volleyball: '<circle class="sh" cx="12" cy="12" r="9"/>'
+      + '<path class="ac" d="M12 3.2a8.8 8.8 0 0 1 8.1 5.2c-1.7 3.2-4.7 4.7-8 4.3 2.4-2.8 2.4-6.2-.1-9.5Z"/>'
+      + '<path class="ln" d="M12 3c2.6 3 2.6 6.6 0 9.6M3.7 8.4c4-.6 7.3.9 9.3 4.2M20.3 8.4c-1.8 3.5-5 5.1-8.5 4.7M6.1 19.4c2.4-2.6 5.5-3.6 8.9-2.8"/>',
+    tabletennis: '<circle class="sh" cx="10" cy="10" r="6.2"/>'
+      + '<path class="st" d="M14.4 14.4 19.2 19.2"/>'
+      + '<circle class="dot" cx="18.8" cy="5.4" r="2.1"/>',
+    karate: '<circle class="dot" cx="13.6" cy="4.6" r="2.1"/>'
+      + '<path class="st" d="M13.2 7.8 11 12.8M12.4 9.6l5-2M12 10.4l-3.4 2M11 12.8l4.8 2.8 3.2-.8M11 12.8l-2.8 5.6"/>'
+      + '<path class="acln" d="M10.1 12.1l2.1.9"/>',
+    squash: '<ellipse class="sh" cx="10.8" cy="8.8" rx="5.8" ry="6.8"/>'
+      + '<path class="ln" d="M7.8 2.6v12.4M13.8 2.6v12.4M5.2 8.8h11.2"/>'
+      + '<path class="st" d="M14.6 14.6l5 5"/>'
+      + '<circle class="dot" cx="18.6" cy="5" r="1.9"/>',
+    other: '<path class="sh" d="M7.5 3.5h9V9a4.5 4.5 0 0 1-9 0Z"/>'
+      + '<path class="st" d="M7.5 5H4.8a2.8 2.8 0 0 0 3 3.6M16.5 5h2.7a2.8 2.8 0 0 1-3 3.6M12 13.6v3.4M8.6 20.4h6.8"/>'
+      + '<path class="dot" d="M10.2 17h3.6l1 3.4H9.2Z"/>'
+  };
+  var ICON_MODELS = [
+    {id:"current", num:"الحالي", name:"الحالي — خط رفيع",
+     desc:"أيقونة بخط رفيع بلون كل رياضة على خلفية فاتحة من نفس اللون"},
+    {id:"filled", num:"١", name:"الممتلئ الصريح",
+     desc:"أيقونة بيضاء ممتلئة على مربع بلون الرياضة الصريح"},
+    {id:"real", num:"٢", name:"الواقعي الملوّن",
+     desc:"الكورة والمضرب بألوانهم الطبيعية جوه دايرة فاتحة"},
+    {id:"red", num:"٣", name:"الأحمر الموحّد",
+     desc:"كل الرياضات بأحمر الأهلي وخط عريض جوه إطار أحمر"},
+    {id:"shield", num:"٤", name:"درع الأهلي",
+     desc:"أيقونة الرياضة بلونها جوه درع أحمر زي شعار النادي"}
+  ];
+  function altIcoHTML(style, sport, badgeHTML){
+    var glyph = style === "current"
+      ? ballIcon(sport, 30)
+      : '<svg class="im-glyph" viewBox="0 0 24 24" aria-hidden="true">'
+        + ALT_GLYPHS[sport] + '</svg>';
+    var shield = style === "shield"
+      ? '<svg class="im-shield-bg" viewBox="0 0 54 54" aria-hidden="true">'
+        + '<path class="shield-body" d="M27 2.5 49.5 7.5V27c0 13.5-9.5 21.5-22.5 24.5C14 48.5 4.5 40.5 4.5 27V7.5Z"/>'
+        + '<path class="shield-stripe" d="M7 9.3 27 4.9l20 4.4v5.2H7Z"/></svg>'
+      : '';
+    return '<span class="im-ico" data-sport="' + esc(sport) + '">'
+      + shield + glyph + (badgeHTML || '') + '</span>';
+  }
+  (function renderIconModels(){
+    var list = document.getElementById("iconModelsList");
+    if(!list) return;
+    var sports = SPORTS.filter(function(s){ return s.id !== "all"; });
+    list.innerHTML = ICON_MODELS.map(function(model){
+      var tiles = sports.map(function(s){
+        return '<div class="im-tile">' + altIcoHTML(model.id, s.id)
+          + '<span class="im-tile-label">' + esc(s.short) + '</span></div>';
+      }).join("");
+      var example = '<div class="im-example"><span class="im-example-label">في الكارت:</span>'
+        + '<span class="im-legend">'
+        + altIcoHTML(model.id, "basketball", genderBadgeHTML({team:"سيدات"}))
+        + '<span class="im-stack"><span class="im-legend-name">كرة سلة</span>'
+        + '<span class="im-legend-sub">فريق أول · سيدات</span></span></span></div>';
+      return '<div class="im-card im-' + model.id + '">'
+        + '<div class="im-head"><span class="im-num">' + esc(model.num) + '</span>'
+        + '<span><span class="im-name">' + esc(model.name) + '</span><br />'
+        + '<span class="im-desc">' + esc(model.desc) + '</span></span></div>'
+        + '<div class="im-grid">' + tiles + '</div>' + example + '</div>';
+    }).join("");
+  })();
+
   var reminded = {};
   /* Collapsible cards: every card starts folded — today's and live
      matches included. The user's own open/close choices stick across
@@ -4871,6 +5069,7 @@
   var titleEl = document.getElementById("sectionTitle");
   var countEl = document.getElementById("sectionCount");
   var matchesHeadEl = document.getElementById("matchesHead");
+  var iconModelsEl = document.getElementById("iconModels");
   var standingsEl = document.getElementById("standingsSection");
   var catFiltersWrapEl = document.getElementById("catFilters");
   var sportFiltersWrapEl = document.getElementById("sportFilters");
@@ -5388,6 +5587,7 @@
     settingsPanelEl.hidden = !isSettings;
     newsEl.hidden = !isNews;
     matchesHeadEl.hidden = isTables || isSettings || isNews;
+    if(iconModelsEl) iconModelsEl.hidden = isTables || isSettings || isNews;
     controlsEl.hidden = isTables || isSettings || isNews;
     catFiltersWrapEl.hidden = isTables || isSettings || isNews;
     sportFiltersWrapEl.hidden = isTables || isSettings || isNews;
@@ -5612,7 +5812,7 @@
       + '<button type="button" class="news-head" data-news-toggle="' + esc(n.id) + '"'
       + ' aria-expanded="' + open + '" aria-controls="' + esc(bodyId) + '"'
       + ' aria-label="' + (open ? "اقفل تفاصيل خبر " : "افتح تفاصيل خبر ")
-      + esc(newsGenderInfo(n).label) + ": " + esc(n.title) + '">'
+      + esc(newsGenderInfo(n).label) + ": " + esc(cleanNewsTitle(n)) + '">'
       + '<span class="news-meta">' + topRow
       + '<span class="news-meta-row news-chips-row"><span class="news-source"><span>' + esc(n.source) + '</span></span>'
       + '<span class="news-scope' + (n.scope === "global" ? " global" : "") + '">'
@@ -5621,7 +5821,7 @@
       + '</span></span>'
       + '<span class="news-title-row">'
       + '<span class="news-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>'
-      + '<span class="news-title">' + esc(n.title) + '</span></span>'
+      + '<span class="news-title">' + esc(cleanNewsTitle(n)) + '</span></span>'
       + '</button>'
       + '<div class="news-body" id="' + esc(bodyId) + '"' + (open ? "" : ' inert aria-hidden="true"') + '>'
       + '<div class="news-body-inner">'
@@ -5629,7 +5829,7 @@
       + '<div class="news-foot"><a class="news-link" href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer">'
       + 'اقرأ الخبر الأصلي في ' + esc(n.source) + extIcon + '</a>'
       + '<button type="button" class="news-share" data-news-share="' + esc(n.id) + '"'
-      + ' aria-label="شارك خبر: ' + esc(n.title) + '">'
+      + ' aria-label="شارك خبر: ' + esc(cleanNewsTitle(n)) + '">'
       + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.6 10.6 6.8-3.2M8.6 13.4l6.8 3.2"/></svg>'
       + 'شارك الخبر</button></div>'
       + '</div></div>'
@@ -5674,9 +5874,9 @@
     }
   }
   function shareNews(n){
-    var text = n.title + "\n" + n.url;
+    var text = cleanNewsTitle(n) + "\n" + n.url;
     if(navigator.share){
-      navigator.share({title: n.title, text: n.title, url: n.url}).catch(function(err){
+      navigator.share({title: cleanNewsTitle(n), text: cleanNewsTitle(n), url: n.url}).catch(function(err){
         if(!err || err.name !== "AbortError") copyNewsText(text);
       });
     }else{
@@ -5738,13 +5938,14 @@
   var newsCntEl = document.querySelector('[data-cnt="news"]');
   if(newsCntEl) newsCntEl.textContent = NEWS.length || "";
 
-  /* Ticker headline: the card title minus any language mention
-     («بالفرنسية: …», «من الكاميرون بالفرنسية: …» → «من الكاميرون: …»).
-     The news card keeps the full title and its language chip; only
-     the scrolling strip drops the mention. The form is derived
-     from the item's own lang field, with a known-language list as
-     a fallback for items that carry no lang. */
-  function tickerTitle(n){
+  /* Displayed news headline: the data title minus any language
+     mention («بالفرنسية: …», «من الكاميرون بالفرنسية: …» →
+     «من الكاميرون: …»). The language already sits in the card
+     header chip, so the mention never repeats in the card title,
+     the ticker, or the shared text. The form is derived from the
+     item's own lang field, with a known-language list as a
+     fallback for items that carry no lang. */
+  function cleanNewsTitle(n){
     var t = String(n.title || "");
     var forms = [];
     if(n.lang){
@@ -5778,7 +5979,7 @@
     var tickerItems = NEWS.map(function(n){
       return '<span class="ticker-item" data-news-open="' + esc(n.id) + '">'
         + '<span class="t-src">' + esc(n.source) + '</span>'
-        + '<span>' + esc(tickerTitle(n)) + '</span></span>'
+        + '<span>' + esc(cleanNewsTitle(n)) + '</span></span>'
         + '<span class="ticker-sep" aria-hidden="true">◆</span>';
     }).join("");
     tickerTrackEl.innerHTML = tickerItems + tickerItems.replace(/data-news-open/g, "data-news-open-dup");
