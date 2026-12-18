@@ -425,8 +425,9 @@
   }
 
   /* Slim hero under the app bar: one compact row (date pill right,
-     «آخر تحديث» left in small muted text), then a single tiny
-     disclaimer line — no description line, no tall striped block.
+     «آخر تحديث» left in small muted text), a small centered
+     description line that wraps in full (never truncated), then a
+     single tiny disclaimer line — no tall striped block.
      Shown on match tabs only (hidden in الإعدادات/الجداول by the
      tab logic). */
   .hero{
@@ -440,12 +441,17 @@
     margin-inline-start:auto;white-space:nowrap;
     font-size:.72rem;line-height:1.4;color:var(--muted);font-weight:600;
   }
+  .hero-desc{
+    margin:0;text-align:center;
+    font-size:clamp(.78rem,3.4vw,.88rem);line-height:1.5;font-weight:600;color:var(--ink);
+    white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;
+  }
   .unofficial{
     background:none;border:0;border-radius:0;padding:0;
     font-size:clamp(.68rem,3vw,.76rem);line-height:1.45;font-weight:600;color:var(--muted);
-    align-items:center;gap:5px;white-space:nowrap;
+    align-items:center;justify-content:center;gap:5px;white-space:normal;
   }
-  .unofficial span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .unofficial span{min-width:0;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
   .unofficial svg{margin-top:0;width:12px;height:12px}
   .panel,.live-section{scroll-margin-top:calc(var(--appbar-h) + 12px)}
   .standings{scroll-margin-top:calc(var(--appbar-h) + 12px)}
@@ -932,6 +938,7 @@
       </span>
       <span class="hero-meta">آخر تحديث 4:09 عصرًا</span>
     </div>
+    <p class="hero-desc">كل ألعاب الأهلي — فريق أول وناشئين، ولايف قدم وسلة وطائرة</p>
     <div class="unofficial" role="note">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
       <span>تطبيق جماهيري غير رسمي · كل المواعيد بتوقيت القاهرة</span>
