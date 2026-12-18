@@ -300,6 +300,7 @@
   }
   footer{margin:26px 0 30px;color:var(--muted);font-size:.9rem;font-weight:600;text-align:center}
   footer p{margin:4px 0}
+  footer .retention-note{font-size:.84rem;line-height:1.7}
   /* ---------- Dark mode (optional, default light) ---------- */
   [data-theme="dark"]{
     --bg:#171114; --card:#221a1e; --ink:#f5ecee; --muted:#c4aeb4; --line:#3d2c33;
@@ -455,6 +456,34 @@
   .unofficial svg{margin-top:0;width:12px;height:12px}
   .panel,.live-section{scroll-margin-top:calc(var(--appbar-h) + 12px)}
   .standings{scroll-margin-top:calc(var(--appbar-h) + 12px)}
+  /* ---------- Standings tab: filters + collapsible tables ---------- */
+  .tables-intro{margin:0 0 14px;color:var(--muted);font-weight:600;font-size:.93rem;line-height:1.7}
+  .tbl-cat-filters{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--neutral-soft);border-radius:13px;padding:4px}
+  .tbl-cat{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:.93rem;min-height:38px;padding:7px 2px;border-radius:9px}
+  .tbl-cat[aria-pressed="true"]{background:var(--red);color:#fff;box-shadow:0 3px 10px rgba(200,16,46,.3)}
+  .tbl-sport-filters{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 14px}
+  details.table-card{padding:0;overflow:hidden}
+  details.table-card summary{
+    display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;
+    padding:14px 16px;min-height:56px;
+  }
+  details.table-card summary::-webkit-details-marker{display:none}
+  .tbl-sum-main{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1 1 auto}
+  .tbl-title{font-family:"El Messiri","IBM Plex Sans Arabic",sans-serif;font-weight:700;font-size:1.05rem;line-height:1.4}
+  .tbl-badges{display:flex;flex-wrap:wrap;gap:5px}
+  .tbl-badge{font-size:.74rem;font-weight:700;background:var(--neutral-soft);color:var(--muted);padding:1px 9px;border-radius:999px;white-space:nowrap}
+  .ahly-pos{flex:0 0 auto;background:var(--red-soft);color:var(--red-deep);font-weight:700;font-size:.85rem;padding:5px 12px;border-radius:999px;white-space:nowrap;text-align:center}
+  .tbl-chevron{flex:0 0 auto;width:30px;height:30px;border-radius:9px;background:var(--red-soft);color:var(--red);border:1.5px solid var(--red);display:inline-flex;align-items:center;justify-content:center;transition:transform .25s ease}
+  details.table-card[open ] .tbl-chevron{transform:rotate(180deg)}
+  .tbl-body{padding:0 16px 16px;border-top:1px dashed var(--line)}
+  .tbl-body .t-sub{margin-top:12px}
+  @media (max-width:480px){
+    details.table-card summary{flex-wrap:wrap;padding:12px 13px}
+    .tbl-body{padding:0 13px 14px}
+    .stand-table{font-size:.9rem}
+    .stand-table th,.stand-table td{padding:6px 5px}
+  }
+
   #matchesHead{scroll-margin-top:calc(var(--appbar-h) + var(--controls-h) + 10px)}
 
   /* Sticky compact filter bar (category, sport rail) */
@@ -1037,88 +1066,49 @@
   <section class="standings" id="standingsSection" aria-label="جداول ترتيب البطولات" hidden>
     <div class="section-head">
       <h2>الجداول</h2>
-      <span class="n">ترتيب البطولات من مصادر موثقة، بتاريخ تحديث كل جدول</span>
+      <span class="n" id="tablesCount"></span>
     </div>
-
-    <div class="table-card">
-      <h3>الدوري المصري — كرة قدم رجال</h3>
-      <p class="t-sub">بعد الجولة 11 · تحديث الأربعاء 16 ديسمبر 2026</p>
-      <table class="stand-table">
-        <thead><tr><th class="num">#</th><th>الفريق</th><th class="num">النقاط</th></tr></thead>
-        <tbody>
-          <tr><td class="num">1</td><td>بيراميدز</td><td class="num">33</td></tr>
-          <tr class="ahly-row"><td class="num">2</td><td>الأهلي</td><td class="num">26</td></tr>
-          <tr><td class="num">3</td><td>الزمالك</td><td class="num">23</td></tr>
-          <tr><td class="num">4</td><td>سيراميكا كليوباترا</td><td class="num">20</td></tr>
-          <tr><td class="num">5</td><td>الاتحاد السكندري</td><td class="num">19</td></tr>
-          <tr><td class="num">6</td><td>زد إف سي</td><td class="num">18</td></tr>
-          <tr><td class="num">7</td><td>مودرن سبورت</td><td class="num">18</td></tr>
-          <tr><td class="num">8</td><td>المقاولون العرب</td><td class="num">15</td></tr>
-          <tr><td class="num">9</td><td>البنك الأهلي</td><td class="num">15</td></tr>
-          <tr><td class="num">10</td><td>سموحة</td><td class="num">15</td></tr>
-          <tr><td class="num">11</td><td>المصري البورسعيدي</td><td class="num">14</td></tr>
-          <tr><td class="num">12</td><td>الشرقية إنبي</td><td class="num">14</td></tr>
-          <tr><td class="num">13</td><td>غزل المحلة</td><td class="num">11</td></tr>
-          <tr><td class="num">14</td><td>وادي دجلة</td><td class="num">10</td></tr>
-          <tr><td class="num">15</td><td>طلائع الجيش</td><td class="num">10</td></tr>
-          <tr><td class="num">16</td><td>القناة</td><td class="num">9</td></tr>
-          <tr><td class="num">17</td><td>أبو قير للأسمدة</td><td class="num">9</td></tr>
-          <tr><td class="num">18</td><td>السويس بتروجت</td><td class="num">9</td></tr>
-          <tr><td class="num">19</td><td>بترول أسيوط</td><td class="num">6</td></tr>
-          <tr><td class="num">20</td><td>الجونة</td><td class="num">4</td></tr>
-        </tbody>
-      </table>
-      <p class="t-note">الأهلي ثانيًا بـ26 نقطة من 11 مباراة (8 فوز، تعادلان، خسارة، له 21 وعليه 10). المصدر: <a href="http://www.filgoal.com/articles/544289" target="_blank" rel="noopener noreferrer">في الجول</a></p>
+    <p class="tables-intro">كل جداول الترتيب اللي قدرنا نجيبها من مصادر موثقة، مصنفة فريق أول وناشئين وحسب الرياضة. الجدول الجزئي مكتوب عليه إنه جزئي، واللي مفيش له جدول منشور بنقول كده صراحة.</p>
+    <div class="tbl-cat-filters" role="group" aria-label="فلترة الجداول حسب الفئة">
+      <button type="button" class="tbl-cat" data-tbl-cat="all" aria-pressed="true">الكل</button>
+      <button type="button" class="tbl-cat" data-tbl-cat="first" aria-pressed="false">فريق أول</button>
+      <button type="button" class="tbl-cat" data-tbl-cat="youth" aria-pressed="false">ناشئين</button>
     </div>
-
-    <div class="table-card">
-      <h3>كأس الكونفدرالية — المجموعة الأولى</h3>
-      <p class="t-sub">قبل الجولة الثالثة · تحديث الخميس 17 ديسمبر 2026</p>
-      <table class="stand-table">
-        <thead><tr><th class="num">#</th><th>الفريق</th><th class="num">لعب</th><th class="num">النقاط</th></tr></thead>
-        <tbody>
-          <tr class="ahly-row"><td class="num">1</td><td>الأهلي</td><td class="num">2</td><td class="num">6</td></tr>
-          <tr><td class="num">2</td><td>بريميرو دي أجوستو الأنجولي</td><td class="num">2</td><td class="num">3</td></tr>
-          <tr><td class="num">3</td><td>الرجاء المغربي</td><td class="num">2</td><td class="num">1</td></tr>
-          <tr><td class="num">4</td><td>أسكو دي كارا التوجولي</td><td class="num">2</td><td class="num">1</td></tr>
-        </tbody>
-      </table>
-      <p class="t-note">المصدر: <a href="https://www.youm7.com/story/2026/12/17/موعد-مباراة-الأهلي-والرجاء-المغربي-في-الجولة-الثالثة-بالكونفدرالية/7654917" target="_blank" rel="noopener noreferrer">اليوم السابع</a></p>
+    <div class="tbl-sport-filters" role="group" aria-label="فلترة الجداول حسب الرياضة">
+      <button type="button" class="chip" data-tbl-sport="all" aria-pressed="true">كل الرياضات</button>
+      <button type="button" class="chip" data-tbl-sport="football" aria-pressed="false">كرة قدم</button>
+      <button type="button" class="chip" data-tbl-sport="handball" aria-pressed="false">كرة يد</button>
+      <button type="button" class="chip" data-tbl-sport="basketball" aria-pressed="false">كرة سلة</button>
+      <button type="button" class="chip" data-tbl-sport="volleyball" aria-pressed="false">كرة طائرة</button>
+      <button type="button" class="chip" data-tbl-sport="karate" aria-pressed="false">كاراتيه</button>
+      <button type="button" class="chip" data-tbl-sport="other" aria-pressed="false">أخرى</button>
     </div>
-
-    <div class="table-card">
-      <h3>قمة دوري كرة القدم للسيدات</h3>
-      <p class="t-sub">أثناء الجولة 14 — صدارة مؤقتة قبل ماتش الأهلي والمقاولون العرب · تحديث الخميس 17 ديسمبر 2026</p>
-      <table class="stand-table">
-        <thead><tr><th class="num">#</th><th>الفريق</th><th class="num">لعب</th><th class="num">النقاط</th></tr></thead>
-        <tbody>
-          <tr><td class="num">1</td><td>مسار</td><td class="num">13</td><td class="num">37</td></tr>
-          <tr class="ahly-row"><td class="num">2</td><td>الأهلي</td><td class="num">12</td><td class="num">34</td></tr>
-        </tbody>
-      </table>
-      <p class="t-note">مسار أول مؤقتًا بعد فوزه 7-0 على سموحة الخميس 17 ديسمبر، والأهلي 34 نقطة من 12 مباراة قبل ماتش المقاولون العرب. المصدر: <a href="https://www.alouroba.com/72154" target="_blank" rel="noopener noreferrer">العروبة</a></p>
+    <div id="tablesList">
+<details class="table-card" data-cat="first" data-sport="football" open><summary><span class="tbl-sum-main"><span class="tbl-title">الدوري المصري الممتاز</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">كرة قدم</span><span class="tbl-badge">رجال</span></span></span><span class="ahly-pos">الأهلي: الثاني · 26 نقطة</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">بعد الجولة 11 · تحديث الأربعاء 16 ديسمبر 2026</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th><th class="num">لعب</th><th class="num">النقاط</th></tr></thead><tbody><tr><td class="num">1</td><td>بيراميدز</td><td class="num">11</td><td class="num">33</td></tr><tr class="ahly-row"><td class="num">2</td><td>الأهلي</td><td class="num">11</td><td class="num">26</td></tr><tr><td class="num">3</td><td>الزمالك</td><td class="num">11</td><td class="num">23</td></tr><tr><td class="num">4</td><td>سيراميكا كليوباترا</td><td class="num">11</td><td class="num">20</td></tr><tr><td class="num">5</td><td>الاتحاد السكندري</td><td class="num">11</td><td class="num">19</td></tr><tr><td class="num">6</td><td>زد إف سي</td><td class="num">11</td><td class="num">18</td></tr><tr><td class="num">7</td><td>مودرن سبورت</td><td class="num">11</td><td class="num">18</td></tr><tr><td class="num">8</td><td>المقاولون العرب</td><td class="num">11</td><td class="num">15</td></tr><tr><td class="num">9</td><td>البنك الأهلي</td><td class="num">11</td><td class="num">15</td></tr><tr><td class="num">10</td><td>سموحة</td><td class="num">11</td><td class="num">15</td></tr><tr><td class="num">11</td><td>المصري البورسعيدي</td><td class="num">11</td><td class="num">14</td></tr><tr><td class="num">12</td><td>الشرقية إنبي</td><td class="num">11</td><td class="num">14</td></tr><tr><td class="num">13</td><td>غزل المحلة</td><td class="num">11</td><td class="num">11</td></tr><tr><td class="num">14</td><td>وادي دجلة</td><td class="num">11</td><td class="num">10</td></tr><tr><td class="num">15</td><td>طلائع الجيش</td><td class="num">11</td><td class="num">10</td></tr><tr><td class="num">16</td><td>القناة</td><td class="num">11</td><td class="num">9</td></tr><tr><td class="num">17</td><td>أبو قير للأسمدة</td><td class="num">11</td><td class="num">9</td></tr><tr><td class="num">18</td><td>السويس بتروجت</td><td class="num">11</td><td class="num">9</td></tr><tr><td class="num">19</td><td>بترول أسيوط</td><td class="num">11</td><td class="num">6</td></tr><tr><td class="num">20</td><td>الجونة</td><td class="num">11</td><td class="num">4</td></tr></tbody></table><p class="t-note">الأهلي ثانيًا بـ26 نقطة من 11 مباراة (8 فوز، تعادلان، خسارة). المصدر: <a href="https://www.shorouknews.com/news/view.aspx?cdate=16122026&id=82c67b3f-0957-4872-adba-98b160f30bf8" target="_blank" rel="noopener noreferrer">الشروق</a></p></div></details>
+<details class="table-card" data-cat="first" data-sport="football"><summary><span class="tbl-sum-main"><span class="tbl-title">كأس الكونفدرالية الأفريقية — المجموعة الأولى</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">كرة قدم</span><span class="tbl-badge">رجال</span></span></span><span class="ahly-pos">الأهلي: الأول · 6 نقاط</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">بعد الجولة الثانية وقبل الثالثة · تحديث 17 ديسمبر 2026</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th><th class="num">لعب</th><th class="num">النقاط</th></tr></thead><tbody><tr class="ahly-row"><td class="num">1</td><td>الأهلي</td><td class="num">2</td><td class="num">6</td></tr><tr><td class="num">2</td><td>بريميرو دي أجوستو الأنجولي</td><td class="num">2</td><td class="num">3</td></tr><tr><td class="num">3</td><td>الرجاء المغربي</td><td class="num">2</td><td class="num">1</td></tr><tr><td class="num">4</td><td>أسكو دي كارا التوجولي</td><td class="num">2</td><td class="num">1</td></tr></tbody></table><p class="t-note">المصدر: <a href="https://www.youm7.com/story/2026/12/17/موعد-مباراة-الأهلي-والرجاء-المغربي-في-الجولة-الثالثة-بالكونفدرالية/7654917" target="_blank" rel="noopener noreferrer">اليوم السابع</a></p></div></details>
+<details class="table-card" data-cat="first" data-sport="football"><summary><span class="tbl-sum-main"><span class="tbl-title">كأس عاصمة مصر — المجموعة الثالثة</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">كرة قدم</span><span class="tbl-badge">رجال</span></span></span><span class="ahly-pos">الأهلي: الأول · 6 نقاط</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">بعد الجولة الثالثة · تحديث 3 ديسمبر 2026</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th><th class="num">لعب</th><th class="num">النقاط</th></tr></thead><tbody><tr class="ahly-row"><td class="num">1</td><td>الأهلي</td><td class="num">2</td><td class="num">6</td></tr><tr><td class="num">2</td><td>المقاولون العرب</td><td class="num">3</td><td class="num">6</td></tr><tr><td class="num">3</td><td>الشرقية إنبي</td><td class="num">2</td><td class="num">4</td></tr><tr><td class="num">4</td><td>بترول أسيوط</td><td class="num">3</td><td class="num">1</td></tr><tr><td class="num">5</td><td>الجونة</td><td class="num">2</td><td class="num">0</td></tr></tbody></table><p class="t-note">المصدر: <a href="https://sport.elwatannews.com/news/details/1/1323111/ترتيب-مجموعات-كأس-عاصمة-بعد-نهاية-الجولة-الثالثة-موقف-القطبين" target="_blank" rel="noopener noreferrer">الوطن</a></p></div></details>
+<details class="table-card" data-cat="first" data-sport="football"><summary><span class="tbl-sum-main"><span class="tbl-title">الدوري الممتاز لكرة القدم للسيدات</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">كرة قدم</span><span class="tbl-badge">سيدات</span></span></span><span class="ahly-pos">الأهلي: الثاني مؤقتًا · 34 نقطة</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">قمة الترتيب أثناء الجولة 14 · تحديث الخميس 17 ديسمبر 2026 — جدول جزئي (المراكز الستة الأولى الموثقة)</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th><th class="num">لعب</th><th class="num">النقاط</th></tr></thead><tbody><tr><td class="num">1</td><td>مسار</td><td class="num">13</td><td class="num">37</td></tr><tr class="ahly-row"><td class="num">2</td><td>الأهلي</td><td class="num">12</td><td class="num">34</td></tr><tr><td class="num">3</td><td>وادي دجلة</td><td class="num">—</td><td class="num">25</td></tr><tr><td class="num">4</td><td>بالم هيلز</td><td class="num">—</td><td class="num">25</td></tr><tr><td class="num">5</td><td>زد إف سي</td><td class="num">—</td><td class="num">23</td></tr><tr><td class="num">6</td><td>المقاولون العرب</td><td class="num">12</td><td class="num">22</td></tr></tbody></table><p class="t-note">مسار لعب جولته بدري وتصدر مؤقتًا، والأهلي 34 نقطة من 12 مباراة (11 فوز وتعادل) قبل ماتشه في الجولة 14. الجدول الكامل مش منشور بنص موثق لحد دلوقتي. المصدر: <a href="https://www.almasryalyoum.com/news/details/4440960" target="_blank" rel="noopener noreferrer">المصري اليوم</a></p></div></details>
+<details class="table-card" data-cat="first" data-sport="handball"><summary><span class="tbl-sum-main"><span class="tbl-title">دوري المحترفين لكرة اليد — المجموعة الأولى</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">كرة يد</span><span class="tbl-badge">رجال</span></span></span><span class="ahly-pos">الأهلي: الأول · 24 نقطة</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">نهاية المرحلة الأولى بعد 8 جولات · تحديث الجمعة 11 ديسمبر 2026 — المراكز الثلاثة الأولى الموثقة</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th><th class="num">لعب</th><th class="num">النقاط</th></tr></thead><tbody><tr class="ahly-row"><td class="num">1</td><td>الأهلي</td><td class="num">8</td><td class="num">24</td></tr><tr><td class="num">2</td><td>سموحة</td><td class="num">8</td><td class="num">21</td></tr><tr><td class="num">3</td><td>المقاولون العرب</td><td class="num">8</td><td class="num">16</td></tr></tbody></table><p class="t-note">الأهلي متصدر بالعلامة الكاملة (8 انتصارات)، وإجمالي نقاطه مع نقاط المرتبط 36 نقطة، وسموحة 29.5 والمقاولون 24.5. في المجموعة الثانية: الزمالك أول بـ24 نقطة، ثم البنك الأهلي 22 وسبورتنج 17. المصدر: <a href="https://www.cairo24.com/2545190" target="_blank" rel="noopener noreferrer">القاهرة 24</a></p></div></details>
+<details class="table-card" data-cat="first" data-sport="handball"><summary><span class="tbl-sum-main"><span class="tbl-title">دوري كرة اليد للسيدات</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">كرة يد</span><span class="tbl-badge">سيدات</span></span></span><span class="ahly-pos">لا يوجد جدول منشور</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">تحديث 18 ديسمبر 2026</p><p class="t-note">مفيش جدول ترتيب موثق منشور للدوري الحالي لحد دلوقتي، فمش هنعرض ترتيب غير مؤكد. آخر نتيجة موثقة: فوز الأهلي على الزهور 28-14 يوم 29 أكتوبر 2026. المصدر: <a href="https://www.alahlyegypt.com/ar/news/tag/sydat-yd-alahly" target="_blank" rel="noopener noreferrer">الموقع الرسمي للأهلي</a></p></div></details>
+<details class="table-card" data-cat="first" data-sport="basketball"><summary><span class="tbl-sum-main"><span class="tbl-title">دوري المرتبط لكرة السلة</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">كرة سلة</span><span class="tbl-badge">رجال</span></span></span><span class="ahly-pos">الأهلي: الثاني · 7 نقاط</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">الترتيب النهائي · 30 نوفمبر 2026</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th><th class="num">النقاط</th></tr></thead><tbody><tr><td class="num">1</td><td>الاتحاد السكندري</td><td class="num">8</td></tr><tr class="ahly-row"><td class="num">2</td><td>الأهلي</td><td class="num">7</td></tr><tr><td class="num">3</td><td>الجزيرة</td><td class="num">—</td></tr><tr><td class="num">4</td><td>سموحة</td><td class="num">—</td></tr></tbody></table><p class="t-note">دوري أليانز الممتاز بيبدأ النهاردة الجمعة 18 ديسمبر، والأهلي في المجموعة الثانية مع الجزيرة والمصرية للاتصالات والزمالك وألعاب دمنهور وأصحاب الجياد وهليوبوليس والأوليمبي — ولسة مفيش ترتيب. المصدر: <a href="https://www.youm7.com/story/2026/11/30/الاتحاد-يتوج-بدورى-المرتبط-لكرة-السلة-على-حساب-الأهلى/7638543" target="_blank" rel="noopener noreferrer">اليوم السابع</a></p></div></details>
+<details class="table-card" data-cat="first" data-sport="basketball"><summary><span class="tbl-sum-main"><span class="tbl-title">بطولة أفريقيا للسيدات WBLA — المجموعة الأولى</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">كرة سلة</span><span class="tbl-badge">سيدات</span></span></span><span class="ahly-pos">الأهلي: الأول · 4 نقاط</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">الترتيب النهائي للمجموعة · تحديث 17 ديسمبر 2026</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th><th class="num">لعب</th><th class="num">النقاط</th></tr></thead><tbody><tr class="ahly-row"><td class="num">1</td><td>الأهلي</td><td class="num">2</td><td class="num">4</td></tr><tr><td class="num">2</td><td>إف بي إيه</td><td class="num">2</td><td class="num">3</td></tr><tr><td class="num">3</td><td>سي إن إس إس الكونغولي</td><td class="num">2</td><td class="num">2</td></tr></tbody></table><p class="t-note">الأهلي أول المجموعة بسجل 2-0 وتأهل لربع النهائي قدام بريميرو دي أجوستو. محليًا في دوري المرتبط: الأهلي أول مجموعته في ربع النهائي بـ22 نقطة (سموحة 21، مصر للتأمين 15، الجزيرة 14)، والنهائي قدام سبورتنج لسة ما اتلعبش. المصدر: <a href="https://egybasketball.com/p/wbla-2026.html" target="_blank" rel="noopener noreferrer">Egy Basketball</a></p></div></details>
+<details class="table-card" data-cat="first" data-sport="volleyball"><summary><span class="tbl-sum-main"><span class="tbl-title">الدوري الممتاز للكرة الطائرة — المجموعة الأولى</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">كرة طائرة</span><span class="tbl-badge">رجال</span></span></span><span class="ahly-pos">الأهلي: الأول · 24 نقطة</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">آخر جدول منشور · 29 نوفمبر 2026</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th><th class="num">لعب</th><th class="num">النقاط</th></tr></thead><tbody><tr class="ahly-row"><td class="num">1</td><td>الأهلي</td><td class="num">8</td><td class="num">24</td></tr><tr><td class="num">2</td><td>سموحة</td><td class="num">—</td><td class="num">15</td></tr><tr><td class="num">3</td><td>القناة</td><td class="num">—</td><td class="num">14</td></tr><tr><td class="num">4</td><td>الشرطة</td><td class="num">—</td><td class="num">10</td></tr><tr><td class="num">5</td><td>وادي دجلة</td><td class="num">—</td><td class="num">5</td></tr><tr><td class="num">6</td><td>6 أكتوبر</td><td class="num">—</td><td class="num">4</td></tr></tbody></table><p class="t-note">الأهلي متصدر بـ8 انتصارات. ده آخر ترتيب منشور موثق، وممكن النقاط تكون اتحركت بعد ماتشات ديسمبر. المصدر: <a href="https://www.cairo24.com/2537988" target="_blank" rel="noopener noreferrer">القاهرة 24</a></p></div></details>
+<details class="table-card" data-cat="first" data-sport="volleyball"><summary><span class="tbl-sum-main"><span class="tbl-title">كأس العالم للأندية للكرة الطائرة — المجموعة الثانية</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">كرة طائرة</span><span class="tbl-badge">رجال</span></span></span><span class="ahly-pos">الأهلي: الثاني · 4 نقاط</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">الترتيب النهائي للمجموعة · 17 ديسمبر 2026</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th><th class="num">لعب</th><th class="num">النقاط</th></tr></thead><tbody><tr><td class="num">1</td><td>بيروجيا الإيطالي</td><td class="num">3</td><td class="num">9</td></tr><tr class="ahly-row"><td class="num">2</td><td>الأهلي</td><td class="num">3</td><td class="num">4</td></tr><tr><td class="num">3</td><td>سادا كروزيرو البرازيلي</td><td class="num">3</td><td class="num">3</td></tr><tr><td class="num">4</td><td>جاكرتا بايانجكارا الإندونيسي</td><td class="num">3</td><td class="num">2</td></tr></tbody></table><p class="t-note">الأهلي ثاني المجموعة وتأهل لنصف النهائي. المصدر: <a href="https://www.albawabhnews.com/5450126" target="_blank" rel="noopener noreferrer">البوابة نيوز</a></p></div></details>
+<details class="table-card" data-cat="first" data-sport="volleyball"><summary><span class="tbl-sum-main"><span class="tbl-title">الدوري المرتبط للكرة الطائرة للسيدات — المجموعة الأولى</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">كرة طائرة</span><span class="tbl-badge">سيدات</span></span></span><span class="ahly-pos">الأهلي: الأول · 18 نقطة</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">المرحلة التمهيدية · أواخر نوفمبر 2026 — جدول جزئي موثق</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th><th class="num">لعب</th><th class="num">النقاط</th></tr></thead><tbody><tr class="ahly-row"><td class="num">1</td><td>الأهلي</td><td class="num">6</td><td class="num">18</td></tr><tr><td class="num">2</td><td>الزهور</td><td class="num">—</td><td class="num">12</td></tr></tbody></table><p class="t-note">الأهلي أول المجموعة بالعلامة الكاملة (6 انتصارات)، ونقاط باقي فرق المجموعة (دلتا و6 أكتوبر) مش موثقة. الدوري السوبر بيبدأ 21 ديسمبر ولسة مفيش ترتيب. المصدر: <a href="https://www.anahwa.com/401164" target="_blank" rel="noopener noreferrer">أنا حواء</a></p></div></details>
+<details class="table-card" data-cat="first" data-sport="volleyball"><summary><span class="tbl-sum-main"><span class="tbl-title">كأس العالم للأندية للكرة الطائرة للسيدات — المجموعة الثانية</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">كرة طائرة</span><span class="tbl-badge">سيدات</span></span></span><span class="ahly-pos">الأهلي: الرابع · 0 نقاط</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">الترتيب النهائي للمجموعة · ديسمبر 2026</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th><th class="num">لعب</th><th class="num">النقاط</th></tr></thead><tbody><tr><td class="num">1</td><td>فاكيف بنك التركي</td><td class="num">3</td><td class="num">9</td></tr><tr><td class="num">2</td><td>سيزي باورو البرازيلي</td><td class="num">3</td><td class="num">6</td></tr><tr><td class="num">3</td><td>جيتيسو الكازاخستاني</td><td class="num">3</td><td class="num">3</td></tr><tr class="ahly-row"><td class="num">4</td><td>الأهلي</td><td class="num">3</td><td class="num">0</td></tr></tbody></table><p class="t-note">المصدر: <a href="https://www.winwin.com/%D8%A7%D9%84%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1/%D8%A7%D9%88%D9%84-%D8%AA%D8%B9%D9%84%D9%8A%D9%82-%D8%B9%D9%86-%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%8A-%D9%88%D8%A7%D9%84%D8%AE%D8%B1%D9%88%D8%AC-%D8%A7%D9%84%D9%85%D8%A8%D9%83%D8%B1-%D9%85%D9%86-%D8%A7%D9%84%D8%A8%D8%B7%D9%88%D9%84%D8%A9" target="_blank" rel="noopener noreferrer">winwin</a></p></div></details>
+<details class="table-card" data-cat="first" data-sport="karate"><summary><span class="tbl-sum-main"><span class="tbl-title">الدوري الممتاز للكاراتيه (كاتا)</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">كاراتيه</span><span class="tbl-badge">رجال وسيدات</span></span></span><span class="ahly-pos">الأهلي: الأول رجال وسيدات</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">تحديث 12 ديسمبر 2026 — ترتيب من غير نقاط منشورة</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th></tr></thead><tbody><tr class="ahly-row"><td class="num">1</td><td>الأهلي</td><td class="num">—</td></tr><tr><td class="num">2</td><td>الزهور</td><td class="num">—</td></tr><tr><td class="num">3</td><td>طلائع الجيش (رجال) / الصيد (سيدات)</td><td class="num">—</td></tr></tbody></table><p class="t-note">الأهلي أول الكاتا رجال وسيدات، والزهور ثاني في الاتنين. المصدر: <a href="http://www.aldawlanews.com/1397283" target="_blank" rel="noopener noreferrer">الدولة نيوز</a></p></div></details>
+<details class="table-card" data-cat="first" data-sport="other"><summary><span class="tbl-sum-main"><span class="tbl-title">تنس الطاولة والإسكواش والسباحة</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">ألعاب أخرى</span></span></span><span class="ahly-pos">لا يوجد جدول حالي منشور</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">تحديث 18 ديسمبر 2026</p><p class="t-note">مفيش جداول ترتيب موثقة منشورة للموسم الحالي في الألعاب دي لحد دلوقتي. الأهلي بطل دوري تنس الطاولة رجال الموسم اللي فات (2025-2026). المصدر: <a href="https://www.alahlyegypt.com/en/news/tag/tns-taol-alahly" target="_blank" rel="noopener noreferrer">الموقع الرسمي للأهلي</a></p></div></details>
+<details class="table-card" data-cat="youth" data-sport="football"><summary><span class="tbl-sum-main"><span class="tbl-title">بطولة الجمهورية لكرة القدم — مواليد 2007</span><span class="tbl-badges"><span class="tbl-badge">ناشئين</span><span class="tbl-badge">كرة قدم</span><span class="tbl-badge">شباب</span></span></span><span class="ahly-pos">الأهلي: الأول · 39 نقطة</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">بعد الجولة 17 · تحديث 17 ديسمبر 2026 — المراكز الموثقة بس</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th><th class="num">لعب</th><th class="num">النقاط</th></tr></thead><tbody><tr class="ahly-row"><td class="num">1</td><td>الأهلي</td><td class="num">17</td><td class="num">39</td></tr><tr><td class="num">2</td><td>بتروجت</td><td class="num">—</td><td class="num">37</td></tr><tr><td class="num">3</td><td>المقاولون العرب</td><td class="num">—</td><td class="num">34</td></tr><tr><td class="num">6</td><td>الزمالك</td><td class="num">—</td><td class="num">29</td></tr><tr><td class="num">17</td><td>الجونة</td><td class="num">—</td><td class="num">16</td></tr><tr><td class="num">18</td><td>أبو قير للأسمدة</td><td class="num">—</td><td class="num">14</td></tr><tr><td class="num">19</td><td>وادي دجلة</td><td class="num">—</td><td class="num">11</td></tr><tr><td class="num">20</td><td>بترول أسيوط</td><td class="num">—</td><td class="num">8</td></tr></tbody></table><p class="t-note">الأهلي متصدر بـ39 نقطة (12 فوز، 3 تعادل، خسارتان). المصدر: <a href="https://www.facebook.com/hareeefeg/posts/pfbid02Fkg9CU5JX2sfE2FCnHHyVsybgCe3212YaKPrkHjNaLaxnPjQCfdU5nMFgxMSuVnSl" target="_blank" rel="noopener noreferrer">حريف</a></p></div></details>
+<details class="table-card" data-cat="youth" data-sport="football"><summary><span class="tbl-sum-main"><span class="tbl-title">بطولة الجمهورية لكرة القدم — مواليد 2010</span><span class="tbl-badges"><span class="tbl-badge">ناشئين</span><span class="tbl-badge">كرة قدم</span><span class="tbl-badge">ناشئون</span></span></span><span class="ahly-pos">الأهلي: الثاني · 34 نقطة</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">بعد الجولة 15 · تحديث 15 ديسمبر 2026 — قمة الترتيب الموثقة</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th><th class="num">لعب</th><th class="num">النقاط</th></tr></thead><tbody><tr><td class="num">1</td><td>زد إف سي</td><td class="num">—</td><td class="num">36</td></tr><tr class="ahly-row"><td class="num">2</td><td>الأهلي</td><td class="num">15</td><td class="num">34</td></tr><tr><td class="num">3</td><td>إنبي</td><td class="num">—</td><td class="num">31</td></tr></tbody></table><p class="t-note">الأهلي ثانيًا بـ34 نقطة من 15 مباراة (11 فوز، تعادل، 3 هزائم). المصدر: <a href="https://www.instagram.com/p/Dg-oGd3trbY/" target="_blank" rel="noopener noreferrer">حريف</a></p></div></details>
+<details class="table-card" data-cat="youth" data-sport="football"><summary><span class="tbl-sum-main"><span class="tbl-title">بطولة الجمهورية لكرة القدم — مواليد 2011</span><span class="tbl-badges"><span class="tbl-badge">ناشئين</span><span class="tbl-badge">كرة قدم</span><span class="tbl-badge">ناشئون</span></span></span><span class="ahly-pos">الأهلي: الثاني · 37 نقطة*</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">بعد الجولة 16 · تحديث 11-12 ديسمبر 2026 — قمة الترتيب الموثقة</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th><th class="num">لعب</th><th class="num">النقاط</th></tr></thead><tbody><tr><td class="num">1</td><td>إنبي</td><td class="num">—</td><td class="num">41</td></tr><tr class="ahly-row"><td class="num">2</td><td>الأهلي</td><td class="num">—</td><td class="num">37</td></tr><tr><td class="num">3</td><td>الزمالك</td><td class="num">—</td><td class="num">34</td></tr></tbody></table><p class="t-note">*فيه اختلاف بين المصادر: جدول «حريف» بيقول الأهلي 37 نقطة، والموقع الرسمي قال 34 نقطة من 14 مباراة يوم 11 ديسمبر — هنحدّث أول ما يتأكد الرقم. المصدر: <a href="https://www.facebook.com/hareeefeg/posts/pfbid0276JgpKBDJNaHgEUtP6oAyBcYMJp6nQJPTYqZY8bBVaTkCh5TNMd7YDKoUs2tjEynl" target="_blank" rel="noopener noreferrer">حريف</a></p></div></details>
+<details class="table-card" data-cat="youth" data-sport="football"><summary><span class="tbl-sum-main"><span class="tbl-title">بطولة الجمهورية لكرة القدم — مواليد 2009</span><span class="tbl-badges"><span class="tbl-badge">ناشئين</span><span class="tbl-badge">كرة قدم</span><span class="tbl-badge">ناشئون</span></span></span><span class="ahly-pos">الأهلي: 14 نقطة</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">تحديث منتصف ديسمبر 2026</p><p class="t-note">الأهلي عنده 14 نقطة (4 فوز وتعادلان)، والمتصدرين بعد الجولة السابعة الزمالك وبيراميدز بـ15 نقطة — المركز الدقيق للأهلي مش موثق لحد دلوقتي. وكمان مفيش جداول موثقة منشورة لمواليد 2005 و2006 و2008 (بنين) الموسم ده. المصدر: <a href="https://www.alahlyegypt.com/ar/news/article/%D8%A3%D9%87%D9%84%D9%8A-2009-%D9%8A%D9%88%D8%A7%D8%AC%D9%87-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A8%D8%AA%D8%B1%D9%88%D9%84-%D8%A3%D8%B3%D9%8A%D9%88%D8%B7-%D8%A8%D8%B7%D9%88%D9%84%D8%A9-%D8%A7%D9%84%D8%AC%D9%85%D9%87%D9%88%D8%B1%D9%8A%D8%A9" target="_blank" rel="noopener noreferrer">الموقع الرسمي للأهلي</a></p></div></details>
+<details class="table-card" data-cat="youth" data-sport="football"><summary><span class="tbl-sum-main"><span class="tbl-title">بطولة الجمهورية للناشئات — مواليد 2008</span><span class="tbl-badges"><span class="tbl-badge">ناشئين</span><span class="tbl-badge">كرة قدم</span><span class="tbl-badge">ناشئات</span></span></span><span class="ahly-pos">الأهلي: أول المجموعة · 31 نقطة</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">المرحلة الأولى · تحديث 12 ديسمبر 2026</p><p class="t-note">أهلي 2008 أول مجموعته بـ31 نقطة (10 فوز وتعادل، سجل 67 هدف واستقبل 2). الجدول الكامل للمجموعة مش منشور. المصدر: <a href="https://www.alahlyegypt.com/ar/news/article/%D9%83%D8%B1%D8%A9-%D8%A7%D9%84%D9%82%D8%AF%D9%85-%D8%A7%D9%84%D9%86%D8%B3%D8%A7%D8%A6%D9%8A%D8%A9-%D8%A3%D9%87%D9%84%D9%8A-2008-%D9%8A%D8%AA%D8%B9%D8%A7%D8%AF%D9%84-%D9%85%D8%B9-%D9%88%D8%A7%D8%AF%D9%8A-%D8%AF%D8%AC%D9%84%D8%A9-%D8%A8%D9%87%D8%AF%D9%81-%D9%84%D9%83%D9%84-%D9%81%D8%B1%D9%8A%D9%82-%D9%81%D9%8A-%D8%A8%D8%B7%D9%88%D9%84%D8%A9-%D8%A7%D9%84%D8%AC%D9%85%D9%87%D9%88%D8%B1%D9%8A%D8%A9" target="_blank" rel="noopener noreferrer">الموقع الرسمي للأهلي</a></p></div></details>
+<details class="table-card" data-cat="youth" data-sport="football"><summary><span class="tbl-sum-main"><span class="tbl-title">بطولة الجمهورية للناشئات — مواليد 2010</span><span class="tbl-badges"><span class="tbl-badge">ناشئين</span><span class="tbl-badge">كرة قدم</span><span class="tbl-badge">ناشئات</span></span></span><span class="ahly-pos">الأهلي: 27 نقطة</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">المرحلة الأولى · تحديث 11 ديسمبر 2026</p><p class="t-note">أهلي 2010 عنده 27 نقطة من 9 انتصارات وهزيمة واحدة (سجل 61 هدف واستقبل 5). المصدر: <a href="https://www.alwafd.news/6021785" target="_blank" rel="noopener noreferrer">الوفد</a></p></div></details>
+<details class="table-card" data-cat="youth" data-sport="basketball volleyball handball"><summary><span class="tbl-sum-main"><span class="tbl-title">ناشئو السلة والطائرة واليد</span><span class="tbl-badges"><span class="tbl-badge">ناشئين</span><span class="tbl-badge">سلة وطائرة ويد</span></span></span><span class="ahly-pos">نتائج موثقة، من غير جداول كاملة</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">تحديث نوفمبر-ديسمبر 2026</p><p class="t-note">مفيش جداول ترتيب كاملة موثقة منشورة لناشئي الألعاب دي. الموثق: سلة ناشئين تحت 16 سنة كسبت الاتحاد في ذهاب وعودة نهائي دوري المرتبط، وسلة ناشئات تحت 16 كسبت هليوبوليس في نصف النهائي، وطائرة ناشئات تحت 15 أول فئتها بـ15 نقطة من 5 انتصارات (نوفمبر).</p></div></details>
     </div>
-
-    <div class="table-card">
-      <h3>دوري المحترفين لكرة اليد — المجموعة الأولى</h3>
-      <p class="t-sub">نقاط الفريق الأول بعد 8 جولات من المرحلة الأولى · تحديث الجمعة 11 ديسمبر 2026</p>
-      <table class="stand-table">
-        <thead><tr><th class="num">#</th><th>الفريق</th><th class="num">النقاط</th></tr></thead>
-        <tbody>
-          <tr class="ahly-row"><td class="num">1</td><td>الأهلي</td><td class="num">24</td></tr>
-          <tr><td class="num">2</td><td>سموحة</td><td class="num">21</td></tr>
-          <tr><td class="num">3</td><td>المقاولون العرب</td><td class="num">16</td></tr>
-        </tbody>
-      </table>
-      <p class="t-note">المصدر: <a href="https://www.cairomubasher.com/267890" target="_blank" rel="noopener noreferrer">القاهرة مباشر</a> — الأهلي متصدر المجموعة الأولى بالعلامة الكاملة من 8 انتصارات.</p>
-    </div>
-
-    <div class="table-card">
-      <h3>كرة السلة وكرة الطائرة</h3>
-      <p class="t-sub">تحديث الخميس 17 ديسمبر 2026</p>
-      <p class="t-note" style="margin-top:0">سلة سيدات: الأهلي أول مجموعة A في بطولة أفريقيا WBLA بسجل 2-0 قبل ربع النهائي قدام بريميرو دي أجوستو الجمعة 18 ديسمبر. المصدر: <a href="https://www.fiba.basketball/en/events/fiba-womens-basketball-league-africa-2026/news/quarter-finals-lineup-tip-off-times-set-at-2026-wbla" target="_blank" rel="noopener noreferrer">FIBA</a></p>
-      <p class="t-note">طائرة رجال: ترتيب المجموعة الثانية النهائي في كأس العالم للأندية — بيروجيا 9 نقاط، الأهلي ثانيًا 4 نقاط (فوز وخسارتان، الأشواط 5-7)، سادا كروزيرو 3، جاكرتا 2. المصدر: <a href="https://www.alahlyegypt.com/ar/news/article/%D8%B1%D8%AC%D8%A7%D9%84-%D8%B7%D8%A7%D8%A6%D8%B1%D8%A9-%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%8A-%D9%8A%D8%AA%D8%A3%D9%87%D9%84-%D9%84%D9%86%D8%B5%D9%81-%D9%86%D9%87%D8%A7%D8%A6%D9%8A-%D9%83%D8%A3%D8%B3-%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85-%D9%84%D9%84%D8%B7%D8%A7%D8%A6%D8%B1%D8%A9" target="_blank" rel="noopener noreferrer">الموقع الرسمي للأهلي</a></p>
-      <p class="t-note">طائرة سيدات: نهائيات الدوري المرتبط لسة ما بدأتش — بتنطلق الخميس 24 ديسمبر بمشاركة الأهلي والزمالك وسبورتنج وسموحة، والترتيب هيظهر هنا أول ما الماتشات تتلعب. المصدر: <a href="https://www.cairo24.com/2548654" target="_blank" rel="noopener noreferrer">القاهرة 24</a></p>
+    <div class="empty" id="tablesEmpty" hidden>
+      <p>مفيش جداول مطابقة للفلاتر دي</p>
+      <div>جرّب فئة أو رياضة تانية.</div>
     </div>
   </section>
 
@@ -1127,6 +1117,7 @@
   <footer>
     <p>المواعيد ممكن تتغير من الاتحادات والبطولات، فاتأكد من المصدر اللي تحت كل ماتش قبل ما تتحرك.</p>
     <p>ماتشات الأهلي — تطبيق جماهيري غير رسمي · آخر تحديث: الجمعة 18 ديسمبر 2026، 4:21 عصرًا بتوقيت القاهرة</p>
+    <p class="retention-note">النتائج المنتهية بتفضل ظاهرة 60 يوم، والماتشات اللي جاية بتظهر لحد 14 يوم قدام.</p>
     <p class="credit"><img data-eagle alt="" width="30" height="30" /><span>إعداد وتطوير: <b>تامر صلاح</b></span></p>
   </footer>
 </main>
@@ -4969,6 +4960,50 @@
      paint moment, then swap in the real list. */
   setTimeout(render, 350);
 })();
+</script>
+
+<script>
+  /* «الجداول» filters: category (الكل/فريق أول/ناشئين) + sport chips,
+     independent of the match filters. Cards are native <details>,
+     so each table collapses on its own. */
+  (function(){
+    var list = document.getElementById("tablesList");
+    if(!list) return;
+    var cards = Array.prototype.slice.call(list.querySelectorAll(".table-card"));
+    var catBtns = document.querySelectorAll("[data-tbl-cat]");
+    var sportBtns = document.querySelectorAll("[data-tbl-sport]");
+    var empty = document.getElementById("tablesEmpty");
+    var count = document.getElementById("tablesCount");
+    var cat = "all", sport = "all";
+    function apply(){
+      var shown = 0;
+      cards.forEach(function(card){
+        var okCat = cat === "all" || card.getAttribute("data-cat") === cat;
+        var sports = (card.getAttribute("data-sport") || "").split(" ");
+        var okSport = sport === "all" || sports.indexOf(sport) !== -1;
+        var show = okCat && okSport;
+        card.hidden = !show;
+        if(show) shown++;
+      });
+      empty.hidden = shown > 0;
+      count.textContent = shown ? shown + " جدول" : "";
+    }
+    catBtns.forEach(function(btn){
+      btn.addEventListener("click", function(){
+        cat = btn.getAttribute("data-tbl-cat");
+        catBtns.forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+        apply();
+      });
+    });
+    sportBtns.forEach(function(btn){
+      btn.addEventListener("click", function(){
+        sport = btn.getAttribute("data-tbl-sport");
+        sportBtns.forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+        apply();
+      });
+    });
+    apply();
+  })();
 </script>
 </body>
 </html>
