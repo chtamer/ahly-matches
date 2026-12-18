@@ -335,12 +335,13 @@
   .match-stats .ms-sources{margin:10px 0 0;font-size:.88rem;font-weight:700;color:var(--muted)}
   .match-stats .ms-sources a{color:var(--red-deep)}
   /* Player / team stats tables: one player per row, Ahly first in
-     red, numbers centred and direction-isolated. Each table scrolls
-     sideways inside its own .stats-scroll (never the page) with the
-     name / label column pinned at the inline start — the right in
-     RTL — so the columns can breathe on a phone instead of being
-     squeezed to fit. On a wide screen the table simply fits and
-     nothing scrolls. */
+     red, numbers centred and direction-isolated. The table is sized
+     to fit the card at phone widths (fixed layout, compact number
+     columns, small team crest before each name) so every number is
+     visible at first glance with no scrolling; the sideways scroll
+     inside .stats-scroll (never the page) and the name / label
+     column pinned at the inline start — the right in RTL — remain
+     as a safety net for narrower screens or extra columns. */
   .match-stats .stats-scroll-frame{
     position:relative;max-width:100%;min-width:0;margin:0 0 10px;
   }
@@ -354,59 +355,58 @@
   .match-stats .stats-scroll::-webkit-scrollbar{height:6px}
   .match-stats .stats-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px}
   .match-stats .stats-scroll::-webkit-scrollbar-track{background:transparent}
-  /* Light fade on the inline-end edge (the left in RTL): there are
-     more columns that way. Hidden once the screen is wide enough
-     for the whole table to fit without scrolling. */
-  .match-stats .stats-scroll-frame::after{
-    content:"";position:absolute;inset-block:1px;inset-inline-end:1px;width:30px;
-    border-start-end-radius:12px;border-end-end-radius:12px;
-    pointer-events:none;z-index:4;
-    background:linear-gradient(to right,rgba(60,20,30,.16),rgba(60,20,30,0));
-  }
-  [data-theme="dark"] .match-stats .stats-scroll-frame::after{
-    background:linear-gradient(to right,rgba(0,0,0,.5),rgba(0,0,0,0));
-  }
-  @media (min-width:820px){
-    .match-stats .stats-scroll-frame::after{display:none}
-  }
   .match-stats .stats-table{
-    width:max-content;min-width:100%;
+    width:100%;table-layout:fixed;
     border-collapse:separate;border-spacing:0;
     background:var(--card);font-size:.92rem;margin:0;
   }
   .match-stats .stats-table th,.match-stats .stats-table td{
-    padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle;
+    padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle;
   }
   .match-stats .stats-table tbody tr:last-child td{border-bottom:0}
   .match-stats .stats-table tbody tr:nth-child(even) td{background:var(--neutral-soft)}
   .match-stats .stats-table thead th{
     background:var(--red-soft);color:var(--red-deep);
-    font-size:.85rem;font-weight:800;text-align:center;line-height:1.35;
+    font-size:.8rem;font-weight:800;text-align:center;line-height:1.35;
   }
-  .match-stats .stats-table thead th:first-child{text-align:start;white-space:nowrap}
-  .match-stats .players-table thead th.num{white-space:nowrap}
+  .match-stats .stats-table thead th:first-child{text-align:start}
+  .match-stats .stats-table thead th.num{white-space:normal;overflow-wrap:break-word;padding-inline:2px}
   .match-stats .stats-table th.num,.match-stats .stats-table td.num{
-    min-width:68px;white-space:nowrap;text-align:center;
+    white-space:nowrap;text-align:center;padding-inline:2px;
     font-weight:700;font-variant-numeric:tabular-nums;
   }
-  .match-stats .team-stats-table th.num,.match-stats .team-stats-table td.num{min-width:78px}
+  .match-stats .team-stats-table{min-width:258px}
+  .match-stats .team-stats-table col.c-label{width:37%}
   .match-stats .team-stats-table thead th.num{white-space:normal}
   .match-stats .stats-table td.pl-name{
-    min-width:172px;max-width:230px;
-    text-align:start;font-weight:700;color:var(--muted);line-height:1.45;
+    text-align:start;font-weight:700;color:var(--muted);line-height:1.4;
+    font-size:.9rem;overflow-wrap:break-word;
+  }
+  /* Small team crest before the player name (Ahly eagle / opponent
+     club logo / neutral initial), vertically centred with the name. */
+  .match-stats .pl-name-inner{display:flex;align-items:center;gap:6px;min-width:0}
+  .match-stats .pl-crest{
+    position:relative;flex:0 0 auto;width:24px;height:24px;border-radius:7px;
+    background:#fff;border:1px solid var(--line);overflow:hidden;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .match-stats .pl-crest img{
+    position:relative;z-index:1;max-width:100%;max-height:100%;
+    width:auto;height:auto;object-fit:contain;display:block;background:#fff;
+  }
+  .match-stats .pl-crest-letter{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:.78rem;font-weight:800;color:var(--muted);background:var(--neutral-soft);
+  }
+  .match-stats .team-stats-table thead th .th-team{
+    display:inline-flex;align-items:center;gap:5px;justify-content:center;
+    flex-wrap:wrap;line-height:1.3;
   }
   .match-stats .stats-table tr.pl-ahly td.pl-name{color:var(--red-deep);font-weight:800}
   .match-stats .stats-table td.num.pts{font-weight:800;color:var(--ink)}
   .match-stats .stats-table tr.pl-ahly td.num.pts{color:var(--red-deep)}
-  .match-stats .pl-team{
-    display:inline-block;font-size:.72rem;font-weight:800;color:var(--muted);
-    background:var(--neutral-soft);border-radius:999px;padding:0 7px;
-    margin-inline-start:6px;vertical-align:1px;white-space:nowrap;line-height:1.7;
-  }
-  .match-stats tr.pl-ahly .pl-team{color:var(--red-deep);background:var(--red-soft)}
   .match-stats .stats-table td.ts-label{
-    min-width:148px;max-width:210px;
-    text-align:start;font-weight:700;color:var(--ink);
+    text-align:start;font-weight:700;color:var(--ink);overflow-wrap:break-word;
   }
   .match-stats .stats-table td.num.ahly-val{color:var(--red-deep);font-weight:800}
   /* Pinned name / label column: solid background matching its row
@@ -431,14 +431,12 @@
   }
   .match-stats ul.stats-notes{margin-top:2px}
   @media (max-width:480px){
-    .match-stats{padding:12px 10px}
+    .match-stats{padding:12px 6px}
     .match-stats .stats-table{font-size:.9rem}
-    .match-stats .stats-table th,.match-stats .stats-table td{padding:8px 9px}
-    .match-stats .stats-table thead th{font-size:.82rem}
-    .match-stats .stats-table td.pl-name{min-width:164px}
-    .match-stats .stats-table td.ts-label{min-width:140px}
-    .match-stats .stats-table th.num,.match-stats .stats-table td.num{min-width:64px}
-    .match-stats .team-stats-table th.num,.match-stats .team-stats-table td.num{min-width:74px}
+    .match-stats .stats-table th,.match-stats .stats-table td{padding:7px 5px}
+    .match-stats .stats-table th.num,.match-stats .stats-table td.num{padding-inline:1px}
+    .match-stats .stats-table thead th{font-size:.76rem}
+    .match-stats .stats-table td.pl-name{font-size:.87rem}
   }
   /* «أرقام الماتش» is the one merged section: period/set scores and
      scorers plus top scorer / verified stats under a single title.
@@ -5613,6 +5611,23 @@
      least one player has that documented value; a missing value
      shows «—». Without st.players the old free lines render
      exactly as before. */
+  /* Small team crest before a player name: the official Ahly eagle
+     for Ahly players, the opponent club logo (same CLUB_LOGOS map
+     as the match cards) for the opponent, and a neutral initial
+     chip when no verified logo exists or the image fails to load.
+     No text chip with the team name. */
+  function teamCrestHTML(team){
+    var name = String(team || "").trim();
+    var initial = name ? esc(name.charAt(0)) : "؟";
+    var src = "";
+    if(name === "الأهلي") src = EAGLE_SRC;
+    else if(CLUB_LOGOS[name]) src = logoSrc(CLUB_LOGOS[name]);
+    return '<span class="pl-crest" aria-hidden="true">'
+      + '<span class="pl-crest-letter">' + initial + '</span>'
+      + (src ? '<img src="' + src + '" alt="" decoding="async" loading="lazy"'
+              + ' onerror="this.hidden=true">' : '')
+      + '</span>';
+  }
   function playersTableHTML(m, players){
     var cols = [["points","نقاط"],["rebounds","متابعات"],["assists","تمريرات"],
                 ["steals","سرقات"],["blocks","بلوك"],["aces","إرسالات ساحقة"]]
@@ -5634,12 +5649,23 @@
           + (v === undefined || v === null ? "—" : '<bdi>' + esc(v) + '</bdi>') + '</td>';
       }).join("");
       return '<tr' + (ahly ? ' class="pl-ahly"' : '') + '>'
-        + '<td class="pl-name">' + esc(p.name)
-        + (p.team ? '<span class="pl-team">' + esc(p.team) + '</span>' : '')
-        + '</td>' + cells + '</tr>';
+        + '<td class="pl-name"><span class="pl-name-inner">'
+        + teamCrestHTML(p.team)
+        + '<span class="pl-name-text">' + esc(p.name) + '</span>'
+        + '</span></td>' + cells + '</tr>';
     }).join("");
+    /* Fixed layout sized to fit the card at 360px: a compact name
+       column (crest + name, wrapping to two lines) and narrow
+       number columns, so every number shows at first glance. The
+       min-width only kicks in (sideways scroll, names pinned) on
+       narrower screens or with extra stat columns. */
+    var nameW = cols.length >= 5 ? 120 : 138;
+    var minW = nameW + cols.length * 32;
+    var colgroup = '<colgroup><col style="width:' + nameW + 'px">'
+      + cols.map(function(){ return '<col>'; }).join("") + '</colgroup>';
     return '<div class="stats-scroll-frame"><div class="stats-scroll" tabindex="0" role="region" aria-label="جدول إحصائيات اللاعبين — قابل للتمرير أفقيًا">'
-      + '<table class="stats-table players-table"><thead><tr>' + head
+      + '<table class="stats-table players-table" style="min-width:' + minW + 'px">'
+      + colgroup + '<thead><tr>' + head
       + '</tr></thead><tbody>' + rows + '</tbody></table></div></div>';
   }
   function teamStatsTableHTML(m, teamStats){
@@ -5651,9 +5677,13 @@
         + '<td class="num" dir="ltr"><bdi>' + esc(r.opp) + '</bdi></td></tr>';
     }).join("");
     return '<div class="stats-scroll-frame"><div class="stats-scroll" tabindex="0" role="region" aria-label="جدول إحصائيات الفريق — قابل للتمرير أفقيًا">'
-      + '<table class="stats-table team-stats-table"><thead><tr>'
-      + '<th scope="col">الإحصائية</th><th scope="col" class="num">الأهلي</th>'
-      + '<th scope="col" class="num">' + esc(oppName) + '</th>'
+      + '<table class="stats-table team-stats-table">'
+      + '<colgroup><col class="c-label"><col><col></colgroup><thead><tr>'
+      + '<th scope="col">الإحصائية</th>'
+      + '<th scope="col" class="num"><span class="th-team">'
+      + teamCrestHTML("الأهلي") + '<span>الأهلي</span></span></th>'
+      + '<th scope="col" class="num"><span class="th-team">'
+      + teamCrestHTML(oppName) + '<span>' + esc(oppName) + '</span></span></th>'
       + '</tr></thead><tbody>' + rows + '</tbody></table></div></div>';
   }
   function statsBodyHTML(m){
