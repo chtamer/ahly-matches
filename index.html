@@ -263,7 +263,7 @@
     display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;
   }
   .versus.finished .team-name{min-width:0;overflow-wrap:break-word}
-  .versus.finished .side.home .team-name{text-align:start}
+  .versus.finished .side.home .team-name{text-align:center}
   .versus.finished .side.away .team-name{text-align:center}
   .side-score{
     flex:0 0 auto;direction:ltr;unicode-bidi:isolate;
@@ -592,9 +592,10 @@
 
   /* Scoreline row, opponent wraps on the left: one flex row (RTL)
      with balanced side columns, so the score chips (or «ضد») sit
-     exactly in the center. «الأهلي» is on the right in red and never
-     wraps; the opponent name takes the left column, centered in
-     it. A long opponent name wraps in full within that left
+     exactly in the center. «الأهلي» is on the right in red, centered
+     in its column like the opponent and never wrapping; the
+     opponent name takes the left column, centered in it too.
+     A long opponent name wraps in full within that left
      column onto the next line under itself (سادا كروزيرو /
      البرازيلي) — never underneath «الأهلي» or the score, and never
      truncated. Each score chip stays beside its own team's name in
@@ -610,7 +611,7 @@
     white-space:normal;overflow:visible;text-overflow:clip;
     overflow-wrap:break-word;font-size:1.12rem;min-width:0;
   }
-  .summary-title .sum-home{flex:1 1 0;text-align:start}
+  .summary-title .sum-home{flex:1 1 0;text-align:center}
   .summary-title .sum-away{flex:1 1 0;text-align:center}
   .summary-title .sum-name.ahly-name{white-space:nowrap}
   .summary-title .sum-score-group{
@@ -626,8 +627,8 @@
      styled exactly like a match card's legend (sport icon + label +
      team + category chip), and below it the match line uses the
      same layout as the cards — balanced side columns with the ×
-     exactly in the center, «الأهلي» in red on its side, and the
-     opponent name centered in its column, wrapping in full within
+     exactly in the center, «الأهلي» in red centered in its column
+     like the opponent, whose name wraps in full within
      that column under itself. */
   .cd-legend{display:flex;margin-top:10px}
   .cd-title{
@@ -640,7 +641,7 @@
     white-space:normal;overflow:visible;text-overflow:clip;
     overflow-wrap:break-word;
   }
-  .cd-title .cd-home{text-align:start}
+  .cd-title .cd-home{text-align:center}
   .cd-title .cd-away{text-align:center}
   .cd-title .ahly-name{color:var(--red);white-space:nowrap}
   .cd-title .cd-vs{
@@ -669,7 +670,7 @@
     white-space:normal;overflow:visible;text-overflow:clip;
     overflow-wrap:break-word;font-size:1.18rem;min-width:0;
   }
-  .versus .side.home .team-name{flex:1 1 auto;text-align:start}
+  .versus .side.home .team-name{flex:1 1 auto;text-align:center}
   .versus .side.away .team-name{flex:1 1 auto;text-align:center}
   .versus .team-name.ahly-name{white-space:nowrap}
   .versus .side-score{flex:0 0 auto;margin:0}
