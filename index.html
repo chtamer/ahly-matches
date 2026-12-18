@@ -4067,7 +4067,13 @@
     toast("نزّل ملف التقويم — افتحه عشان تضيف الماتش");
   }
 
-  /* ---------- Share result as an image (Canvas -> Web Share / PNG) ---------- */
+  /* ---------- Share result as an image ----------
+     Inside the Android app (WebView) the native bridge
+     AhlyApp.shareImage(base64Png, fileName) opens the system share
+     sheet with the image — WebView has no navigator.share, so without
+     the bridge the PNG would just download. In a regular browser we
+     try navigator.share with the file, and only download as a last
+     resort. */
   function shareResult(m){
     var eagleImg = new Image();
     eagleImg.onload = function(){ drawShare(m, eagleImg); };
@@ -4144,19 +4150,46 @@
     ctx.fillText("إعداد وتطوير: تامر صلاح · تطبيق جماهيري غير رسمي", W/2, H - 45);
     canvas.toBlob(function(blob){
       if(!blob){ toast("معرفناش نجهّز الصورة، جرّب تاني"); return; }
-      var file = new File([blob], "ahly-" + m.id + ".png", {type:"image/png"});
+      var fileName = "ahly-" + m.id + ".png";
+      var file = new File([blob], fileName, {type:"image/png"});
       var text = m.home + " " + homeScore + " – " + awayScore + " " + m.away + " (" + m.tournament + ")";
-      if(navigator.canShare && navigator.canShare({files:[file]})){
-        navigator.share({files:[file], title:"نتيجة الأهلي", text:text}).catch(function(){});
-      } else {
+      function downloadPng(){
         var a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = "ahly-" + m.id + ".png";
+        a.download = fileName;
         document.body.appendChild(a);
         a.click();
         setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
         toast("نزّلت صورة النتيجة PNG");
       }
+      function shareInBrowser(){
+        if(navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))){
+          navigator.share({files:[file], title:"نتيجة الأهلي", text:text}).catch(function(err){
+            /* User closed the sheet: leave it. Any other failure
+               (e.g. file sharing unsupported) falls back to download. */
+            if(!err || err.name !== "AbortError") downloadPng();
+          });
+        } else {
+          downloadPng();
+        }
+      }
+      /* 1) Android app: hand the PNG to the native share sheet. */
+      if(window.AhlyApp && typeof AhlyApp.shareImage === "function"){
+        var reader = new FileReader();
+        reader.onload = function(){
+          var base64 = String(reader.result || "").split(",")[1] || "";
+          try {
+            AhlyApp.shareImage(base64, fileName);
+          } catch(e) {
+            shareInBrowser();
+          }
+        };
+        reader.onerror = function(){ shareInBrowser(); };
+        reader.readAsDataURL(blob);
+        return;
+      }
+      /* 2) Regular browser: Web Share if available, else download. */
+      shareInBrowser();
     }, "image/png");
   }
 
