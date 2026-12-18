@@ -1766,7 +1766,7 @@
 <script type="application/json" id="ahly-data">
 {
   "schemaVersion": 1,
-  "lastUpdatedISO": "2026-12-18T21:12:40+02:00",
+  "lastUpdatedISO": "2026-12-18T21:12:50+02:00",
   "timezone": "Africa/Cairo",
   "live": {
     "sports": [
@@ -2131,11 +2131,11 @@
       "status": "live",
       "score": {
         "home": 65,
-        "away": 31
+        "away": 33
       },
       "liveScore": {
         "home": 65,
-        "away": 31
+        "away": 33
       },
       "live": {
         "label": "الفترة الثالثة"
@@ -2157,7 +2157,7 @@
           [
             "الفترة الثالثة",
             "11",
-            "2"
+            "4"
           ]
         ]
       },
@@ -3266,6 +3266,16 @@
   ],
   "events": [
     {
+      "id": "wbla-qf-period-2",
+      "type": "period_end",
+      "fixtureId": "wbla-qf",
+      "sport": "basketball",
+      "category": "first",
+      "title": "نهاية الفترة الثانية: الأهلي 54 – 29 بريميرو دي أجوستو",
+      "body": "كرة سلة سيدات: الأهلي × بريميرو دي أجوستو — نهاية الفترة الثانية (استراحة بين الشوطين) بالنتيجة التراكمية الأهلي 54 – 29 بريميرو دي أجوستو — بطولة أفريقيا للأندية WBLA — ربع النهائي",
+      "timeISO": "2026-12-18T20:59:21+02:00"
+    },
+    {
       "id": "wbla-qf-period-1",
       "type": "period_end",
       "fixtureId": "wbla-qf",
@@ -4242,16 +4252,6 @@
       "title": "انتهى الماتش: الأهلي 102 – 59 الأوليمبي",
       "body": "كرة سلة رجال: الأهلي × الأوليمبي — النتيجة النهائية الأهلي 102 – 59 الأوليمبي — دوري أليانز الممتاز (دوري السوبر) — المجموعة الثانية، الجولة الأولى",
       "timeISO": "2026-12-18T17:40:00+02:00"
-    },
-    {
-      "id": "wbla-qf-period-2",
-      "type": "period_end",
-      "fixtureId": "wbla-qf",
-      "sport": "basketball",
-      "category": "first",
-      "title": "نهاية الفترة الثانية: الأهلي 54 – 29 بريميرو دي أجوستو",
-      "body": "كرة سلة سيدات: الأهلي × بريميرو دي أجوستو — نهاية الفترة الثانية (استراحة بين الشوطين) بالنتيجة التراكمية الأهلي 54 – 29 بريميرو دي أجوستو — بطولة أفريقيا للأندية WBLA — ربع النهائي",
-      "timeISO": "2026-12-18T20:59:21+02:00"
     }
   ]
 }
@@ -4333,8 +4333,8 @@
       tournament:"بطولة أفريقيا للأندية WBLA — ربع النهائي",
       home:"الأهلي", away:"بريميرو دي أجوستو",
       date:"2026-12-18", dateLabel:"الجمعة 18 ديسمبر 2026", time:"8:00 مساءً",
-      venue:"صالة الأمير عبد الله الفيصل بالجزيرة", status:"live", score:"65 - 31", liveLabel:"الفترة الثالثة",
-      details:{kind:"periods", title:"نتيجة كل فترة على حدة", rows:[["الفترة الأولى","28","9"],["الفترة الثانية","26","20"],["الفترة الثالثة","11","2"]]},
+      venue:"صالة الأمير عبد الله الفيصل بالجزيرة", status:"live", score:"65 - 33", liveLabel:"الفترة الثالثة",
+      details:{kind:"periods", title:"نتيجة كل فترة على حدة", rows:[["الفترة الأولى","28","9"],["الفترة الثانية","26","20"],["الفترة الثالثة","11","4"]]},
       startISO:"2026-12-18T20:00:00+02:00",
       broadcast:"قناة الأهلي + Okasi Sport (بث أونلاين)",
       broadcastSource:"https://www.youtube.com/watch?v=SFVmAV2aAdQ",
@@ -6615,7 +6615,9 @@
      starts within 3 hours of the fixture's own start. Ahly's
      score is always shown first, home or away. */
   (function sofaLive(){
-    if(!window.fetch || !/^https?:$/.test(window.location.protocol)) return;
+    if(!/^https?:$/.test(window.location.protocol)) return;
+    if(!window.fetch && !(window.AhlyApp && window.AhlyApp.sofaLive))
+      return;
     var timer = null, inFlight = false, failStreak = 0;
     var PERIOD_AR = {
       basketball:["الفترة الأولى","الفترة الثانية","الفترة الثالثة","الفترة الرابعة","وقت إضافي","وقت إضافي ثانٍ"],
@@ -6870,16 +6872,82 @@
       clearTimeout(timer);
       timer = setTimeout(poll, delay);
     }
+    function processResults(cands, results){
+      var renderIds = [], flashIds = [], labelOnly = [];
+      results.forEach(function(r){
+        if(!r.ok) return;
+        cands.filter(function(m){ return m.sport === r.sport; })
+          .forEach(function(m){
+            var found = findEvent(m, r.events);
+            if(!found) return; /* no match: data.json carries on */
+            var change = applyEvent(m, found);
+            if(!change) return;
+            if(change.scoreChanged) flashIds.push(m.id);
+            if(change.statusChanged || change.scoreChanged)
+              renderIds.push(m.id);
+            else if(change.labelChanged || change.detailsChanged)
+              labelOnly.push(change);
+          });
+      });
+      if(renderIds.length){
+        refreshAfterLiveChange(flashIds);
+      }else if(labelOnly.length){
+        /* Clock/period/points only: update the badge (and an
+           open details block) in place, no full re-render. */
+        tickLiveClocks();
+        labelOnly.forEach(function(change){
+          if(!change.detailsChanged) return;
+          var m = null;
+          MATCHES.forEach(function(x){ if(x.id === change.id) m = x; });
+          if(!m) return;
+          var blocks = document.querySelectorAll(
+            '[data-match-card="' + change.id + '"] .match-numbers');
+          if(blocks.length){
+            var html = matchNumbersHTML(m);
+            if(html) blocks.forEach(function(el){ el.outerHTML = html; });
+          }else if(isExpanded(m)){
+            refreshAfterLiveChange([]);
+          }
+        });
+      }
+    }
+    /* The Android app fetches Sofascore natively (the browser
+       fetch is refused with a 403 challenge) and hands the
+       events back here, one sport at a time. */
+    window.__ahlySofaNative = function(sport, events){
+      try{
+        if(!Array.isArray(events)) events = [];
+        var cands = candidates().filter(function(m){
+          return m.sport === sport;
+        });
+        if(!cands.length) return;
+        failStreak = 0;
+        processResults(cands,
+          [{sport:sport, events:events, ok:true}]);
+      }catch(e){ /* silent: data.json fallback continues */ }
+    };
     function poll(){
       if(inFlight) return;
       if(document.hidden){ schedule(10000); return; }
       var cands = candidates();
       if(!cands.length){ schedule(60000); return; }
-      inFlight = true;
       var sports = [];
       cands.forEach(function(m){
         if(sports.indexOf(m.sport) < 0) sports.push(m.sport);
       });
+      if(window.AhlyApp && window.AhlyApp.sofaLive){
+        try{
+          sports.forEach(function(sport){
+            window.AhlyApp.sofaLive(sport);
+          });
+          schedule(10000);
+          return;
+        }catch(e){
+          if(!window.fetch){ schedule(10000); return; }
+          /* fall through to the fetchSport fallback below */
+        }
+      }
+      inFlight = true;
       var jobs = sports.map(function(sport){
         return fetchSport(sport).then(
           function(events){ return {sport:sport, events:events, ok:true}; },
@@ -6888,43 +6956,7 @@
       Promise.all(jobs).then(function(results){
         var anyOk = results.some(function(r){ return r.ok; });
         failStreak = anyOk ? 0 : failStreak + 1;
-        var renderIds = [], flashIds = [], labelOnly = [];
-        results.forEach(function(r){
-          if(!r.ok) return;
-          cands.filter(function(m){ return m.sport === r.sport; })
-            .forEach(function(m){
-              var found = findEvent(m, r.events);
-              if(!found) return; /* no match: data.json carries on */
-              var change = applyEvent(m, found);
-              if(!change) return;
-              if(change.scoreChanged) flashIds.push(m.id);
-              if(change.statusChanged || change.scoreChanged)
-                renderIds.push(m.id);
-              else if(change.labelChanged || change.detailsChanged)
-                labelOnly.push(change);
-            });
-        });
-        if(renderIds.length){
-          refreshAfterLiveChange(flashIds);
-        }else if(labelOnly.length){
-          /* Clock/period/points only: update the badge (and an
-             open details block) in place, no full re-render. */
-          tickLiveClocks();
-          labelOnly.forEach(function(change){
-            if(!change.detailsChanged) return;
-            var m = null;
-            MATCHES.forEach(function(x){ if(x.id === change.id) m = x; });
-            if(!m) return;
-            var blocks = document.querySelectorAll(
-              '[data-match-card="' + change.id + '"] .match-numbers');
-            if(blocks.length){
-              var html = matchNumbersHTML(m);
-              if(html) blocks.forEach(function(el){ el.outerHTML = html; });
-            }else if(isExpanded(m)){
-              refreshAfterLiveChange([]);
-            }
-          });
-        }
+        processResults(cands, results);
       }).catch(function(){ /* silent: data.json fallback continues */ })
       .then(function(){
         inFlight = false;
