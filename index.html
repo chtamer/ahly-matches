@@ -335,31 +335,65 @@
   .match-stats .ms-sources{margin:10px 0 0;font-size:.88rem;font-weight:700;color:var(--muted)}
   .match-stats .ms-sources a{color:var(--red-deep)}
   /* Player / team stats tables: one player per row, Ahly first in
-     red, numbers centred and direction-isolated. Compact enough
-     for a 360px phone with no horizontal scroll — the name cell
-     takes the leftover width and wraps. */
-  .match-stats .stats-table{
-    width:100%;border-collapse:separate;border-spacing:0;
+     red, numbers centred and direction-isolated. Each table scrolls
+     sideways inside its own .stats-scroll (never the page) with the
+     name / label column pinned at the inline start — the right in
+     RTL — so the columns can breathe on a phone instead of being
+     squeezed to fit. On a wide screen the table simply fits and
+     nothing scrolls. */
+  .match-stats .stats-scroll-frame{
+    position:relative;max-width:100%;min-width:0;margin:0 0 10px;
+  }
+  .match-stats .stats-scroll{
+    overflow-x:auto;-webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;max-width:100%;
     background:var(--card);border:1px solid var(--line);border-radius:12px;
-    overflow:hidden;font-size:.86rem;margin:0 0 10px;
+    scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+  }
+  .match-stats .stats-scroll:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+  .match-stats .stats-scroll::-webkit-scrollbar{height:6px}
+  .match-stats .stats-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px}
+  .match-stats .stats-scroll::-webkit-scrollbar-track{background:transparent}
+  /* Light fade on the inline-end edge (the left in RTL): there are
+     more columns that way. Hidden once the screen is wide enough
+     for the whole table to fit without scrolling. */
+  .match-stats .stats-scroll-frame::after{
+    content:"";position:absolute;inset-block:1px;inset-inline-end:1px;width:30px;
+    border-start-end-radius:12px;border-end-end-radius:12px;
+    pointer-events:none;z-index:4;
+    background:linear-gradient(to right,rgba(60,20,30,.16),rgba(60,20,30,0));
+  }
+  [data-theme="dark"] .match-stats .stats-scroll-frame::after{
+    background:linear-gradient(to right,rgba(0,0,0,.5),rgba(0,0,0,0));
+  }
+  @media (min-width:820px){
+    .match-stats .stats-scroll-frame::after{display:none}
+  }
+  .match-stats .stats-table{
+    width:max-content;min-width:100%;
+    border-collapse:separate;border-spacing:0;
+    background:var(--card);font-size:.92rem;margin:0;
   }
   .match-stats .stats-table th,.match-stats .stats-table td{
-    padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle;
+    padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle;
   }
   .match-stats .stats-table tbody tr:last-child td{border-bottom:0}
   .match-stats .stats-table tbody tr:nth-child(even) td{background:var(--neutral-soft)}
   .match-stats .stats-table thead th{
     background:var(--red-soft);color:var(--red-deep);
-    font-size:.8rem;font-weight:800;text-align:center;line-height:1.35;
+    font-size:.85rem;font-weight:800;text-align:center;line-height:1.35;
   }
-  .match-stats .stats-table thead th:first-child{text-align:start}
+  .match-stats .stats-table thead th:first-child{text-align:start;white-space:nowrap}
+  .match-stats .players-table thead th.num{white-space:nowrap}
   .match-stats .stats-table th.num,.match-stats .stats-table td.num{
-    width:1%;white-space:nowrap;text-align:center;
+    min-width:68px;white-space:nowrap;text-align:center;
     font-weight:700;font-variant-numeric:tabular-nums;
   }
+  .match-stats .team-stats-table th.num,.match-stats .team-stats-table td.num{min-width:78px}
+  .match-stats .team-stats-table thead th.num{white-space:normal}
   .match-stats .stats-table td.pl-name{
+    min-width:172px;max-width:230px;
     text-align:start;font-weight:700;color:var(--muted);line-height:1.45;
-    overflow-wrap:anywhere;
   }
   .match-stats .stats-table tr.pl-ahly td.pl-name{color:var(--red-deep);font-weight:800}
   .match-stats .stats-table td.num.pts{font-weight:800;color:var(--ink)}
@@ -370,14 +404,41 @@
     margin-inline-start:6px;vertical-align:1px;white-space:nowrap;line-height:1.7;
   }
   .match-stats tr.pl-ahly .pl-team{color:var(--red-deep);background:var(--red-soft)}
-  .match-stats .stats-table td.ts-label{text-align:start;font-weight:700;color:var(--ink)}
+  .match-stats .stats-table td.ts-label{
+    min-width:148px;max-width:210px;
+    text-align:start;font-weight:700;color:var(--ink);
+  }
   .match-stats .stats-table td.num.ahly-val{color:var(--red-deep);font-weight:800}
+  /* Pinned name / label column: solid background matching its row
+     (card on odd rows, neutral-soft on zebra rows, red-soft in the
+     header) so the numbers slide underneath without showing
+     through, plus a soft shadow on its inline-end edge. The colour
+     variables carry the dark theme. */
+  .match-stats .stats-table thead th:first-child,
+  .match-stats .stats-table td.pl-name,
+  .match-stats .stats-table td.ts-label{
+    position:sticky;inset-inline-start:0;z-index:2;background:var(--card);
+    border-inline-end:1px solid var(--line);
+    box-shadow:-10px 0 10px -8px rgba(60,20,30,.35);
+  }
+  .match-stats .stats-table thead th:first-child{background:var(--red-soft);z-index:3}
+  .match-stats .stats-table tbody tr:nth-child(even) td.pl-name,
+  .match-stats .stats-table tbody tr:nth-child(even) td.ts-label{background:var(--neutral-soft)}
+  [data-theme="dark"] .match-stats .stats-table thead th:first-child,
+  [data-theme="dark"] .match-stats .stats-table td.pl-name,
+  [data-theme="dark"] .match-stats .stats-table td.ts-label{
+    box-shadow:-10px 0 10px -8px rgba(0,0,0,.65);
+  }
   .match-stats ul.stats-notes{margin-top:2px}
   @media (max-width:480px){
     .match-stats{padding:12px 10px}
-    .match-stats .stats-table{font-size:.82rem}
-    .match-stats .stats-table th,.match-stats .stats-table td{padding:6px 3px}
-    .match-stats .stats-table thead th{font-size:.74rem}
+    .match-stats .stats-table{font-size:.9rem}
+    .match-stats .stats-table th,.match-stats .stats-table td{padding:8px 9px}
+    .match-stats .stats-table thead th{font-size:.82rem}
+    .match-stats .stats-table td.pl-name{min-width:164px}
+    .match-stats .stats-table td.ts-label{min-width:140px}
+    .match-stats .stats-table th.num,.match-stats .stats-table td.num{min-width:64px}
+    .match-stats .team-stats-table th.num,.match-stats .team-stats-table td.num{min-width:74px}
   }
   /* «أرقام الماتش» is the one merged section: period/set scores and
      scorers plus top scorer / verified stats under a single title.
@@ -5577,8 +5638,9 @@
         + (p.team ? '<span class="pl-team">' + esc(p.team) + '</span>' : '')
         + '</td>' + cells + '</tr>';
     }).join("");
-    return '<table class="stats-table players-table"><thead><tr>' + head
-      + '</tr></thead><tbody>' + rows + '</tbody></table>';
+    return '<div class="stats-scroll-frame"><div class="stats-scroll" tabindex="0" role="region" aria-label="جدول إحصائيات اللاعبين — قابل للتمرير أفقيًا">'
+      + '<table class="stats-table players-table"><thead><tr>' + head
+      + '</tr></thead><tbody>' + rows + '</tbody></table></div></div>';
   }
   function teamStatsTableHTML(m, teamStats){
     var oppName = m.opponent
@@ -5588,10 +5650,11 @@
         + '<td class="num ahly-val" dir="ltr"><bdi>' + esc(r.ahly) + '</bdi></td>'
         + '<td class="num" dir="ltr"><bdi>' + esc(r.opp) + '</bdi></td></tr>';
     }).join("");
-    return '<table class="stats-table team-stats-table"><thead><tr>'
+    return '<div class="stats-scroll-frame"><div class="stats-scroll" tabindex="0" role="region" aria-label="جدول إحصائيات الفريق — قابل للتمرير أفقيًا">'
+      + '<table class="stats-table team-stats-table"><thead><tr>'
       + '<th scope="col">الإحصائية</th><th scope="col" class="num">الأهلي</th>'
       + '<th scope="col" class="num">' + esc(oppName) + '</th>'
-      + '</tr></thead><tbody>' + rows + '</tbody></table>';
+      + '</tr></thead><tbody>' + rows + '</tbody></table></div></div>';
   }
   function statsBodyHTML(m){
     if(!m.stats) return "";
