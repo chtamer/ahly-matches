@@ -3921,9 +3921,15 @@
     }
     if(label){
       var seg = label.split("·")[0].trim();
+      /* Badge shows the period/set/half alone («الفترة الأولى»,
+         «الشوط الثاني») — drop a trailing «جارية»/«جارٍ» from the
+         data label; the pulsing dot + «مباشر» already say it's live. */
+      seg = seg.replace(/\s+(?:جارية|جارٍ|جاري|جاريا|جاريًا|جار)(?:\s+الآن)?\s*$/, "")
+               .replace(/\s+(?:جارية|جارٍ|جاري|جاريا|جاريًا|جار)(?=\s+\d{1,2}:\d{2})/, "")
+               .trim();
       var clock = label.match(/\d{1,2}:\d{2}/);
       if(clock && seg.indexOf(clock[0]) < 0) seg += " · " + clock[0];
-      return {text:seg, aria:label, kind:"live"};
+      return {text:seg, aria:seg, kind:"live"};
     }
     return null;
   }
