@@ -188,6 +188,13 @@
     margin-top:4px;color:var(--muted);font-weight:700;font-size:.9rem;text-align:center;
   }
   .summary-when .when-text{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+  /* Full live label line under the score, shown when the label
+     qualifies the score (e.g. «آخر نتيجة موثقة») so the HT badge
+     alone can't be read as a confirmed half-time score. */
+  .summary-live-note{
+    display:block;margin-top:4px;text-align:center;
+    color:var(--red-deep);font-weight:700;font-size:.9rem;line-height:1.5;
+  }
   .match-body{
     display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
     transition:grid-template-rows .34s ease,opacity .28s ease,visibility 0s linear .34s;
@@ -975,7 +982,7 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
         الجمعة 18 ديسمبر 2026
       </span>
-      <span class="hero-meta">آخر تحديث 4:45 عصرًا</span>
+      <span class="hero-meta">آخر تحديث 4:52 عصرًا</span>
     </div>
     <p class="hero-desc">كل ألعاب الأهلي — فريق أول وناشئين، ولايف قدم وسلة وطائرة</p>
     <div class="unofficial" role="note">
@@ -1159,7 +1166,7 @@
 <script type="application/json" id="ahly-data">
 {
   "schemaVersion": 1,
-  "lastUpdatedISO": "2026-12-18T16:45:00+02:00",
+  "lastUpdatedISO": "2026-12-18T16:52:00+02:00",
   "timezone": "Africa/Cairo",
   "live": {
     "sports": [
@@ -1211,7 +1218,7 @@
         "away": 31
       },
       "live": {
-        "label": "الفترة الثانية جارية (متبقي 0:42) · الأهلي متقدم 50 - 31",
+        "label": "استراحة بين الشوطين · آخر نتيجة موثقة 50 - 31",
         "period": 2,
         "source": "https://www.youtube.com/watch?v=v3PGtDPAGMI"
       },
@@ -3130,8 +3137,8 @@
       tournament:"دوري أليانز الممتاز (دوري السوبر) — المجموعة الثانية، الجولة الأولى",
       home:"الأهلي", away:"الأوليمبي",
       date:"2026-12-18", dateLabel:"الجمعة 18 ديسمبر 2026", time:"4:00 عصرًا",
-      venue:"صالة الشرقية للدخان", status:"live", score:"50 - 31", liveLabel:"الفترة الثانية جارية (متبقي 0:42) · الأهلي متقدم 50 - 31",
-      live:{label:"الفترة الثانية جارية (متبقي 0:42) · الأهلي متقدم 50 - 31", period:2, source:"https://www.youtube.com/watch?v=v3PGtDPAGMI"},
+      venue:"صالة الشرقية للدخان", status:"live", score:"50 - 31", liveLabel:"استراحة بين الشوطين · آخر نتيجة موثقة 50 - 31",
+      live:{label:"استراحة بين الشوطين · آخر نتيجة موثقة 50 - 31", period:2, source:"https://www.youtube.com/watch?v=v3PGtDPAGMI"},
       startISO:"2026-12-18T16:00:00+02:00",
       broadcast:"يوتيوب الاتحاد المصري لكرة السلة (بث مباشر)",
       broadcastSource:"https://www.youtube.com/watch?v=v3PGtDPAGMI",
@@ -4227,10 +4234,18 @@
          : m.timeNote ? ' · ' + esc(m.timeNote) : '');
     var pill = statusPill(m);
     var clock = clockInfo(m);
+    /* When the live label qualifies the score as the last verified
+       one («آخر نتيجة موثقة»), show the full label visibly under
+       the score — the HT badge alone could be misread as a
+       confirmed half-time score. Badge, pill and score stay. */
+    var liveLabelText = m.status === "live"
+      ? (m.liveLabel || (m.live && m.live.label) || "") : "";
+    var liveNote = liveLabelText.indexOf("آخر نتيجة موثقة") >= 0
+      ? '<span class="summary-live-note">'+isolateNums(liveLabelText)+'</span>' : "";
     return '<article class="match'+(open ? " open" : "")+(m.outcome ? " outcome-"+esc(m.outcome) : "")+'" data-match-card="'+esc(m.id)+'" data-sport="'+esc(m.sport)+'">'
       + '<button type="button" class="match-summary" data-toggle="'+esc(m.id)+'"'
       +   ' aria-expanded="'+open+'" aria-controls="'+esc(bodyId)+'"'
-      +   ' aria-label="'+(open ? "اقفل تفاصيل" : "افتح تفاصيل")+' ماتش '+esc(ahlyFirstSides(m).first)+(ahlyFirstSides(m).second ? " ضد "+esc(ahlyFirstSides(m).second) : "")+(m.status === "live" ? "، مباشر الآن" : "")+(clock ? "، "+esc(clock.aria) : "")+'">'
+      +   ' aria-label="'+(open ? "اقفل تفاصيل" : "افتح تفاصيل")+' ماتش '+esc(ahlyFirstSides(m).first)+(ahlyFirstSides(m).second ? " ضد "+esc(ahlyFirstSides(m).second) : "")+(m.status === "live" ? "، مباشر الآن" : "")+(liveNote ? "، "+esc(liveLabelText) : clock ? "، "+esc(clock.aria) : "")+'">'
       +   '<span class="summary-top">'
       +     '<span class="sport-tag"><span class="sport-ico">'+ballIcon(m.sport,24)+'</span>'
       +       esc(m.sportLabel)
@@ -4242,6 +4257,7 @@
       +   '</span>'
       +   '<span class="chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>'
       +   '<span class="summary-title">'+summaryTitleHTML(m)+'</span>'
+      +   liveNote
       +   '<span class="summary-when"><span class="when-text">'+when+'</span></span>'
       + '</button>'
       + '<div class="match-body" id="'+esc(bodyId)+'"'+(open ? "" : ' inert aria-hidden="true"')+'>'
