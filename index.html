@@ -227,11 +227,6 @@
   }
   .match-body-inner{overflow:hidden;min-height:0}
   .match-body-inner > :first-child{margin-top:12px}
-  .toggle-all{
-    margin-inline-start:auto;flex:0 0 auto;border:1.5px solid var(--red);background:transparent;color:var(--red);
-    font-weight:700;font-size:.85rem;padding:5px 13px;border-radius:999px;min-height:36px;
-    display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
-  }
   .section-head{align-items:center}
   .match-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
   .sport-tag{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem}
@@ -1075,11 +1070,36 @@
      the right edge of the card (first in the RTL row); the auto
      inline-end margin pushes the sport tag to the opposite side. */
   .news-time{margin-inline-end:auto;color:var(--muted);font-weight:700;font-size:.82rem;white-space:nowrap;direction:rtl;text-align:right;font-variant-numeric:tabular-nums}
+  /* News cards are collapsed by default: the header (meta chips +
+     date + title + expand arrow) is the toggle button, and the
+     summary, original-article link and share button fold away in
+     .news-body until the card is opened — same fold as match cards. */
+  .news-head{
+    display:block;width:100%;text-align:start;background:transparent;border:0;
+    padding:0;color:inherit;border-radius:12px;cursor:pointer;font:inherit;
+  }
+  .news-title-row{display:flex;align-items:flex-start;gap:10px}
   .news-title{
-    margin:0 0 6px;font-size:1.13rem;font-weight:700;line-height:1.5;
+    flex:1;min-width:0;margin:0;font-size:1.13rem;font-weight:700;line-height:1.5;
     font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   }
-  .news-summary{margin:0;color:var(--muted);font-weight:600;font-size:.96rem;line-height:1.75}
+  .news-chevron{
+    width:32px;height:32px;border-radius:9px;background:var(--red-soft);color:var(--red);
+    border:1.5px solid var(--red);margin-top:2px;
+    display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+    transition:transform .3s ease;
+  }
+  .news-card.open .news-chevron{transform:rotate(180deg)}
+  .news-body{
+    display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
+    transition:grid-template-rows .34s ease,opacity .28s ease,visibility 0s linear .34s;
+  }
+  .news-card.open .news-body{
+    grid-template-rows:1fr;opacity:1;visibility:visible;
+    transition:grid-template-rows .34s ease,opacity .28s ease;
+  }
+  .news-body-inner{overflow:hidden;min-height:0}
+  .news-summary{margin:8px 0 0;color:var(--muted);font-weight:600;font-size:.96rem;line-height:1.75}
   .news-foot{
     margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;
     display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;
@@ -1326,10 +1346,6 @@
   <div class="section-head" id="matchesHead">
     <h2 id="sectionTitle">ماتشات النهاردة</h2>
     <span class="n" id="sectionCount"></span>
-    <button type="button" class="toggle-all" id="toggleAllBtn" hidden>
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      <span id="toggleAllLabel">افتح الكل</span>
-    </button>
   </div>
   <div class="list" id="matchList"><p class="sr-only" role="status">جارٍ تحميل الماتشات…</p><div class="skeleton-card" aria-hidden="true"><div class="sk-top"><span class="sk sk-ico"></span><span class="sk sk-line sk-w40"></span></div><div class="sk sk-title sk-w65"></div><div class="sk sk-when sk-w30"></div></div><div class="skeleton-card" aria-hidden="true"><div class="sk-top"><span class="sk sk-ico"></span><span class="sk sk-line sk-w40"></span></div><div class="sk sk-title sk-w65"></div><div class="sk sk-when sk-w30"></div></div><div class="skeleton-card" aria-hidden="true"><div class="sk-top"><span class="sk sk-ico"></span><span class="sk sk-line sk-w40"></span></div><div class="sk sk-title sk-w65"></div><div class="sk sk-when sk-w30"></div></div></div>
   <div class="empty" id="emptyState" hidden>
@@ -4530,8 +4546,6 @@
     if(Object.prototype.hasOwnProperty.call(expandedState, m.id)) return expandedState[m.id];
     return false;
   }
-  var visibleMatchIds = [];
-
   function esc(s){
     return String(s).replace(/[&<>"']/g, function(c){
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
@@ -4681,8 +4695,6 @@
   var heroEl = document.getElementById("heroSection");
   var liveSectionEl = document.getElementById("liveSection");
   var newsEl = document.getElementById("newsSection");
-  var toggleAllBtn = document.getElementById("toggleAllBtn");
-  var toggleAllLabel = document.getElementById("toggleAllLabel");
   var TAB_TITLES = {today:"ماتشات النهاردة", upcoming:"اللي جاي", results:"آخر النتائج", news:"الأخبار", tables:"الجداول", settings:"الإعدادات"};
   var dateNavEl = document.getElementById("dateNav");
   var prevDayBtn = document.getElementById("prevDayBtn");
@@ -5161,14 +5173,6 @@
       + '</article>';
   }
 
-  function refreshToggleAll(){
-    toggleAllBtn.hidden = visibleMatchIds.length === 0;
-    var anyClosed = visibleMatchIds.some(function(id){
-      var m = MATCHES.filter(function(x){ return x.id === id; })[0];
-      return m && !isExpanded(m);
-    });
-    toggleAllLabel.textContent = anyClosed ? "افتح الكل" : "اقفل الكل";
-  }
   /* Open/close every rendered copy of a card (list + live section)
      in place, so the fold animates and inner buttons never toggle. */
   function setCardOpen(id, open){
@@ -5188,7 +5192,6 @@
         else { body.setAttribute("inert", ""); body.setAttribute("aria-hidden", "true"); }
       }
     });
-    refreshToggleAll();
   }
 
   function render(){
@@ -5231,11 +5234,9 @@
         (filtered.length === 1 ? " ماتش"
          : state.tab === "results" ? " نتيجة وإنجاز" : " ماتشات") + "</span>"
       : "";
-    visibleMatchIds = filtered.map(function(m){ return m.id; });
     listEl.innerHTML = filtered.map(function(m){ return cardHTML(m, "list"); }).join("");
     emptyEl.hidden = filtered.length > 0;
     listEl.hidden = filtered.length === 0;
-    refreshToggleAll();
     if(filtered.length === 0){
       /* A chosen day with nothing recorded at all (before filters)
          gets its own clear message; a day that has matches but the
@@ -5314,6 +5315,9 @@
     if(newsDataEl) NEWS = JSON.parse(newsDataEl.textContent).news || [];
   }catch(e){ NEWS = []; }
   var newsScope = "all";
+  /* News cards start folded (title + source/date chips only); the
+     reader's own open/close choices stick across filter re-renders. */
+  var newsExpandedState = {};
   var newsListEl = document.getElementById("newsList");
   var newsEmptyEl = document.getElementById("newsEmpty");
   var newsCountEl = document.getElementById("newsCount");
@@ -5383,19 +5387,28 @@
     var sportHTML = newsSportHTML(n);
     var newsDate = numericNewsDate(n);
     var topRow = (sportHTML || newsDate)
-      ? '<div class="news-meta-row">'
+      ? '<span class="news-meta-row">'
         + (newsDate ? numericDateHTML(newsDate.iso, "news-time") : '')
         + sportHTML
-        + '</div>'
+        + '</span>'
       : '';
-    return '<article class="news-card" id="news-' + esc(n.id) + '">'
-      + '<div class="news-meta">' + topRow
-      + '<div class="news-meta-row"><span class="news-source">' + esc(n.source) + '</span>'
+    var open = !!newsExpandedState[n.id];
+    var bodyId = "news-body-" + n.id;
+    return '<article class="news-card' + (open ? " open" : "") + '" id="news-' + esc(n.id) + '">'
+      + '<button type="button" class="news-head" data-news-toggle="' + esc(n.id) + '"'
+      + ' aria-expanded="' + open + '" aria-controls="' + esc(bodyId) + '"'
+      + ' aria-label="' + (open ? "اقفل تفاصيل خبر: " : "افتح تفاصيل خبر: ") + esc(n.title) + '">'
+      + '<span class="news-meta">' + topRow
+      + '<span class="news-meta-row"><span class="news-source">' + esc(n.source) + '</span>'
       + '<span class="news-scope' + (n.scope === "global" ? " global" : "") + '">'
       + (n.scope === "global" ? "موقع عالمي" : "موقع مصري") + '</span>'
       + (n.lang ? '<span class="news-lang">' + esc(n.lang) + '</span>' : '')
-      + '</div></div>'
-      + '<h3 class="news-title">' + esc(n.title) + '</h3>'
+      + '</span></span>'
+      + '<span class="news-title-row"><span class="news-title">' + esc(n.title) + '</span>'
+      + '<span class="news-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></span>'
+      + '</button>'
+      + '<div class="news-body" id="' + esc(bodyId) + '"' + (open ? "" : ' inert aria-hidden="true"') + '>'
+      + '<div class="news-body-inner">'
       + '<p class="news-summary">' + isolateNums(n.summary) + '</p>'
       + '<div class="news-foot"><a class="news-link" href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer">'
       + 'اقرأ الخبر الأصلي في ' + esc(n.source) + extIcon + '</a>'
@@ -5403,6 +5416,7 @@
       + ' aria-label="شارك خبر: ' + esc(n.title) + '">'
       + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.6 10.6 6.8-3.2M8.6 13.4l6.8 3.2"/></svg>'
       + 'شارك الخبر</button></div>'
+      + '</div></div>'
       + '</article>';
   }
   function renderNews(){
@@ -5453,12 +5467,39 @@
       copyNewsText(text);
     }
   }
+  /* Open/close a news card in place, so the fold animates; the
+     link and share button live in the body, outside the header
+     toggle, so they never fold the card by mistake. */
+  function setNewsOpen(id, open){
+    newsExpandedState[id] = open;
+    var card = document.getElementById("news-" + id);
+    if(!card) return;
+    card.classList.toggle("open", open);
+    var head = card.querySelector("[data-news-toggle]");
+    var body = card.querySelector(".news-body");
+    if(head){
+      head.setAttribute("aria-expanded", open ? "true" : "false");
+      head.setAttribute("aria-label",
+        head.getAttribute("aria-label").replace(open ? "افتح تفاصيل خبر" : "اقفل تفاصيل خبر",
+                                                open ? "اقفل تفاصيل خبر" : "افتح تفاصيل خبر"));
+    }
+    if(body){
+      if(open){ body.removeAttribute("inert"); body.removeAttribute("aria-hidden"); }
+      else { body.setAttribute("inert", ""); body.setAttribute("aria-hidden", "true"); }
+    }
+  }
   newsListEl.addEventListener("click", function(e){
     var btn = e.target.closest("[data-news-share]");
-    if(!btn) return;
-    var id = btn.getAttribute("data-news-share");
-    var item = NEWS.filter(function(n){ return String(n.id) === id; })[0];
-    if(item) shareNews(item);
+    if(btn){
+      var shareId = btn.getAttribute("data-news-share");
+      var item = NEWS.filter(function(n){ return String(n.id) === shareId; })[0];
+      if(item) shareNews(item);
+      return;
+    }
+    var head = e.target.closest("[data-news-toggle]");
+    if(!head) return;
+    var id = head.getAttribute("data-news-toggle");
+    setNewsOpen(id, !newsExpandedState[id]);
   });
   document.querySelectorAll("[data-news-scope]").forEach(function(btn){
     btn.addEventListener("click", function(){
@@ -5511,8 +5552,10 @@
         document.querySelectorAll("[data-news-scope]").forEach(function(b){
           b.setAttribute("aria-pressed", b.getAttribute("data-news-scope") === "all" ? "true" : "false");
         });
-        renderNews();
       }
+      /* Arriving from the ticker opens that story's details. */
+      newsExpandedState[id] = true;
+      renderNews();
       activateTab("news");
       setTimeout(function(){
         var card = document.getElementById("news-" + id);
@@ -5604,13 +5647,6 @@
     var id = btn.getAttribute("data-toggle");
     var m = MATCHES.filter(function(x){ return x.id === id; })[0];
     if(m) setCardOpen(id, !isExpanded(m));
-  });
-  toggleAllBtn.addEventListener("click", function(){
-    var anyClosed = visibleMatchIds.some(function(id){
-      var m = MATCHES.filter(function(x){ return x.id === id; })[0];
-      return m && !isExpanded(m);
-    });
-    visibleMatchIds.forEach(function(id){ setCardOpen(id, anyClosed); });
   });
 
   /* Remind toggle (session only) */
