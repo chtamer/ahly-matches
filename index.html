@@ -688,6 +688,55 @@
   @keyframes ptrSpin{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion: reduce){ .ptr.refreshing .ptr-icon{animation:none} }
 
+  /* ---------- Date navigation (الرجوع لتاريخ سابق) ----------
+     Arrows step one day back/forward, the native date picker jumps
+     to any date, and «ارجع لنهاردة» appears whenever the shown day
+     is not today. Shown only in the «النهاردة» tab. */
+  .date-nav{
+    margin-top:16px;background:var(--card);border:1px solid var(--line);
+    border-radius:18px;box-shadow:var(--shadow);padding:10px;
+    display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:stretch;
+    scroll-margin-top:calc(var(--appbar-h) + var(--controls-h) + 10px);
+  }
+  .date-step{
+    border:0;background:var(--red-soft);color:var(--red-deep);
+    border-radius:14px;min-width:72px;min-height:56px;padding:8px 10px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    font-weight:700;font-size:.84rem;line-height:1.25;
+  }
+  .date-step:active{transform:translateY(1px)}
+  .date-pick{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    min-width:0;padding:2px 4px;text-align:center;
+  }
+  .date-pick-label{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 9px;
+    font-family:"El Messiri","IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;
+    font-size:1.12rem;font-weight:700;line-height:1.35;color:var(--ink);
+  }
+  .date-rel{
+    font-family:"IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;
+    font-size:.8rem;font-weight:700;background:var(--red-soft);color:var(--red-deep);
+    padding:2px 11px;border-radius:999px;white-space:nowrap;
+  }
+  .date-input{
+    width:100%;max-width:210px;min-height:42px;
+    border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);
+    padding:7px 12px;font-weight:700;font-size:.98rem;text-align:center;
+  }
+  .date-input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+  .back-today{
+    grid-column:1 / -1;border:0;background:#c8102e;color:#fff;
+    font-weight:700;font-size:1rem;padding:11px 18px;border-radius:13px;min-height:46px;
+    box-shadow:0 5px 16px rgba(200,16,46,.3);
+  }
+  .back-today:active{transform:translateY(1px)}
+  @media (max-width:420px){
+    .date-step{min-width:62px;padding:8px 6px;font-size:.8rem}
+    .date-pick-label{font-size:1.02rem}
+    .date-input{font-size:.92rem;padding:7px 8px}
+  }
+
 </style>
 </head>
 <body>
@@ -811,6 +860,23 @@
 </div>
 
 <main class="wrap">
+  <div class="date-nav" id="dateNav" aria-label="التنقل بين الأيام">
+    <button type="button" class="date-step" id="prevDayBtn" aria-label="اليوم اللي قبله">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      اللي قبله
+    </button>
+    <div class="date-pick">
+      <span class="date-pick-label"><span id="selectedDateLabel">الجمعة 18 ديسمبر 2026</span><span class="date-rel" id="selectedDateRel">النهاردة</span></span>
+      <label class="sr-only" for="dateInput">اختار التاريخ</label>
+      <input class="date-input" id="dateInput" type="date" dir="ltr" value="2026-12-18" aria-label="اختار التاريخ" />
+    </div>
+    <button type="button" class="date-step" id="nextDayBtn" aria-label="اليوم اللي بعده">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+      اللي بعده
+    </button>
+    <button type="button" class="back-today" id="backTodayBtn" hidden>ارجع لنهاردة</button>
+  </div>
+
   <div class="section-head" id="matchesHead">
     <h2 id="sectionTitle">ماتشات النهاردة</h2>
     <span class="n" id="sectionCount"></span>
@@ -3168,7 +3234,41 @@
     }
   ];
 
-  var state = { tab:"today", sport:"all", category:"all" };
+  /* state.date is the day shown in the «النهاردة» tab: it starts at
+     TODAY, and the date arrows / picker move it to any earlier or
+     later day so past results stay reachable. */
+  var state = { tab:"today", sport:"all", category:"all", date:TODAY };
+
+  var WEEKDAYS_AR = ["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  var MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  function parseISODate(iso){
+    var p = String(iso).split("-");
+    return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12));
+  }
+  function isValidISODate(iso){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return false;
+    var d = parseISODate(iso), p = iso.split("-");
+    return d.getUTCFullYear() === +p[0] && d.getUTCMonth() === +p[1] - 1
+      && d.getUTCDate() === +p[2];
+  }
+  function shiftISODate(iso, days){
+    var d = parseISODate(iso);
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+  }
+  function formatDateAr(iso, withYear){
+    var d = parseISODate(iso);
+    return WEEKDAYS_AR[d.getUTCDay()] + " " + d.getUTCDate() + " "
+      + MONTHS_AR[d.getUTCMonth()]
+      + (withYear ? " " + d.getUTCFullYear() : "");
+  }
+  function relativeDayLabel(iso){
+    var diff = Math.round((parseISODate(iso) - parseISODate(TODAY)) / 86400000);
+    if(diff === 0) return "النهاردة";
+    if(diff === -1) return "امبارح";
+    if(diff === 1) return "بكرة";
+    return "";
+  }
   function catOf(m){ return m.category || "first"; }
   function catLabelOf(m){ return m.categoryLabel || "فريق أول"; }
   var reminded = {};
@@ -3189,7 +3289,7 @@
   }
   function inTab(m, tab){
     if(tab === "tables") return false;
-    if(tab === "today") return m.date === TODAY;
+    if(tab === "today") return m.date === state.date;
     if(tab === "upcoming") return m.status === "upcoming" || m.status === "tba" || m.status === "live";
     if(tab === "results") return m.status === "finished" || m.status === "achievement";
     return true;
@@ -3241,6 +3341,45 @@
   var toggleAllBtn = document.getElementById("toggleAllBtn");
   var toggleAllLabel = document.getElementById("toggleAllLabel");
   var TAB_TITLES = {today:"ماتشات النهاردة", upcoming:"اللي جاي", results:"آخر النتائج", all:"كل الماتشات", tables:"الجداول", settings:"الإعدادات"};
+  var dateNavEl = document.getElementById("dateNav");
+  var prevDayBtn = document.getElementById("prevDayBtn");
+  var nextDayBtn = document.getElementById("nextDayBtn");
+  var backTodayBtn = document.getElementById("backTodayBtn");
+  var dateInputEl = document.getElementById("dateInput");
+  var selectedDateLabelEl = document.getElementById("selectedDateLabel");
+  var selectedDateRelEl = document.getElementById("selectedDateRel");
+  var resetBtnEl = document.getElementById("resetBtn");
+  var resetMode = "all";
+
+  /* Keep the date bar in sync with state.date; it only belongs to
+     the «النهاردة» tab, where it browses any chosen day. */
+  function updateDateNav(){
+    dateNavEl.hidden = state.tab !== "today";
+    selectedDateLabelEl.textContent = formatDateAr(state.date, true);
+    var rel = relativeDayLabel(state.date);
+    selectedDateRelEl.textContent = rel;
+    selectedDateRelEl.hidden = !rel;
+    if(dateInputEl.value !== state.date) dateInputEl.value = state.date;
+    dateInputEl.setAttribute("aria-label",
+      "اختار التاريخ، المعروض دلوقتي " + formatDateAr(state.date, true));
+    prevDayBtn.setAttribute("aria-label",
+      "اليوم اللي قبله: " + formatDateAr(shiftISODate(state.date, -1), true));
+    nextDayBtn.setAttribute("aria-label",
+      "اليوم اللي بعده: " + formatDateAr(shiftISODate(state.date, 1), true));
+    backTodayBtn.hidden = state.date === TODAY;
+  }
+  function setSelectedDate(iso){
+    if(!isValidISODate(iso)) return;
+    state.date = iso;
+    expandedState = {};
+    render();
+    /* Bring the date bar (and the day's matches under it) into view,
+       so «ارجع لنهاردة» and the results are never hidden below the
+       bottom navigation when the page was scrolled to the top. */
+    var reduceMotion = window.matchMedia
+      && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    dateNavEl.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block:"start"});
+  }
 
   function statusPill(m){
     if(m.status === "live") return '<span class="status live"><span class="pulse-dot" aria-hidden="true"></span>مباشر الآن</span>';
@@ -3486,6 +3625,7 @@
        filters hide while either is open. */
     var isTables = state.tab === "tables";
     var isSettings = state.tab === "settings";
+    updateDateNav();
     standingsEl.hidden = !isTables;
     settingsPanelEl.hidden = !isSettings;
     matchesHeadEl.hidden = isTables || isSettings;
@@ -3504,7 +3644,9 @@
       return true;
     });
     filtered = sortMatches(filtered, state.tab);
-    titleEl.textContent = TAB_TITLES[state.tab];
+    titleEl.textContent = state.tab === "today" && state.date !== TODAY
+      ? "ماتشات " + formatDateAr(state.date, state.date.slice(0, 4) !== TODAY.slice(0, 4))
+      : TAB_TITLES[state.tab];
     countEl.textContent = filtered.length
       ? (filtered.length === 1 ? "ماتش واحد"
          : filtered.length + (state.tab === "results" ? " نتيجة وإنجاز" : " ماتشات"))
@@ -3515,12 +3657,15 @@
     listEl.hidden = filtered.length === 0;
     refreshToggleAll();
     if(filtered.length === 0){
-      /* «النهاردة» is the default tab: if there are truly no matches
-         today, say so kindly and show the nearest upcoming match
-         below, without switching away from the today tab. */
-      var noMatchesToday = state.tab === "today" &&
-        !MATCHES.some(function(m){ return m.date === TODAY; });
-      if(noMatchesToday){
+      /* A chosen day with nothing recorded at all (before filters)
+         gets its own clear message; a day that has matches but the
+         sport/category filters hide them all is a filter problem. */
+      var noMatchesThatDay = state.tab === "today" &&
+        !MATCHES.some(function(m){ return m.date === state.date; });
+      if(noMatchesThatDay && state.date === TODAY){
+        /* «النهاردة» is the default tab: if there are truly no matches
+           today, say so kindly and show the nearest upcoming match
+           below, without switching away from the today tab. */
         var nearest = sortMatches(MATCHES.filter(function(m){
           return (m.status === "upcoming" || m.status === "live") && m.date && m.date > TODAY;
         }), "upcoming")[0];
@@ -3528,6 +3673,8 @@
         emptyDescEl.textContent = nearest
           ? "النهاردة يوم راحة للأهلي، بس أقرب ماتش جاي مستنيك تحت — جهّز نفسك له من دلوقتي."
           : "النهاردة يوم راحة للأهلي، وأول ما يتحدد ماتش جديد هيظهر هنا وفي تبويب «اللي جاي».";
+        resetMode = "all";
+        resetBtnEl.textContent = "عرض كل الماتشات";
         if(nearest){
           visibleMatchIds = [nearest.id];
           listEl.innerHTML = '<div class="section-head" style="margin-top:18px"><h2>أقرب ماتش جاي</h2></div>'
@@ -3535,9 +3682,23 @@
           listEl.hidden = false;
           refreshToggleAll();
         }
+      } else if(noMatchesThatDay){
+        emptyTitleEl.textContent = "مفيش ماتشات مسجلة في اليوم ده";
+        emptyDescEl.textContent = "مفيش ماتشات للأهلي مسجلة عندنا يوم "
+          + formatDateAr(state.date, true)
+          + ". جرّب اليوم اللي قبله أو اللي بعده بالأسهم اللي فوق، أو اختار تاريخ تاني.";
+        resetMode = "today";
+        resetBtnEl.textContent = "شوف ماتشات النهاردة";
+      } else if(state.tab === "today"){
+        emptyTitleEl.textContent = "مفيش ماتشات مطابقة للفلاتر دي في اليوم ده";
+        emptyDescEl.textContent = "جرّب لعبة أو فئة تانية، أو اعرض كل ماتشات اليوم ده.";
+        resetMode = "day-filters";
+        resetBtnEl.textContent = "عرض كل ماتشات اليوم ده";
       } else {
         emptyTitleEl.textContent = "مفيش ماتشات مطابقة للفلاتر دي";
         emptyDescEl.textContent = "جرّب لعبة أو فئة تانية، أو امسح الفلاتر وشوف الكل.";
+        resetMode = "all";
+        resetBtnEl.textContent = "عرض كل الماتشات";
       }
     }
   }
@@ -3554,7 +3715,8 @@
     render();
     renderLive();
     var target = name === "tables" ? standingsEl
-      : name === "settings" ? settingsPanelEl : matchesHeadEl;
+      : name === "settings" ? settingsPanelEl
+      : name === "today" ? dateNavEl : matchesHeadEl;
     var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     target.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block:"start"});
   }
@@ -3563,8 +3725,27 @@
   });
   ["today","upcoming","results","all"].forEach(function(t){
     var el = document.querySelector('[data-cnt="'+t+'"]');
-    if(el) el.textContent = MATCHES.filter(function(m){ return inTab(m,t); }).length;
+    if(el) el.textContent = MATCHES.filter(function(m){
+      return t === "today" ? m.date === TODAY : inTab(m,t);
+    }).length;
   });
+
+  /* Date navigation: step a day either way, jump with the picker,
+     or come straight back to today. */
+  prevDayBtn.addEventListener("click", function(){
+    setSelectedDate(shiftISODate(state.date, -1));
+  });
+  nextDayBtn.addEventListener("click", function(){
+    setSelectedDate(shiftISODate(state.date, 1));
+  });
+  backTodayBtn.addEventListener("click", function(){
+    setSelectedDate(TODAY);
+  });
+  dateInputEl.addEventListener("change", function(){
+    if(isValidISODate(dateInputEl.value)) setSelectedDate(dateInputEl.value);
+    else updateDateNav();
+  });
+  updateDateNav();
 
   /* Sport filters */
   var filtersEl = document.getElementById("sportFilters");
@@ -3622,8 +3803,24 @@
   });
 
   /* Reset */
-  document.getElementById("resetBtn").addEventListener("click", function(){
-    state = {tab:"all", sport:"all", category:"all"};
+  resetBtnEl.addEventListener("click", function(){
+    if(resetMode === "today"){
+      setSelectedDate(TODAY);
+      return;
+    }
+    if(resetMode === "day-filters"){
+      state.sport = "all";
+      state.category = "all";
+      filtersEl.querySelectorAll(".chip").forEach(function(c){
+        c.setAttribute("aria-pressed", c.getAttribute("data-sport") === "all" ? "true" : "false");
+      });
+      catFiltersEl.querySelectorAll(".cat-tab").forEach(function(c){
+        c.setAttribute("aria-pressed", c.getAttribute("data-cat") === "all" ? "true" : "false");
+      });
+      render();
+      return;
+    }
+    state = {tab:"all", sport:"all", category:"all", date:state.date};
     tabs.forEach(function(b){
       b.setAttribute("aria-selected", b.getAttribute("data-tab") === "all" ? "true" : "false");
     });
@@ -4006,6 +4203,7 @@
       state.tab = params.tab;
       if(validSports[params.sport]) state.sport = params.sport;
       if(validCats[params.cat]) state.category = params.cat;
+      if(isValidISODate(params.date)) state.date = params.date;
       tabs.forEach(function(b){
         b.setAttribute("aria-selected", b.getAttribute("data-tab") === state.tab ? "true" : "false");
       });
@@ -4052,7 +4250,8 @@
       ptrLabel.textContent = "جارٍ التحديث…";
       try{
         history.replaceState(null, "",
-          "#tab=" + state.tab + "&sport=" + state.sport + "&cat=" + state.category);
+          "#tab=" + state.tab + "&sport=" + state.sport + "&cat=" + state.category
+          + "&date=" + state.date);
       }catch(e){}
       var reloaded = false;
       function reload(){
