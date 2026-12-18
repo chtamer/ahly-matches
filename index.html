@@ -7,6 +7,16 @@
 <script>
   /* Optional dark mode: default is light; restore the saved choice before paint. */
   try{ if(localStorage.getItem("ahly-theme")==="dark") document.documentElement.setAttribute("data-theme","dark"); }catch(e){}
+  /* Splash («الأهلي فوق الجميع»): skip it before first paint when a
+     pull-to-refresh hash is restoring tab/date state, or when the
+     user prefers reduced motion, so it never flashes or annoys. */
+  try{
+    if(window.location.hash || window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      document.documentElement.classList.add("no-splash");
+    }else{
+      document.documentElement.classList.add("splash-on");
+    }
+  }catch(e){}
 </script>
 <title>ماتشات الأهلي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -739,9 +749,112 @@
     .date-input{font-size:.92rem;padding:7px 8px}
   }
 
+  /* ---------- Splash: «الأهلي فوق الجميع» ----------
+     Full-screen opening page on a fresh open: the eagle above the
+     phrase in large red El Messiri, held about a second, then it
+     fades away and is removed from the DOM. Skipped entirely on
+     pull-to-refresh restores (hash state) and for reduced motion —
+     the head script flags those before first paint. The keyframe
+     failsafe also hides it even if the dismiss script never runs. */
+  html.splash-on body{overflow:hidden}
+  .no-splash .splash{display:none}
+  .splash{
+    position:fixed;inset:0;z-index:200;
+    display:flex;align-items:center;justify-content:center;
+    padding:24px;text-align:center;
+    background:
+      radial-gradient(ellipse 90% 55% at 50% 42%,rgba(255,255,255,.95) 0%,rgba(255,255,255,0) 70%),
+      repeating-linear-gradient(115deg,rgba(200,16,46,.04) 0 14px,transparent 14px 28px),
+      linear-gradient(165deg,#ffffff 0%,#fff1f3 55%,#ffe0e6 100%);
+    opacity:1;visibility:visible;
+    transition:opacity .45s ease,visibility 0s linear .45s;
+    animation:splashFailsafe .45s ease 2.4s forwards;
+  }
+  [data-theme="dark"] .splash{
+    background:
+      radial-gradient(ellipse 90% 55% at 50% 42%,rgba(255,77,109,.14) 0%,rgba(255,77,109,0) 70%),
+      repeating-linear-gradient(115deg,rgba(255,77,109,.05) 0 14px,transparent 14px 28px),
+      linear-gradient(165deg,#221a1e 0%,#2e161d 55%,#3a1a22 100%);
+  }
+  @keyframes splashFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+  .splash.hide{opacity:0;visibility:hidden;pointer-events:none;animation:none}
+  .splash-inner{
+    display:flex;flex-direction:column;align-items:center;gap:20px;
+    animation:splashIn .55s cubic-bezier(.22,.9,.32,1) both;
+    transition:transform .45s ease;
+  }
+  .splash.hide .splash-inner{transform:translateY(-10px) scale(.985)}
+  @keyframes splashIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+  .splash-eagle{
+    width:96px;height:96px;border-radius:27px;object-fit:cover;display:block;
+    border:2px solid rgba(232,169,61,.7);
+    box-shadow:0 14px 34px rgba(200,16,46,.32);
+  }
+  .splash-title{
+    margin:0;font-family:"El Messiri","IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;
+    font-size:clamp(2.7rem,11.5vw,4.9rem);font-weight:700;line-height:1.25;
+    color:#c8102e;
+    background:linear-gradient(180deg,#e01a3c 0%,#c8102e 55%,#8f0a22 100%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;
+    padding-inline:.08em;
+  }
+  [data-theme="dark"] .splash-title{
+    background:linear-gradient(180deg,#ff8fa3 0%,#ff4d6d 60%,#e01a3c 100%);
+    -webkit-background-clip:text;background-clip:text;
+  }
+  .splash-ornament{display:flex;align-items:center;gap:12px;width:min(240px,60vw)}
+  .splash-ornament::before,.splash-ornament::after{
+    content:"";flex:1;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,transparent,rgba(184,134,11,.85));
+  }
+  .splash-ornament::after{background:linear-gradient(90deg,rgba(184,134,11,.85),transparent)}
+  .splash-ornament i{
+    width:9px;height:9px;flex:0 0 auto;transform:rotate(45deg);
+    background:#c8102e;border:1.5px solid rgba(232,169,61,.85);
+  }
+  @media (prefers-reduced-motion: reduce){
+    .splash{display:none}
+    .splash-inner{animation:none}
+  }
+
 </style>
 </head>
 <body>
+
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="splash-inner">
+    <img class="splash-eagle" data-eagle alt="" width="96" height="96" />
+    <p class="splash-title">الأهلي فوق الجميع</p>
+    <span class="splash-ornament"><i></i></span>
+  </div>
+</div>
+<noscript><style>.splash{display:none}</style></noscript>
+<script>
+  /* Splash timing: hold about a second on a fresh open, then fade
+     out and remove it so it never blocks the program. A tap skips
+     it early. When the head script flagged no-splash (refresh
+     restore / reduced motion) it is dropped immediately. */
+  (function(){
+    var splash = document.getElementById("splash");
+    if(!splash) return;
+    var root = document.documentElement;
+    if(root.classList.contains("no-splash")){
+      splash.remove();
+      return;
+    }
+    var done = false;
+    function dismiss(){
+      if(done) return;
+      done = true;
+      splash.classList.add("hide");
+      root.classList.remove("splash-on");
+      setTimeout(function(){ splash.remove(); }, 500);
+    }
+    splash.addEventListener("pointerdown", dismiss);
+    setTimeout(dismiss, 1150);
+  })();
+</script>
 
 <div class="ptr" id="ptr" aria-hidden="true">
   <span class="ptr-icon" id="ptrIcon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span>
