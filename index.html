@@ -605,22 +605,40 @@
   .summary-title .sum-headline{
     flex:1 1 auto;text-align:center;white-space:normal;overflow-wrap:break-word;
   }
-  /* «أقرب ماتش جاي» title stays simply centered: centered in the
-     card, opponent name wraps in full onto a second centered line,
-     «الأهلي» in red and the × separator muted. */
+  /* «أقرب ماتش جاي»: the sport/team legend sits on its own line,
+     styled exactly like a match card's legend (sport icon + label +
+     team + category chip), and below it the match line uses the
+     same layout as the cards — balanced side columns with the ×
+     exactly in the center, «الأهلي» in red on its side, and the
+     opponent name centered in its column, wrapping in full within
+     that column under itself. */
+  .cd-legend{display:flex;margin-top:10px}
   .cd-title{
-    text-align:center;white-space:normal;overflow:visible;text-overflow:clip;
-    line-height:1.65;margin-top:8px;text-wrap:balance;
+    display:flex;align-items:center;gap:8px;
+    white-space:normal;overflow:visible;text-overflow:clip;
+    line-height:1.45;margin-top:8px;
   }
   .cd-title .cd-name{
-    display:inline;white-space:normal;overflow:visible;text-overflow:clip;
+    flex:1 1 0;min-width:0;
+    white-space:normal;overflow:visible;text-overflow:clip;
     overflow-wrap:break-word;
   }
-  .cd-title .ahly-name{color:var(--red);padding-inline-end:.08em}
+  .cd-title .cd-home{text-align:start}
+  .cd-title .cd-away{text-align:center}
+  .cd-title .ahly-name{color:var(--red);white-space:nowrap}
   .cd-title .cd-vs{
-    display:inline-block;vertical-align:middle;margin:0 7px;white-space:nowrap;
+    flex:0 0 auto;margin:0;white-space:nowrap;
     color:var(--muted);font-size:.92rem;font-weight:700;
   }
+  /* Foreign opponent: flag + country name on a small muted line
+     under the opponent's name, centered within its column. */
+  .opp-country{
+    display:block;margin-top:2px;text-align:center;
+    white-space:normal;overflow-wrap:break-word;
+    font-family:"IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;
+    font-size:.78rem;font-weight:700;color:var(--muted);line-height:1.4;
+  }
+  .opp-flag{font-size:.95rem}
   .versus{
     display:flex;align-items:center;gap:7px;
     line-height:1.45;padding:8px 2px 12px;
@@ -644,6 +662,8 @@
   @media (max-width:420px){
     .summary-title{gap:6px}
     .summary-title .sum-name{font-size:1.06rem}
+    .cd-title{gap:6px}
+    .cd-title .cd-name{font-size:1.06rem}
     .summary-title .sum-score{min-width:34px;padding:1px 7px}
     .versus{gap:6px}
     .versus .side,.versus.finished .side{gap:5px}
@@ -913,7 +933,8 @@
           <span class="chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
         </span>
       </span>
-      <span class="cd-title" id="nearestTitle">كرة قدم سيدات: <span class="cd-name ahly-name">الأهلي</span> <span class="cd-vs">×</span> <span class="cd-name">المقاولون العرب</span></span>
+      <span class="cd-legend sport-tag" id="nearestLegend" data-sport="football"><span class="sport-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8.2 15.4 10.7 14.1 14.7H9.9L8.6 10.7Z"/><path d="M12 3v5.2M20.6 9.5l-5.2 1.2M17.8 18.6l-3.7-3.9M6.2 18.6l3.7-3.9M3.4 9.5l5.2 1.2"/></svg></span>كرة قدم <span class="team-tag">· سيدات</span> <span class="cat-badge">فريق أول</span></span>
+      <span class="cd-title" id="nearestTitle"><span class="cd-name cd-home ahly-name">الأهلي</span><span class="cd-vs">×</span><span class="cd-name cd-away">المقاولون العرب</span></span>
       <span class="cd-when" id="nearestWhen">الدوري — الجولة 14 — الجمعة 18 ديسمبر، 2:30 ظهرًا</span>
     </button>
     <div class="cd-body" id="nearestBody" inert aria-hidden="true">
@@ -3436,6 +3457,33 @@
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
     });
   }
+  /* Foreign opponents: flag + country name under the opponent's name.
+     A match may carry opponentCountry/opponentFlag fields directly;
+     otherwise this verified name mapping applies. Egyptian clubs are
+     absent on purpose — no flag for them — and unknown or ambiguous
+     names get nothing rather than a guessed country. */
+  var OPPONENT_COUNTRIES = {
+    "بريميرو دي أجوستو": {flag:"🇦🇴", name:"أنجولا"},
+    "الرجاء المغربي": {flag:"🇲🇦", name:"المغرب"},
+    "سادا كروزيرو البرازيلي": {flag:"🇧🇷", name:"البرازيل"},
+    "جيتيسو الكازاخستاني": {flag:"🇰🇿", name:"كازاخستان"},
+    "جاكرتا بهايانكارا": {flag:"🇮🇩", name:"إندونيسيا"},
+    "بيروجيا الإيطالي": {flag:"🇮🇹", name:"إيطاليا"},
+    "سي إن إس إس الكونغولي": {flag:"🇨🇩", name:"الكونغو الديمقراطية"},
+    "إف بي إيه الإيفواري": {flag:"🇨🇮", name:"كوت ديفوار"},
+    "ألورون فارتا زافييرتشي البولندي": {flag:"🇵🇱", name:"بولندا"}
+  };
+  function opponentCountryHTML(m, teamName){
+    var opponent = m.home === "الأهلي" ? m.away : m.home;
+    if(!teamName || teamName !== opponent) return "";
+    var c = m.opponentCountry
+      ? {flag:m.opponentFlag || "", name:m.opponentCountry}
+      : OPPONENT_COUNTRIES[teamName];
+    if(!c || !c.name) return "";
+    return '<span class="opp-country">'
+      + (c.flag ? '<span class="opp-flag" aria-hidden="true">' + esc(c.flag) + '</span> ' : '')
+      + esc(c.name) + '</span>';
+  }
   function inTab(m, tab){
     if(tab === "tables") return false;
     if(tab === "today") return m.date === state.date;
@@ -3613,8 +3661,8 @@
 
   function summaryTitleHTML(m){
     if(m.status === "achievement") return '<span class="sum-headline">'+esc(m.headline)+'</span>';
-    var homeName = '<span class="sum-name sum-home'+(m.home==="الأهلي"?' ahly-name':'')+'">'+esc(m.home)+'</span>';
-    var awayName = '<span class="sum-name sum-away'+(m.away==="الأهلي"?' ahly-name':'')+'">'+esc(m.away)+'</span>';
+    var homeName = '<span class="sum-name sum-home'+(m.home==="الأهلي"?' ahly-name':'')+'">'+esc(m.home)+opponentCountryHTML(m, m.home)+'</span>';
+    var awayName = '<span class="sum-name sum-away'+(m.away==="الأهلي"?' ahly-name':'')+'">'+esc(m.away)+opponentCountryHTML(m, m.away)+'</span>';
     if(m.status === "finished" || m.status === "live"){
       var parts = m.score.split("-");
       return homeName
@@ -3646,13 +3694,13 @@
       var awayScore = (parts[1] || "").trim();
       versus = '<div class="versus finished">'
         + '<div class="side home'+(m.home==="الأهلي"?" ahly":"")+'">'
-        +   '<span class="team-name'+(m.home==="الأهلي"?" ahly-name":"")+'">'+esc(m.home)+'</span>'
+        +   '<span class="team-name'+(m.home==="الأهلي"?" ahly-name":"")+'">'+esc(m.home)+opponentCountryHTML(m, m.home)+'</span>'
         +   '<span class="side-score'+(m.home==="الأهلي"?" ahly-score":"")+'" dir="ltr">'+esc(homeScore)+'</span>'
         + '</div>'
         + '<div class="versus-dash" aria-hidden="true">–</div>'
         + '<div class="side away'+(m.away==="الأهلي"?" ahly":"")+'">'
         +   '<span class="side-score'+(m.away==="الأهلي"?" ahly-score":"")+'" dir="ltr">'+esc(awayScore)+'</span>'
-        +   '<span class="team-name'+(m.away==="الأهلي"?" ahly-name":"")+'">'+esc(m.away)+'</span>'
+        +   '<span class="team-name'+(m.away==="الأهلي"?" ahly-name":"")+'">'+esc(m.away)+opponentCountryHTML(m, m.away)+'</span>'
         + '</div>'
         + '</div>'
         + (m.status === "live"
@@ -3660,9 +3708,9 @@
             : outcomeLabel(m));
     } else {
       versus = '<div class="versus">'
-        + '<div class="side home'+(m.home==="الأهلي"?" ahly":"")+'"><span class="team-name'+(m.home==="الأهلي"?" ahly-name":"")+'">'+esc(m.home)+'</span></div>'
+        + '<div class="side home'+(m.home==="الأهلي"?" ahly":"")+'"><span class="team-name'+(m.home==="الأهلي"?" ahly-name":"")+'">'+esc(m.home)+opponentCountryHTML(m, m.home)+'</span></div>'
         + '<div class="score vs">ضد</div>'
-        + '<div class="side away'+(m.away==="الأهلي"?" ahly":"")+'"><span class="team-name'+(m.away==="الأهلي"?" ahly-name":"")+'">'+esc(m.away)+'</span></div>'
+        + '<div class="side away'+(m.away==="الأهلي"?" ahly":"")+'"><span class="team-name'+(m.away==="الأهلي"?" ahly-name":"")+'">'+esc(m.away)+opponentCountryHTML(m, m.away)+'</span></div>'
         + '</div>';
     }
     var meta = "";
@@ -4001,15 +4049,22 @@
   }
   var nearestMatch = nearestUpcoming();
   if(nearestMatch){
+    var nearestLegendEl = document.getElementById("nearestLegend");
     var nearestTitleEl = document.getElementById("nearestTitle");
     var nearestWhenEl = document.getElementById("nearestWhen");
+    /* Legend line: same markup as a match card's sport-tag. */
+    if(nearestLegendEl){
+      nearestLegendEl.setAttribute("data-sport", nearestMatch.sport);
+      nearestLegendEl.innerHTML =
+        '<span class="sport-ico">' + ballIcon(nearestMatch.sport, 24) + '</span>'
+        + esc(nearestMatch.sportLabel)
+        + (catOf(nearestMatch) === "youth" ? '' : ' <span class="team-tag">· ' + esc(nearestMatch.team) + '</span>')
+        + ' <span class="cat-badge' + (catOf(nearestMatch) === "youth" ? " youth" : "") + '">' + esc(catLabelOf(nearestMatch)) + '</span>';
+    }
     if(nearestTitleEl) nearestTitleEl.innerHTML =
-      esc(nearestMatch.sportLabel) + " "
-      + esc(catOf(nearestMatch) === "youth" ? catLabelOf(nearestMatch) : nearestMatch.team)
-      + ": "
-      + '<span class="cd-name' + (nearestMatch.home === "الأهلي" ? ' ahly-name' : '') + '">' + esc(nearestMatch.home) + '</span>'
-      + ' <span class="cd-vs">×</span> '
-      + '<span class="cd-name' + (nearestMatch.away === "الأهلي" ? ' ahly-name' : '') + '">' + esc(nearestMatch.away) + '</span>';
+      '<span class="cd-name cd-home' + (nearestMatch.home === "الأهلي" ? ' ahly-name' : '') + '">' + esc(nearestMatch.home) + opponentCountryHTML(nearestMatch, nearestMatch.home) + '</span>'
+      + '<span class="cd-vs">×</span>'
+      + '<span class="cd-name cd-away' + (nearestMatch.away === "الأهلي" ? ' ahly-name' : '') + '">' + esc(nearestMatch.away) + opponentCountryHTML(nearestMatch, nearestMatch.away) + '</span>';
     if(nearestWhenEl) nearestWhenEl.textContent =
       nearestMatch.tournament + " — "
       + nearestMatch.dateLabel.replace(/\s+\d{4}$/, "")
