@@ -951,7 +951,9 @@
   }
   .ticker-track{
     display:flex;align-items:center;width:max-content;flex:0 0 auto;
-    animation:tickerScroll 110s linear infinite;will-change:transform;
+    /* Slow crawl at the user's request: 240s per loop (was 110s),
+       so each of the ~28 headlines stays readable as it passes. */
+    animation:tickerScroll 240s linear infinite;will-change:transform;
   }
   @keyframes tickerScroll{from{transform:translateX(-50%)}to{transform:translateX(0)}}
   /* Hover-pause only for a real mouse: on touch screens :hover and
@@ -1002,7 +1004,12 @@
     scroll-margin-top:calc(var(--appbar-h) + var(--ticker-h) + 14px);
   }
   .news-card.flash{border-color:var(--red);box-shadow:0 0 0 2px var(--red-soft),var(--shadow)}
-  .news-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+  /* Organized card header, same on every news card: row 1 is the
+     sport legend (start) + date (end), row 2 is the source / scope /
+     language chips, then a hairline before the title. */
+  .news-meta{display:flex;flex-direction:column;gap:8px;margin-bottom:11px;padding-bottom:11px;border-bottom:1px solid var(--line)}
+  .news-meta-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .news-source,.news-scope,.news-lang{display:inline-flex;align-items:center;min-height:27px}
   /* Source chip on the news card: solid red with white text so it
      stands clearly apart from the card background. */
   .news-source{font-size:.8rem;font-weight:800;background:#c8102e;color:#fff;padding:2px 11px;border-radius:999px;white-space:nowrap}
@@ -1015,9 +1022,9 @@
      language), blue so it reads apart from source/scope/sport. */
   .news-lang{font-size:.8rem;font-weight:700;background:#e3eefc;color:#14509e;padding:2px 11px;border-radius:999px;white-space:nowrap}
   [data-theme="dark"] .news-lang{background:#1b2a4a;color:#7aa7ff}
-  .news-sport{gap:7px}
-  .news-sport .sport-ico{width:36px;height:36px;border-radius:11px}
-  .news-sport .gender-badge{width:24px;height:24px}
+  .news-sport{gap:7px;font-size:.93rem}
+  .news-sport .sport-ico{width:33px;height:33px;border-radius:10px}
+  .news-sport .gender-badge{width:22px;height:22px}
   .news-time{margin-inline-start:auto;color:var(--muted);font-weight:700;font-size:.82rem;white-space:nowrap}
   .news-title{
     margin:0 0 6px;font-size:1.13rem;font-weight:700;line-height:1.5;
@@ -4967,14 +4974,19 @@
   }
   function newsCardHTML(n){
     var extIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4 11 13M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/></svg>';
+    var sportHTML = newsSportHTML(n);
+    var topRow = (sportHTML || n.publishedLabel)
+      ? '<div class="news-meta-row">' + sportHTML
+        + (n.publishedLabel ? '<span class="news-time">' + esc(n.publishedLabel) + '</span>' : '')
+        + '</div>'
+      : '';
     return '<article class="news-card" id="news-' + esc(n.id) + '">'
-      + '<div class="news-meta"><span class="news-source">' + esc(n.source) + '</span>'
+      + '<div class="news-meta">' + topRow
+      + '<div class="news-meta-row"><span class="news-source">' + esc(n.source) + '</span>'
       + '<span class="news-scope' + (n.scope === "global" ? " global" : "") + '">'
       + (n.scope === "global" ? "موقع عالمي" : "موقع مصري") + '</span>'
       + (n.lang ? '<span class="news-lang">' + esc(n.lang) + '</span>' : '')
-      + newsSportHTML(n)
-      + (n.publishedLabel ? '<span class="news-time">' + esc(n.publishedLabel) + '</span>' : '')
-      + '</div>'
+      + '</div></div>'
       + '<h3 class="news-title">' + esc(n.title) + '</h3>'
       + '<p class="news-summary">' + isolateNums(n.summary) + '</p>'
       + '<div class="news-foot"><a class="news-link" href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer">'
