@@ -573,43 +573,45 @@
   .outcome.loss{background:var(--loss-soft);color:var(--loss)}
   .outcome.draw{background:var(--draw-soft);color:var(--draw)}
 
-  /* One-line match title/scoreline: «الأهلي» and the score chips keep
-     their size, the opponent name shrinks (smaller clamp font, ellipsis
-     only as a last resort) instead of wrapping under «الأهلي». Applies
-     to the collapsed summary and the expanded versus row, finished
-     (score) and upcoming (ضد) alike. */
-  .summary-title{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;white-space:nowrap}
+  /* Centered scoreline, opponent name wraps in full: the title/score
+     line is centered in the card and a long opponent name wraps
+     naturally onto a second centered line instead of being truncated
+     with an ellipsis. Inline flow (not flex) is what makes every
+     wrapped line center as a whole; text-wrap:balance evens the two
+     lines out where supported. Each score chip stays beside its own
+     team's name in reading order (الأهلي 3 – 1 سادا كروزيرو البرازيلي).
+     Applies to the collapsed summary and the expanded versus row,
+     finished (score) and upcoming (ضد) alike. */
+  .summary-title{
+    display:block;text-align:center;white-space:normal;
+    line-height:1.65;margin-top:8px;text-wrap:balance;
+  }
   .summary-title .sum-name{
-    min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-    font-size:clamp(.95rem,4.6vw,1.1rem);
+    display:inline;white-space:normal;overflow:visible;text-overflow:clip;
+    overflow-wrap:break-word;font-size:1.12rem;
   }
-  .summary-title .ahly-name{flex:0 0 auto}
-  .summary-title .sum-score,.summary-title .sum-dash,.summary-title .sum-vs{flex:0 0 auto}
-  .summary-title .sum-score{margin:0}
-  .summary-title .sum-vs{margin:0 2px;white-space:nowrap}
-  .summary-title .sum-headline{min-width:0;white-space:normal}
-  .versus{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
-  .versus .side{min-width:0}
-  .versus .side.ahly{flex:0 0 auto}
-  .versus .side:not(.ahly){flex:1 1 auto}
+  .summary-title .sum-score{display:inline-block;vertical-align:middle;margin:2px 5px}
+  .summary-title .sum-dash{display:inline-block;vertical-align:middle;margin:0 1px;color:var(--muted)}
+  .summary-title .sum-vs{display:inline-block;vertical-align:middle;margin:0 7px;white-space:nowrap}
+  .summary-title .sum-headline{white-space:normal;overflow-wrap:break-word}
+  .versus{
+    display:block;text-align:center;white-space:normal;
+    line-height:1.7;padding:8px 2px 12px;text-wrap:balance;
+  }
+  .versus .side,.versus.finished .side{display:inline}
   .versus .team-name{
-    min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-    font-size:clamp(.9rem,4vw,1.15rem);
+    display:inline;white-space:normal;overflow:visible;text-overflow:clip;
+    overflow-wrap:break-word;font-size:1.18rem;
   }
-  .versus.finished .team-name{flex:0 1 auto}
-  .versus.finished .side.ahly .team-name{flex:0 0 auto}
-  .versus.finished .side:not(.ahly){justify-content:space-between}
-  .versus:not(.finished) .team-name{display:block}
-  .versus:not(.finished) .side.home .team-name{text-align:start}
-  .versus:not(.finished) .side.away .team-name{text-align:end}
-  .versus .score{flex:0 0 auto;white-space:nowrap}
-  .versus-dash{flex:0 0 auto}
+  .versus .side-score{display:inline-block;vertical-align:middle;margin:2px 7px}
+  .versus-dash{display:inline-block;vertical-align:middle;margin:0 2px}
+  .versus .score{display:inline-block;vertical-align:middle;white-space:nowrap}
+  .versus .score.vs{margin:0 10px}
   @media (max-width:420px){
-    .summary-title{gap:5px}
-    .summary-title .sum-score{min-width:36px;padding:1px 8px}
-    .versus{gap:6px}
-    .versus.finished .side{gap:6px}
-    .side-score{font-size:1.5rem;min-width:46px;padding:3px 10px}
+    .summary-title .sum-name{font-size:1.06rem}
+    .summary-title .sum-score{min-width:36px;padding:1px 8px;margin:2px 4px}
+    .versus .team-name{font-size:1.06rem}
+    .side-score{font-size:1.5rem;min-width:46px;padding:3px 10px;margin:2px 5px}
     .score.vs{padding:8px 12px}
   }
 
