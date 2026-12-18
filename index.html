@@ -641,7 +641,8 @@
   .match.outcome-loss .sum-score.ahly-score{background:var(--loss-soft);color:var(--loss)}
   .match.outcome-draw .sum-score.ahly-score{background:var(--draw-soft);color:var(--draw)}
 
-  /* Scoreline row, opponent wraps on the left: one flex row (RTL)
+  /* Scoreline row base rules (the شكل 4 compact-bar layout at
+     the end of the stylesheet overrides the arrangement):
      with balanced side columns, so the score chips (or «ضد») sit
      exactly in the center. «الأهلي» is on the right in red, centered
      in its column like the opponent and never wrapping; the
@@ -1193,141 +1194,73 @@
     .bottom-nav .tab svg{width:21px;height:21px}
   }
 
-  /* ---------- Matchup format picker (نماذج شكل المواجهة) ----------
-     Temporary comparison panel: four candidate layouts for the
-     matchup part of a match card only (Ahly crest + name, score,
-     opponent crest + name), all shown with the same real match
-     (الأهلي 6-0 المقاولون العرب) so the user can pick one by
-     number. The live match cards keep their current format
-     untouched until he chooses; delete this panel + its CSS/JS
-     once the chosen format is applied. Ahly always sits on the
-     right and its score number is the rightmost, as everywhere. */
-  .vp-panel{
-    margin-top:14px;background:var(--card);border:1px solid var(--line);
-    border-radius:18px;box-shadow:var(--shadow);padding:14px;
+  /* ---------- Matchup row: شكل 4 — الصف المضغوط (chosen) ----------
+     One compact bar across the card: each team is a column with
+     its crest above its name (الأهلي right in red, opponent left,
+     wrapping centered in its column, flag + country under a
+     foreign opponent), and the score sits in a single white pill
+     in the exact center («ضد» in the same pill before kickoff).
+     Both crests live in identical fixed-size boxes pinned to the
+     top of the bar (align-items:start), so the two logos always
+     sit on exactly the same horizontal line however many lines
+     either name wraps to; a team with no verified logo keeps an
+     invisible box of the same size so the names stay level too.
+     The grey is kept to a minimum: the bar is a barely-there warm
+     tint with a pale pink edge instead of the grey fill the
+     picker model had, and the pill border matches it. */
+  :root{--matchup-bg:#faf5f6;--matchup-line:#f2e1e6}
+  [data-theme="dark"]{--matchup-bg:#282025;--matchup-line:#3d2d34}
+  .summary-title{
+    display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    align-items:start;gap:8px;
+    background:var(--matchup-bg);border:1px solid var(--matchup-line);
+    border-radius:14px;padding:9px 10px;margin-top:9px;line-height:1.35;
   }
-  .vp-head{display:flex;align-items:center;gap:9px}
-  .vp-head h2{margin:0;font-size:1.12rem;line-height:1.35}
-  .vp-count{
-    flex:0 0 auto;background:var(--red-soft);color:var(--red-deep);
-    font-size:.8rem;font-weight:700;padding:2px 11px;border-radius:999px;white-space:nowrap;
+  .summary-title .sum-name{
+    display:flex;flex-direction:column;align-items:center;gap:5px;
+    min-width:0;text-align:center;font-size:1rem;font-weight:700;
   }
-  .vp-sub{margin:5px 0 0;color:var(--muted);font-weight:600;font-size:.9rem;line-height:1.65}
-  .vp-list{display:flex;flex-direction:column;gap:12px;margin-top:13px}
-  .vp-option{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--card)}
-  .vp-label{display:flex;align-items:center;gap:9px}
-  .vp-num{
-    flex:0 0 auto;width:27px;height:27px;border-radius:50%;
-    background:#c8102e;color:#fff;font-weight:800;font-size:.92rem;
-    display:inline-flex;align-items:center;justify-content:center;
-    font-variant-numeric:tabular-nums;
+  .summary-title .ahly-name{padding-inline-end:0}
+  .summary-title .sum-crest{
+    width:38px;height:38px;flex:0 0 auto;border-radius:11px;
+    background:#fff;border:1px solid var(--matchup-line);
+    display:flex;align-items:center;justify-content:center;padding:3px;
   }
-  .vp-label h3{margin:0;font-size:1rem;line-height:1.35}
-  .vp-desc{margin:3px 0 0;color:var(--muted);font-weight:600;font-size:.86rem;line-height:1.6}
-  .vp-stage{margin-top:11px}
-  .vp-stage img[data-vp-logo]:not([src]){visibility:hidden}
-  .vp-score{direction:rtl;unicode-bidi:isolate;font-variant-numeric:tabular-nums;white-space:nowrap}
-
-  /* شكل 1 — الأعمدة المتقابلة: crest above name in two columns,
-     dark score board in the middle */
-  .vp1{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
-  .vp1-team{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;text-align:center}
-  .vp1-crest{
-    width:60px;height:60px;border-radius:18px;background:var(--red-soft);
-    display:flex;align-items:center;justify-content:center;padding:6px;
+  .summary-title .sum-crest.empty{background:transparent;border-color:transparent}
+  .summary-title .sum-crest img{
+    max-width:100%;max-height:100%;width:auto;height:auto;
+    object-fit:contain;display:block;margin:0;
+    border:0;padding:0;background:transparent;border-radius:0;
   }
-  .vp1-team.opp .vp1-crest{background:var(--neutral-soft)}
-  .vp1-crest img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-  .vp1-name{font-weight:700;font-size:1rem;line-height:1.35}
-  .vp1-team.ahly .vp1-name{color:var(--red)}
-  .vp1-board{
-    background:#211418;color:#fff;border-radius:15px;padding:7px 15px 5px;
-    display:flex;flex-direction:column;align-items:center;gap:0;
-    box-shadow:0 6px 16px rgba(33,20,24,.28);
+  .summary-title .sum-name-text{
+    min-width:0;white-space:normal;overflow-wrap:break-word;line-height:1.35;
   }
-  .vp1-board .vp-score{font-size:1.55rem;font-weight:800;line-height:1.2}
-  .vp1-board .vp-score .a{color:#ff8fa3}
-  .vp1-board .vp-score .dash{color:#a08b91;margin:0 5px;font-weight:600}
-  .vp1-ft{font-size:.66rem;font-weight:700;letter-spacing:.14em;color:#c4aeb4;line-height:1.4}
-
-  /* شكل 2 — الشريط المقسوم: red half for Ahly, dark half for the
-     opponent, score in a white circle overlapping the seam */
-  .vp2{
-    position:relative;display:grid;grid-template-columns:1fr 1fr;
-    border-radius:16px;overflow:hidden;min-height:98px;
+  .summary-title .ahly-name .sum-name-text{white-space:nowrap}
+  .summary-title .opp-country{margin-top:0}
+  .summary-title .sum-pill{
+    align-self:center;flex:0 0 auto;
+    display:inline-flex;align-items:center;gap:5px;
+    background:var(--card);border:1.5px solid var(--matchup-line);
+    border-radius:999px;padding:3px 14px;white-space:nowrap;
+    direction:rtl;unicode-bidi:isolate;font-variant-numeric:tabular-nums;
   }
-  .vp2-side{
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:6px;padding:12px 10px;text-align:center;min-width:0;
+  .match .summary-title .sum-pill .sum-score{
+    background:transparent;color:var(--ink);
+    font-size:1.18rem;font-weight:800;line-height:1.3;
+    padding:0;min-width:0;border-radius:0;vertical-align:baseline;
   }
-  .vp2-side.ahly{background:linear-gradient(150deg,#e01a3c,#8f0a22);color:#fff;padding-left:40px}
-  .vp2-side.opp{background:#2b2126;color:#fff;padding-right:40px}
-  .vp2-crest{
-    width:48px;height:48px;border-radius:50%;background:#fff;
-    display:flex;align-items:center;justify-content:center;padding:5px;flex:0 0 auto;
+  .match .summary-title .sum-pill .sum-score.ahly-score{color:var(--red)}
+  .summary-title .sum-pill .sum-dash{color:var(--muted);font-weight:600}
+  .summary-title .sum-pill.sum-vs{
+    color:var(--muted);font-size:.92rem;font-weight:700;line-height:1.6;
   }
-  .vp2-crest img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-  .vp2-name{font-weight:700;font-size:.98rem;line-height:1.35}
-  .vp2-ball{
-    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-    width:64px;height:64px;border-radius:50%;background:#fff;color:#211418;
-    display:flex;align-items:center;justify-content:center;
-    box-shadow:0 6px 18px rgba(33,20,24,.35);border:3px solid var(--card);
-  }
-  .vp2-ball .vp-score{font-size:1.28rem;font-weight:800}
-  .vp2-ball .vp-score .a{color:#c8102e}
-  .vp2-ball .vp-score .dash{color:#a08b91;margin:0 3px;font-weight:600}
-
-  /* شكل 3 — اللوجو الكبير: big crests on soft circles, huge bare
-     score, no boxes */
-  .vp3{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:2px 0}
-  .vp3-team{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;text-align:center}
-  .vp3-crest{
-    width:78px;height:78px;border-radius:50%;background:var(--red-soft);
-    display:flex;align-items:center;justify-content:center;padding:9px;
-  }
-  .vp3-team.opp .vp3-crest{background:var(--neutral-soft)}
-  .vp3-crest img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-  .vp3-name{font-weight:700;font-size:1.02rem;line-height:1.35}
-  .vp3-team.ahly .vp3-name{color:var(--red)}
-  .vp3-mid{display:flex;flex-direction:column;align-items:center;gap:3px}
-  .vp3-mid .vp-score{font-size:2.05rem;font-weight:800;line-height:1.15}
-  .vp3-mid .vp-score .a{color:var(--red)}
-  .vp3-mid .vp-score .dash{color:var(--muted);margin:0 6px;font-weight:600}
-  .vp3-ft{
-    font-size:.7rem;font-weight:700;letter-spacing:.12em;color:var(--muted);
-    background:var(--neutral-soft);padding:1px 10px;border-radius:999px;line-height:1.6;
-  }
-
-  /* شكل 4 — الصف المضغوط: one light grey bar, small crest above
-     the name, score pill in the middle */
-  .vp4{
-    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;
-    background:var(--neutral-soft);border-radius:14px;padding:10px 12px;
-  }
-  .vp4-team{
-    min-width:0;display:flex;flex-direction:column;align-items:center;
-    gap:5px;text-align:center;
-  }
-  .vp4-crest{
-    width:36px;height:36px;border-radius:11px;background:#fff;border:1px solid var(--line);
-    display:flex;align-items:center;justify-content:center;padding:3px;flex:0 0 auto;
-  }
-  .vp4-crest img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-  .vp4-name{font-weight:700;font-size:.92rem;line-height:1.35;min-width:0}
-  .vp4-team.ahly .vp4-name{color:var(--red);white-space:nowrap}
-  .vp4-pill{
-    flex:0 0 auto;background:var(--card);border:1.5px solid var(--line);
-    border-radius:999px;padding:2px 13px;
-  }
-  .vp4-pill .vp-score{font-size:1.14rem;font-weight:800}
-  .vp4-pill .vp-score .a{color:var(--red)}
-  .vp4-pill .vp-score .dash{color:var(--muted);margin:0 4px;font-weight:600}
-  @media (max-width:380px){
-    .vp3-crest{width:68px;height:68px}
-    .vp3-mid .vp-score{font-size:1.8rem}
-    .vp1-crest{width:54px;height:54px}
-    .vp2-ball{width:58px;height:58px}
+  .summary-title .sum-headline{grid-column:1 / -1}
+  @media (max-width:420px){
+    .summary-title{gap:6px;padding:8px 8px}
+    .summary-title .sum-name{font-size:.95rem}
+    .summary-title .sum-crest{width:36px;height:36px}
+    .summary-title .sum-pill{padding:2px 11px}
+    .match .summary-title .sum-pill .sum-score{font-size:1.1rem}
   }
 
 </style>
@@ -1408,7 +1341,7 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
         <span id="heroDateText"><span class="weekday">الجمعة</span> <time class="num-date" dir="rtl" datetime="2026-12-18" aria-label="الجمعة 18 ديسمبر 2026"><span aria-hidden="true">18</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">12</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">2026</span></time></span>
       </span>
-      <span class="hero-meta">آخر تحديث 6:23 مساءً</span>
+      <span class="hero-meta">آخر تحديث 6:51 مساءً</span>
     </div>
     <p class="hero-desc">كل ألعاب الأهلي — فريق أول وناشئين، ولايف قدم وسلة وطائرة</p>
     <div class="unofficial" role="note">
@@ -1492,86 +1425,6 @@
     <button type="button" class="back-today" id="backTodayBtn" hidden>ارجع للنهاردة</button>
   </div>
 
-  <!-- نماذج شكل المواجهة: four candidate layouts for the matchup
-       part only, same real match in each, for the user to pick by
-       number. Match cards below keep the current format until he
-       chooses. -->
-  <section class="vp-panel" id="vsPicker" aria-label="نماذج شكل المواجهة">
-    <div class="vp-head">
-      <h2>اختار شكل المواجهة</h2>
-      <span class="vp-count">4 أشكال</span>
-    </div>
-    <p class="vp-sub">دي نماذج لجزء المواجهة بس، وكلها بنفس الماتش (الأهلي والمقاولون العرب) عشان المقارنة تبقى عادلة. الشكل الحالي في الكروت زي ما هو لحد ما تقولي رقم الشكل اللي يعجبك.</p>
-    <div class="vp-list">
-      <article class="vp-option">
-        <div class="vp-label"><span class="vp-num" aria-hidden="true">1</span><h3>شكل 1 — الأعمدة المتقابلة</h3></div>
-        <p class="vp-desc">اللوجو فوق الاسم في عمودين متقابلين، والنتيجة في لوحة غامقة في النص.</p>
-        <div class="vp-stage vp1" role="img" aria-label="الأهلي 6، المقاولون العرب 0">
-          <div class="vp1-team ahly">
-            <span class="vp1-crest"><img data-vp-logo="ahly" alt="" decoding="async" onerror="this.hidden=true" /></span>
-            <span class="vp1-name">الأهلي</span>
-          </div>
-          <div class="vp1-board">
-            <span class="vp-score"><span class="a">6</span><span class="dash">–</span><span>0</span></span>
-            <span class="vp1-ft">FT</span>
-          </div>
-          <div class="vp1-team opp">
-            <span class="vp1-crest"><img data-vp-logo="mokawloon" alt="" decoding="async" onerror="this.hidden=true" /></span>
-            <span class="vp1-name">المقاولون العرب</span>
-          </div>
-        </div>
-      </article>
-      <article class="vp-option">
-        <div class="vp-label"><span class="vp-num" aria-hidden="true">2</span><h3>شكل 2 — الشريط المقسوم</h3></div>
-        <p class="vp-desc">نص أحمر للأهلي ونص غامق للمنافس، والنتيجة في دايرة بيضاء في النص.</p>
-        <div class="vp-stage vp2" role="img" aria-label="الأهلي 6، المقاولون العرب 0">
-          <div class="vp2-side ahly">
-            <span class="vp2-crest"><img data-vp-logo="ahly" alt="" decoding="async" onerror="this.hidden=true" /></span>
-            <span class="vp2-name">الأهلي</span>
-          </div>
-          <div class="vp2-side opp">
-            <span class="vp2-crest"><img data-vp-logo="mokawloon" alt="" decoding="async" onerror="this.hidden=true" /></span>
-            <span class="vp2-name">المقاولون العرب</span>
-          </div>
-          <div class="vp2-ball"><span class="vp-score"><span class="a">6</span><span class="dash">–</span><span>0</span></span></div>
-        </div>
-      </article>
-      <article class="vp-option">
-        <div class="vp-label"><span class="vp-num" aria-hidden="true">3</span><h3>شكل 3 — اللوجو الكبير</h3></div>
-        <p class="vp-desc">لوجوهات كبيرة على دواير هادية، ونتيجة ضخمة من غير صناديق.</p>
-        <div class="vp-stage vp3" role="img" aria-label="الأهلي 6، المقاولون العرب 0">
-          <div class="vp3-team ahly">
-            <span class="vp3-crest"><img data-vp-logo="ahly" alt="" decoding="async" onerror="this.hidden=true" /></span>
-            <span class="vp3-name">الأهلي</span>
-          </div>
-          <div class="vp3-mid">
-            <span class="vp-score"><span class="a">6</span><span class="dash">–</span><span>0</span></span>
-            <span class="vp3-ft">FT</span>
-          </div>
-          <div class="vp3-team opp">
-            <span class="vp3-crest"><img data-vp-logo="mokawloon" alt="" decoding="async" onerror="this.hidden=true" /></span>
-            <span class="vp3-name">المقاولون العرب</span>
-          </div>
-        </div>
-      </article>
-      <article class="vp-option">
-        <div class="vp-label"><span class="vp-num" aria-hidden="true">4</span><h3>شكل 4 — الصف المضغوط</h3></div>
-        <p class="vp-desc">شريط رمادي خفيف ومضغوط: لوجو صغير فوق الاسم، والنتيجة في كبسولة في النص.</p>
-        <div class="vp-stage vp4" role="img" aria-label="الأهلي 6، المقاولون العرب 0">
-          <div class="vp4-team ahly">
-            <span class="vp4-crest"><img data-vp-logo="ahly" alt="" decoding="async" onerror="this.hidden=true" /></span>
-            <span class="vp4-name">الأهلي</span>
-          </div>
-          <div class="vp4-pill"><span class="vp-score"><span class="a">6</span><span class="dash">–</span><span>0</span></span></div>
-          <div class="vp4-team opp">
-            <span class="vp4-crest"><img data-vp-logo="mokawloon" alt="" decoding="async" onerror="this.hidden=true" /></span>
-            <span class="vp4-name">المقاولون العرب</span>
-          </div>
-        </div>
-      </article>
-    </div>
-  </section>
-
   <div class="section-head" id="matchesHead">
     <h2 id="sectionTitle">ماتشات النهاردة</h2>
     <span class="n" id="sectionCount"></span>
@@ -1608,7 +1461,7 @@
 <details class="table-card" data-cat="first" data-sport="football" open><summary><span class="tbl-sum-main"><span class="tbl-title">الدوري المصري الممتاز</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">كرة قدم</span><span class="tbl-badge">رجال</span></span></span><span class="ahly-pos">الأهلي: الثاني · 26 نقطة</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">بعد الجولة 11 · تحديث الأربعاء 16 ديسمبر 2026</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th><th class="num">لعب</th><th class="num">النقاط</th></tr></thead><tbody><tr><td class="num">1</td><td>بيراميدز</td><td class="num">11</td><td class="num">33</td></tr><tr class="ahly-row"><td class="num">2</td><td>الأهلي</td><td class="num">11</td><td class="num">26</td></tr><tr><td class="num">3</td><td>الزمالك</td><td class="num">11</td><td class="num">23</td></tr><tr><td class="num">4</td><td>سيراميكا كليوباترا</td><td class="num">11</td><td class="num">20</td></tr><tr><td class="num">5</td><td>الاتحاد السكندري</td><td class="num">11</td><td class="num">19</td></tr><tr><td class="num">6</td><td>زد إف سي</td><td class="num">11</td><td class="num">18</td></tr><tr><td class="num">7</td><td>مودرن سبورت</td><td class="num">11</td><td class="num">18</td></tr><tr><td class="num">8</td><td>المقاولون العرب</td><td class="num">11</td><td class="num">15</td></tr><tr><td class="num">9</td><td>البنك الأهلي</td><td class="num">11</td><td class="num">15</td></tr><tr><td class="num">10</td><td>سموحة</td><td class="num">11</td><td class="num">15</td></tr><tr><td class="num">11</td><td>المصري البورسعيدي</td><td class="num">11</td><td class="num">14</td></tr><tr><td class="num">12</td><td>الشرقية إنبي</td><td class="num">11</td><td class="num">14</td></tr><tr><td class="num">13</td><td>غزل المحلة</td><td class="num">11</td><td class="num">11</td></tr><tr><td class="num">14</td><td>وادي دجلة</td><td class="num">11</td><td class="num">10</td></tr><tr><td class="num">15</td><td>طلائع الجيش</td><td class="num">11</td><td class="num">10</td></tr><tr><td class="num">16</td><td>القناة</td><td class="num">11</td><td class="num">9</td></tr><tr><td class="num">17</td><td>أبو قير للأسمدة</td><td class="num">11</td><td class="num">9</td></tr><tr><td class="num">18</td><td>السويس بتروجت</td><td class="num">11</td><td class="num">9</td></tr><tr><td class="num">19</td><td>بترول أسيوط</td><td class="num">11</td><td class="num">6</td></tr><tr><td class="num">20</td><td>الجونة</td><td class="num">11</td><td class="num">4</td></tr></tbody></table><p class="t-note">الأهلي ثانيًا بـ26 نقطة من 11 مباراة (8 فوز، تعادلان، خسارة). المصدر: <a href="https://www.shorouknews.com/news/view.aspx?cdate=16122026&id=82c67b3f-0957-4872-adba-98b160f30bf8" target="_blank" rel="noopener noreferrer">الشروق</a></p></div></details>
 <details class="table-card" data-cat="first" data-sport="football"><summary><span class="tbl-sum-main"><span class="tbl-title">كأس الكونفدرالية الأفريقية — المجموعة الأولى</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">كرة قدم</span><span class="tbl-badge">رجال</span></span></span><span class="ahly-pos">الأهلي: الأول · 6 نقاط</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">بعد الجولة الثانية وقبل الثالثة · تحديث 17 ديسمبر 2026</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th><th class="num">لعب</th><th class="num">النقاط</th></tr></thead><tbody><tr class="ahly-row"><td class="num">1</td><td>الأهلي</td><td class="num">2</td><td class="num">6</td></tr><tr><td class="num">2</td><td>بريميرو دي أجوستو الأنجولي</td><td class="num">2</td><td class="num">3</td></tr><tr><td class="num">3</td><td>الرجاء المغربي</td><td class="num">2</td><td class="num">1</td></tr><tr><td class="num">4</td><td>أسكو دي كارا التوجولي</td><td class="num">2</td><td class="num">1</td></tr></tbody></table><p class="t-note">المصدر: <a href="https://www.youm7.com/story/2026/12/17/موعد-مباراة-الأهلي-والرجاء-المغربي-في-الجولة-الثالثة-بالكونفدرالية/7654917" target="_blank" rel="noopener noreferrer">اليوم السابع</a></p></div></details>
 <details class="table-card" data-cat="first" data-sport="football"><summary><span class="tbl-sum-main"><span class="tbl-title">كأس عاصمة مصر — المجموعة الثالثة</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">كرة قدم</span><span class="tbl-badge">رجال</span></span></span><span class="ahly-pos">الأهلي: الأول · 6 نقاط</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">بعد الجولة الثالثة · تحديث 3 ديسمبر 2026</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th><th class="num">لعب</th><th class="num">النقاط</th></tr></thead><tbody><tr class="ahly-row"><td class="num">1</td><td>الأهلي</td><td class="num">2</td><td class="num">6</td></tr><tr><td class="num">2</td><td>المقاولون العرب</td><td class="num">3</td><td class="num">6</td></tr><tr><td class="num">3</td><td>الشرقية إنبي</td><td class="num">2</td><td class="num">4</td></tr><tr><td class="num">4</td><td>بترول أسيوط</td><td class="num">3</td><td class="num">1</td></tr><tr><td class="num">5</td><td>الجونة</td><td class="num">2</td><td class="num">0</td></tr></tbody></table><p class="t-note">المصدر: <a href="https://sport.elwatannews.com/news/details/1/1323111/ترتيب-مجموعات-كأس-عاصمة-بعد-نهاية-الجولة-الثالثة-موقف-القطبين" target="_blank" rel="noopener noreferrer">الوطن</a></p></div></details>
-<details class="table-card" data-cat="first" data-sport="football"><summary><span class="tbl-sum-main"><span class="tbl-title">الدوري الممتاز لكرة القدم للسيدات</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">كرة قدم</span><span class="tbl-badge">سيدات</span></span></span><span class="ahly-pos">الأهلي: الثاني مؤقتًا · 34 نقطة</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">قمة الترتيب أثناء الجولة 14 · تحديث الخميس 17 ديسمبر 2026 — جدول جزئي (المراكز الستة الأولى الموثقة)</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th><th class="num">لعب</th><th class="num">النقاط</th></tr></thead><tbody><tr><td class="num">1</td><td>مسار</td><td class="num">13</td><td class="num">37</td></tr><tr class="ahly-row"><td class="num">2</td><td>الأهلي</td><td class="num">12</td><td class="num">34</td></tr><tr><td class="num">3</td><td>وادي دجلة</td><td class="num">—</td><td class="num">25</td></tr><tr><td class="num">4</td><td>بالم هيلز</td><td class="num">—</td><td class="num">25</td></tr><tr><td class="num">5</td><td>زد إف سي</td><td class="num">—</td><td class="num">23</td></tr><tr><td class="num">6</td><td>المقاولون العرب</td><td class="num">12</td><td class="num">22</td></tr></tbody></table><p class="t-note">مسار لعب جولته بدري وتصدر مؤقتًا، والأهلي 34 نقطة من 12 مباراة (11 فوز وتعادل) قبل ماتشه في الجولة 14. الجدول الكامل مش منشور بنص موثق لحد دلوقتي. المصدر: <a href="https://www.almasryalyoum.com/news/details/4440960" target="_blank" rel="noopener noreferrer">المصري اليوم</a></p></div></details>
+<details class="table-card" data-cat="first" data-sport="football"><summary><span class="tbl-sum-main"><span class="tbl-title">الدوري الممتاز لكرة القدم للسيدات</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">كرة قدم</span><span class="tbl-badge">سيدات</span></span></span><span class="ahly-pos">الأهلي: الأول · 37 نقطة</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">قمة الترتيب بعد الجولة 14 · تحديث 18/12/2026 — جدول جزئي (المراكز الثلاثة الأولى الموثقة)</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th><th class="num">لعب</th><th class="num">النقاط</th></tr></thead><tbody><tr class="ahly-row"><td class="num">1</td><td>الأهلي</td><td class="num">13</td><td class="num">37</td></tr><tr><td class="num">2</td><td>مسار</td><td class="num">13</td><td class="num">37</td></tr><tr><td class="num">3</td><td>وادي دجلة</td><td class="num">—</td><td class="num">28</td></tr></tbody></table><p class="t-note">الأهلي متصدر بفارق الأهداف عن مسار (37 نقطة لكل منهما؛ الأهلي 12 فوزًا وتعادل، سجل 86 واستقبل 4) بعد الفوز على المقاولون العرب 6-0، ووادي دجلة ثالث بـ28 نقطة بعد الفوز على الزمالك 5-2. الجدول الكامل غير منشور بنص موثق. المصدر: <a href="https://www.alahlyegypt.com/ar/news/article/%D9%83%D8%B1%D8%A9-%D8%A7%D9%84%D9%82%D8%AF%D9%85-%D8%A7%D9%84%D9%86%D8%B3%D8%A7%D8%A6%D9%8A%D8%A9-%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%8A-%D9%81%D9%88%D8%B2-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D9%85%D9%82%D8%A7%D9%88%D9%84%D9%88%D9%86-%D8%A7%D9%84%D8%B9%D8%B1%D8%A8-%D8%A8%D8%B3%D8%AF%D8%A7%D8%B3%D9%8A%D8%A9-%D9%86%D8%B8%D9%8A%D9%81%D8%A9-%D9%81%D9%8A-%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A" target="_blank" rel="noopener noreferrer">موقع الأهلي الرسمي</a></p></div></details>
 <details class="table-card" data-cat="first" data-sport="handball"><summary><span class="tbl-sum-main"><span class="tbl-title">دوري المحترفين لكرة اليد — المجموعة الأولى</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">كرة يد</span><span class="tbl-badge">رجال</span></span></span><span class="ahly-pos">الأهلي: الأول · 24 نقطة</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">نهاية المرحلة الأولى بعد 8 جولات · تحديث الجمعة 11 ديسمبر 2026 — المراكز الثلاثة الأولى الموثقة</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th><th class="num">لعب</th><th class="num">النقاط</th></tr></thead><tbody><tr class="ahly-row"><td class="num">1</td><td>الأهلي</td><td class="num">8</td><td class="num">24</td></tr><tr><td class="num">2</td><td>سموحة</td><td class="num">8</td><td class="num">21</td></tr><tr><td class="num">3</td><td>المقاولون العرب</td><td class="num">8</td><td class="num">16</td></tr></tbody></table><p class="t-note">الأهلي متصدر بالعلامة الكاملة (8 انتصارات)، وإجمالي نقاطه مع نقاط المرتبط 36 نقطة، وسموحة 29.5 والمقاولون 24.5. في المجموعة الثانية: الزمالك أول بـ24 نقطة، ثم البنك الأهلي 22 وسبورتنج 17. المصدر: <a href="https://www.cairo24.com/2545190" target="_blank" rel="noopener noreferrer">القاهرة 24</a></p></div></details>
 <details class="table-card" data-cat="first" data-sport="handball"><summary><span class="tbl-sum-main"><span class="tbl-title">دوري كرة اليد للسيدات</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">كرة يد</span><span class="tbl-badge">سيدات</span></span></span><span class="ahly-pos">لا يوجد جدول منشور</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">تحديث 18 ديسمبر 2026</p><p class="t-note">مفيش جدول ترتيب موثق منشور للدوري الحالي لحد دلوقتي، فمش هنعرض ترتيب غير مؤكد. آخر نتيجة موثقة: فوز الأهلي على الزهور 28-14 يوم 29 أكتوبر 2026. المصدر: <a href="https://www.alahlyegypt.com/ar/news/tag/sydat-yd-alahly" target="_blank" rel="noopener noreferrer">الموقع الرسمي للأهلي</a></p></div></details>
 <details class="table-card" data-cat="first" data-sport="basketball"><summary><span class="tbl-sum-main"><span class="tbl-title">دوري المرتبط لكرة السلة</span><span class="tbl-badges"><span class="tbl-badge">فريق أول</span><span class="tbl-badge">كرة سلة</span><span class="tbl-badge">رجال</span></span></span><span class="ahly-pos">الأهلي: الثاني · 7 نقاط</span><span class="tbl-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="tbl-body"><p class="t-sub">الترتيب النهائي · 30 نوفمبر 2026</p><table class="stand-table"><thead><tr><th class="num">#</th><th>الفريق</th><th class="num">النقاط</th></tr></thead><tbody><tr><td class="num">1</td><td>الاتحاد السكندري</td><td class="num">8</td></tr><tr class="ahly-row"><td class="num">2</td><td>الأهلي</td><td class="num">7</td></tr><tr><td class="num">3</td><td>الجزيرة</td><td class="num">—</td></tr><tr><td class="num">4</td><td>سموحة</td><td class="num">—</td></tr></tbody></table><p class="t-note">دوري أليانز الممتاز بيبدأ النهاردة الجمعة 18 ديسمبر، والأهلي في المجموعة الثانية مع الجزيرة والمصرية للاتصالات والزمالك وألعاب دمنهور وأصحاب الجياد وهليوبوليس والأوليمبي — ولسة مفيش ترتيب. المصدر: <a href="https://www.youm7.com/story/2026/11/30/الاتحاد-يتوج-بدورى-المرتبط-لكرة-السلة-على-حساب-الأهلى/7638543" target="_blank" rel="noopener noreferrer">اليوم السابع</a></p></div></details>
@@ -1743,7 +1596,7 @@
 <script type="application/json" id="ahly-data">
 {
   "schemaVersion": 1,
-  "lastUpdatedISO": "2026-12-18T18:23:00+02:00",
+  "lastUpdatedISO": "2026-12-18T18:51:00+02:00",
   "timezone": "Africa/Cairo",
   "live": {
     "sports": [
@@ -4916,7 +4769,6 @@
   var titleEl = document.getElementById("sectionTitle");
   var countEl = document.getElementById("sectionCount");
   var matchesHeadEl = document.getElementById("matchesHead");
-  var vsPickerEl = document.getElementById("vsPicker");
   var standingsEl = document.getElementById("standingsSection");
   var catFiltersWrapEl = document.getElementById("catFilters");
   var sportFiltersWrapEl = document.getElementById("sportFilters");
@@ -5169,25 +5021,21 @@
     LOGO_SRC[img.getAttribute("data-logo")] = img.currentSrc || img.getAttribute("src") || img.src;
   });
   function logoSrc(key){ return LOGO_SRC[key] || ("assets/logos/" + key + ".png"); }
-  /* Matchup-format picker crests reuse the same logo srcs as the
-     cards (no extra static references for the export to inline). */
-  document.querySelectorAll("img[data-vp-logo]").forEach(function(img){
-    var key = img.getAttribute("data-vp-logo");
-    img.src = key === "ahly" ? EAGLE_SRC : logoSrc(key);
-  });
   function clubLogoHTML(teamName, displayName){
-    if(!teamName) return "";
-    if(teamName === "الأهلي"){
-      /* Ahly crest beside «الأهلي», reusing the header logo src. */
-      return EAGLE_SRC
-        ? '<img class="club-logo ahly-eagle" src="' + EAGLE_SRC + '" alt=""'
-          + ' decoding="async" onerror="this.hidden=true">'
-        : "";
+    /* Identical fixed-size crest box above each name, so the two
+       logos always sit on the same horizontal line. No verified
+       logo (or a failed load) leaves an invisible box of the same
+       size, keeping both names level. */
+    var src = "";
+    if(teamName === "الأهلي") src = EAGLE_SRC;
+    else{
+      var key = CLUB_LOGOS[teamName] || CLUB_LOGOS[displayName];
+      if(key) src = logoSrc(key);
     }
-    var key = CLUB_LOGOS[teamName] || CLUB_LOGOS[displayName];
-    if(!key) return "";
-    return '<img class="club-logo" src="' + logoSrc(key) + '" alt=""'
-      + ' decoding="async" onerror="this.hidden=true">';
+    if(!src) return '<span class="sum-crest empty" aria-hidden="true"></span>';
+    return '<span class="sum-crest" aria-hidden="true">'
+      + '<img class="club-logo" src="' + src + '" alt="" decoding="async"'
+      + ' onerror="this.parentNode.classList.add(\'empty\');this.hidden=true"></span>';
   }
 
   /* Federation / competition logo beside the tournament name:
@@ -5293,21 +5141,21 @@
     var sides = ahlyFirstSides(m);
     var firstDisplay = opponentDisplayName(m, sides.first);
     var secondDisplay = opponentDisplayName(m, sides.second);
-    var firstName = '<span class="sum-name sum-home'+(sides.first==="الأهلي"?' ahly-name':'')+'">'+clubLogoHTML(sides.first, firstDisplay)+esc(firstDisplay)+opponentCountryHTML(m, sides.first)+'</span>';
-    var secondName = '<span class="sum-name sum-away'+(sides.second==="الأهلي"?' ahly-name':'')+'">'+clubLogoHTML(sides.second, secondDisplay)+esc(secondDisplay)+opponentCountryHTML(m, sides.second)+'</span>';
+    var firstName = '<span class="sum-name sum-home'+(sides.first==="الأهلي"?' ahly-name':'')+'">'+clubLogoHTML(sides.first, firstDisplay)+'<span class="sum-name-text">'+esc(firstDisplay)+'</span>'+opponentCountryHTML(m, sides.first)+'</span>';
+    var secondName = '<span class="sum-name sum-away'+(sides.second==="الأهلي"?' ahly-name':'')+'">'+clubLogoHTML(sides.second, secondDisplay)+'<span class="sum-name-text">'+esc(secondDisplay)+'</span>'+opponentCountryHTML(m, sides.second)+'</span>';
     if((m.status === "finished" || m.status === "live") && m.score){
       var parts = m.score.split("-");
       var firstScore = (parts[sides.swapped ? 1 : 0] || "").trim();
       var secondScore = (parts[sides.swapped ? 0 : 1] || "").trim();
       return firstName
-        + '<span class="sum-score-group">'
+        + '<span class="sum-pill">'
         + '<bdi class="sum-score'+(sides.first==="الأهلي"?" ahly-score":"")+'">'+esc(firstScore)+'</bdi>'
         + '<span class="sum-dash" aria-hidden="true">–</span>'
         + '<bdi class="sum-score'+(sides.second==="الأهلي"?" ahly-score":"")+'">'+esc(secondScore)+'</bdi>'
         + '</span>'
         + secondName;
     }
-    return firstName + '<span class="sum-vs">ضد</span>' + secondName;
+    return firstName + '<span class="sum-pill sum-vs">ضد</span>' + secondName;
   }
 
   function cardHTML(m, ctx){
@@ -5446,7 +5294,6 @@
     settingsPanelEl.hidden = !isSettings;
     newsEl.hidden = !isNews;
     matchesHeadEl.hidden = isTables || isSettings || isNews;
-    if(vsPickerEl) vsPickerEl.hidden = isTables || isSettings || isNews;
     controlsEl.hidden = isTables || isSettings || isNews;
     catFiltersWrapEl.hidden = isTables || isSettings || isNews;
     sportFiltersWrapEl.hidden = isTables || isSettings || isNews;
