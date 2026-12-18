@@ -802,37 +802,45 @@
      Arrows step one day back/forward, the native date picker jumps
      to any date, and «ارجع للنهاردة» appears whenever the shown day
      is not today. Shown only in the «النهاردة» tab. */
+  /* Compact two-row box: prev | date (one line) + badge | next on
+     the first row, the date picker full-width underneath so the
+     whole date always shows, never clipped. The step buttons are
+     capped so large device font scaling can't squeeze the date
+     into a stacked column again. */
   .date-nav{
     margin-top:16px;background:var(--card);border:1px solid var(--line);
     border-radius:18px;box-shadow:var(--shadow);padding:10px;
-    display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:stretch;
+    display:grid;grid-template-columns:minmax(58px,auto) minmax(0,1fr) minmax(58px,auto);
+    gap:8px;align-items:center;
     scroll-margin-top:calc(var(--appbar-h) + var(--controls-h) + 10px);
   }
   .date-step{
     border:0;background:var(--red-soft);color:var(--red-deep);
-    border-radius:14px;min-width:72px;min-height:56px;padding:8px 10px;
+    border-radius:14px;min-height:52px;padding:6px 8px;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-    font-weight:700;font-size:.84rem;line-height:1.25;
+    font-weight:700;font-size:.8rem;line-height:1.2;text-align:center;
   }
+  .date-step svg{flex:none}
   .date-step:active{transform:translateY(1px)}
-  .date-pick{
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-    min-width:0;padding:2px 4px;text-align:center;
+  .date-center{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 8px;
+    min-width:0;text-align:center;
   }
   .date-pick-label{
-    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 9px;
     font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
-    font-size:1.12rem;font-weight:700;line-height:1.35;color:var(--ink);
+    font-size:clamp(.98rem,4.4vw,1.14rem);font-weight:700;line-height:1.3;color:var(--ink);
+    white-space:nowrap;
   }
   .date-rel{
     font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
     font-size:.8rem;font-weight:700;background:var(--red-soft);color:var(--red-deep);
     padding:2px 11px;border-radius:999px;white-space:nowrap;
   }
+  .date-input-row{grid-column:1 / -1}
   .date-input{
-    width:100%;max-width:210px;min-height:42px;
+    width:100%;min-height:44px;box-sizing:border-box;
     border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);
-    padding:7px 12px;font-weight:700;font-size:.98rem;text-align:center;
+    padding:7px 12px;font-weight:700;font-size:1rem;text-align:center;
   }
   .date-input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   .back-today{
@@ -842,9 +850,9 @@
   }
   .back-today:active{transform:translateY(1px)}
   @media (max-width:420px){
-    .date-step{min-width:62px;padding:8px 6px;font-size:.8rem}
-    .date-pick-label{font-size:1.02rem}
-    .date-input{font-size:.92rem;padding:7px 8px}
+    .date-nav{gap:6px;padding:8px}
+    .date-step{padding:6px 4px;font-size:.76rem;min-height:48px}
+    .date-input{padding:7px 8px}
   }
 
   /* ---------- Splash: «الأهلي فوق الجميع» ----------
@@ -997,6 +1005,10 @@
      with its per-sport colour + ♂/♀ badge), just a touch smaller. */
   .news-scope{font-size:.8rem;font-weight:700;background:var(--green-soft);color:var(--green);padding:2px 11px;border-radius:999px;white-space:nowrap}
   .news-scope.global{background:var(--gold-soft);color:var(--amber)}
+  /* Language of the original article (global sources in every
+     language), blue so it reads apart from source/scope/sport. */
+  .news-lang{font-size:.8rem;font-weight:700;background:#e3eefc;color:#14509e;padding:2px 11px;border-radius:999px;white-space:nowrap}
+  [data-theme="dark"] .news-lang{background:#1b2a4a;color:#7aa7ff}
   .news-sport{gap:7px}
   .news-sport .sport-ico{width:36px;height:36px;border-radius:11px}
   .news-sport .gender-badge{width:24px;height:24px}
@@ -1172,15 +1184,17 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
       اليوم اللي قبله
     </button>
-    <div class="date-pick">
-      <span class="date-pick-label"><span id="selectedDateLabel">الجمعة 18 ديسمبر 2026</span><span class="date-rel" id="selectedDateRel">النهاردة</span></span>
-      <label class="sr-only" for="dateInput">اختار التاريخ</label>
-      <input class="date-input" id="dateInput" type="date" dir="ltr" value="2026-12-18" aria-label="اختار التاريخ" />
+    <div class="date-center">
+      <span class="date-pick-label" id="selectedDateLabel">الجمعة 18 ديسمبر 2026</span><span class="date-rel" id="selectedDateRel">النهاردة</span>
     </div>
     <button type="button" class="date-step" id="nextDayBtn" aria-label="اليوم اللي بعده">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
       اليوم اللي بعده
     </button>
+    <div class="date-input-row">
+      <label class="sr-only" for="dateInput">اختار التاريخ</label>
+      <input class="date-input" id="dateInput" type="date" dir="ltr" value="2026-12-18" aria-label="اختار التاريخ" />
+    </div>
     <button type="button" class="back-today" id="backTodayBtn" hidden>ارجع للنهاردة</button>
   </div>
 
@@ -1254,7 +1268,7 @@
       <h2>أخبار الأهلي</h2>
       <span class="n" id="newsCount"></span>
     </div>
-    <p class="news-intro">آخر أخبار الأهلي من المواقع المصرية والعالمية والقنوات العالمية، كل خبر بملخص واضح ولينك للخبر الأصلي في مصدره.</p>
+    <p class="news-intro">آخر أخبار الأهلي من المواقع المصرية والعالمية بكل اللغات — عربي وإنجليزي وبرتغالي وبولندي وإيطالي وإسباني وفرنساوي وتركي وألماني وروسي وفارسي وإندونيسي — كل خبر بملخص واضح بالعربي ولينك للخبر الأصلي في مصدره.</p>
     <div class="news-filters" role="group" aria-label="فلترة الأخبار حسب المصدر">
       <button type="button" class="news-filter" data-news-scope="all" aria-pressed="true">كل الأخبار</button>
       <button type="button" class="news-filter" data-news-scope="egyptian" aria-pressed="false">مواقع مصرية</button>
@@ -1309,7 +1323,7 @@
 <script type="application/json" id="ahly-data">
 {
   "schemaVersion": 1,
-  "lastUpdatedISO": "2026-12-18T17:40:00+02:00",
+  "lastUpdatedISO": "2026-12-18T17:55:00+02:00",
   "timezone": "Africa/Cairo",
   "live": {
     "sports": [
@@ -1335,6 +1349,7 @@
       "id": "caf-raja-weekend",
       "scope": "global",
       "source": "CAF",
+      "lang": "بالإنجليزية",
       "sportLabel": "كرة قدم",
       "publishedLabel": "النهاردة 18 ديسمبر 2026",
       "title": "الكاف: قمة الأهلي والرجاء تتصدر ختام أسبوع الكونفدرالية في 2026",
@@ -1375,6 +1390,7 @@
       "id": "alsaudi-volley-semi",
       "scope": "global",
       "source": "أخبار السعودية",
+      "lang": "بالإنجليزية",
       "sportLabel": "كرة طائرة رجال",
       "publishedLabel": "النهاردة 3:25 صباحًا",
       "title": "الأهلي أمام زافيرتشي في نصف نهائي مونديال الطائرة.. ثاني فريق عربي يبلغ هذا الدور",
@@ -1385,6 +1401,7 @@
       "id": "aljazeera-raja-tv",
       "scope": "global",
       "source": "الجزيرة نت",
+      "lang": "بالعربية",
       "sportLabel": "كرة قدم",
       "publishedLabel": "النهاردة 18 ديسمبر 2026",
       "title": "الأهلي ضد الرجاء في الكونفدرالية: الموعد والقنوات الناقلة وتاريخ المواجهات",
@@ -1392,9 +1409,43 @@
       "url": "https://www.ajnet.me/sport/2026/12/18/%d8%a7%d9%84%d8%a3%d9%87%d9%84%d9%8a-%d8%a7%d9%84%d8%b1%d8%ac%d8%a7%d8%a1-%d9%83%d8%a3%d8%b3-%d8%a7%d9%84%d9%83%d9%88%d9%86%d9%81%d8%af%d8%b1%d8%a7%d9%84%d9%8a%d8%a9"
     },
     {
+      "id": "africanfootball-weekend",
+      "scope": "global",
+      "source": "AfricanFootball",
+      "lang": "بالإنجليزية",
+      "sportLabel": "كرة قدم",
+      "publishedLabel": "النهاردة 18 ديسمبر 2026",
+      "title": "أفريكان فوتبول: الأهلي والرجاء يتصدران عطلة كونفدرالية مشتعلة",
+      "summary": "الموقع الأفريقي المتخصص وصف الجولة الثالثة من دور مجموعات الكونفدرالية بأنها عطلة نارية، إذ تسعى أربعة فرق — الأهلي وأهلي طرابلس واتحاد العاصمة والصفاقسي — للحفاظ على بدايتها المثالية وتحقيق الفوز الثالث تواليًا. الأهلي متصدر المجموعة الأولى يستضيف الرجاء المغربي الأحد في القاهرة، بينما يلعب بريميرو دي أجوستو مع أسكو دي كارا السبت في لواندا.",
+      "url": "https://africanfootball.com/newsarticle.html?id=845330"
+    },
+    {
+      "id": "voley24-tr-semis",
+      "scope": "global",
+      "source": "Voley24",
+      "lang": "بالتركية",
+      "sportLabel": "كرة طائرة رجال",
+      "publishedLabel": "النهاردة 18 ديسمبر 2026",
+      "title": "من تركيا: مواجهتا نصف نهائي مونديال الطائرة تتحددان.. والأهلي مفاجأة البطولة",
+      "summary": "الموقع التركي رصد اكتمال عقد نصف النهائي: زافيرتشي البولندي صاحب الأرض أمام الأهلي، وبيروجيا الإيطالي حامل اللقب أمام فولاد سيرجان الإيراني، السبت في تشيستوخوفا. الموقع اعتبر خروج سادا كروزيرو البرازيلي أمام الأهلي 3-1 وخروج زيرات بانكارت التركي أمام فولاد علامة على تغير موازين القوى في الطائرة العالمية، وحذر من أن صعود الأهلي المفاجئ يجعل مواجهته مع زافيرتشي غير قابلة للتوقع رغم أفضلية الأرض والجمهور للبولنديين.",
+      "url": "https://voley24.com/kulupler-dunya-sampiyonasinda-yari-final-eslesmeleri-belli-oldu/"
+    },
+    {
+      "id": "legavolley-it-semis",
+      "scope": "global",
+      "source": "Lega Volley",
+      "lang": "بالإيطالية",
+      "sportLabel": "كرة طائرة رجال",
+      "publishedLabel": "النهاردة 18 ديسمبر 2026",
+      "title": "من إيطاليا: نصف النهائي الأول زافيرتشي ضد الأهلي.. وبيروجيا يطارد لقبه الرابع",
+      "summary": "رابطة الدوري الإيطالي للطائرة أعلنت اكتمال مواجهتي نصف نهائي كأس العالم للأندية السبت في تشيستوخوفا: زافيرتشي البولندي ضد الأهلي في الثالثة عصرًا بتوقيت بولندا (الرابعة بتوقيت القاهرة)، ثم بيروجيا ضد فولاد سيرجان الإيراني في السادسة والنصف. بيروجيا أنهى دور المجموعات دون هزيمة بعد فوزه على جاكرتا بايانجكارا 3-0، ويطارد لقبه الرابع في البطولة والثاني تواليًا.",
+      "url": "https://www.legavolley.it/2026/mondiale-per-club-perugia-affrontera-il-foolad-sirjan-in-semifinale/"
+    },
+    {
       "id": "fiba-wbla-preview",
       "scope": "global",
       "source": "FIBA",
+      "lang": "بالإنجليزية",
       "sportLabel": "كرة سلة سيدات",
       "publishedLabel": "الخميس 17 ديسمبر 2026",
       "title": "فيبا قبل ربع النهائي: عمق تشكيلة الأهلي وتعدد المسجلات سلاحه أمام بريميرو دي أجوستو",
@@ -1405,6 +1456,7 @@
       "id": "kora-raja-need",
       "scope": "global",
       "source": "Kora.ma",
+      "lang": "بالإنجليزية",
       "sportLabel": "كرة قدم",
       "publishedLabel": "الخميس 17 ديسمبر 2026",
       "title": "من المغرب: الرجاء يزور الأهلي بنقطة واحدة ويحتاج نتيجة في القاهرة للبقاء في السباق",
@@ -1415,6 +1467,7 @@
       "id": "vw-history",
       "scope": "global",
       "source": "Volleyball World",
+      "lang": "بالإنجليزية",
       "sportLabel": "كرة طائرة",
       "publishedLabel": "الخميس 17 ديسمبر 2026",
       "title": "الأهلي يكتب التاريخ: أول فريق أفريقي يصل لنصف نهائي كأس العالم للأندية للطائرة",
@@ -1425,6 +1478,7 @@
       "id": "fiba-wbla-qf",
       "scope": "global",
       "source": "FIBA",
+      "lang": "بالإنجليزية",
       "sportLabel": "كرة سلة سيدات",
       "publishedLabel": "الخميس 17 ديسمبر 2026",
       "title": "سيدات سلة الأهلي في ربع نهائي بطولة أفريقيا WBLA بسجل نظيف",
@@ -1435,6 +1489,7 @@
       "id": "dunk-wbla-unbeaten",
       "scope": "global",
       "source": "Dunk Africa",
+      "lang": "بالإنجليزية",
       "sportLabel": "كرة سلة سيدات",
       "publishedLabel": "الخميس 17 ديسمبر 2026",
       "title": "ثلاثة فرق دون هزيمة في ربع نهائي WBLA.. والأهلي يمدد سلسلة انتصاراته على ملعبه لثمانية",
@@ -1445,11 +1500,67 @@
       "id": "volleyweek-upset",
       "scope": "global",
       "source": "VolleyWeek",
+      "lang": "بالإنجليزية",
       "sportLabel": "كرة طائرة",
       "publishedLabel": "الخميس 17 ديسمبر 2026",
       "title": "مفاجأة في كأس العالم للأندية: الأهلي يُخرج سادا كروزيرو من سباق الميداليات",
       "summary": "الموقع البلغاري المتخصص في الطائرة وصف فوز الأهلي على سادا كروزيرو 3-1 (28-26، 25-19، 15-25، 25-21) بأنه من أكبر مفاجآت البطولة، إذ خرج بطل العالم خمس مرات من دور المجموعات. الأهلي تفوق في حائط الصد 14 مقابل 7، وحسم المباراة بفارق نقطتين فقط في مجموع النقاط 93-91.",
       "url": "https://volleyweek.bg/en/article/28952-Surprise-at-the-Club-World-Cup-Al-Ahly-knock-Sada-Cruzeiro-out-of-the-battle-for-medals"
+    },
+    {
+      "id": "sportowetempo-pl",
+      "scope": "global",
+      "source": "Sportowe Tempo",
+      "lang": "بالبولندية",
+      "sportLabel": "كرة طائرة رجال",
+      "publishedLabel": "الخميس 17 ديسمبر 2026",
+      "title": "من بولندا: زافيرتشي يستعد لمواجهة الأهلي الذي أطاح بسادا كروزيرو بشكل مذهل",
+      "summary": "الصحيفة الرياضية البولندية كتبت أن زافيرتشي، متصدر مجموعته، يواجه السبت في نصف النهائي بتشيستوخوفا فريق الأهلي المصري الذي أخرج سادا كروزيرو البرازيلي، بطل العالم خمس مرات، بشكل مذهل. الأهلي أنهى المجموعة الثانية ثانيًا بأربع نقاط خلف بيروجيا المتصدر بتسع نقاط، بعد فوزه على سادا 3-1 في ختام دور المجموعات بكاتوفيتسه.",
+      "url": "https://www.sportowetempo.pl/wiadomosci/artykul/61688_SIATKOWKA_KMS_Zawiercianie_maja_mocne_rezerwy"
+    },
+    {
+      "id": "uol-pt-cruzeiro",
+      "scope": "global",
+      "source": "UOL Esporte",
+      "lang": "بالبرتغالية",
+      "sportLabel": "كرة طائرة رجال",
+      "publishedLabel": "الخميس 17 ديسمبر 2026",
+      "title": "من البرازيل: كامبيناس وكروزيرو يودعان مونديال الطائرة.. والبرازيل بلا ممثل في نصف النهائي",
+      "summary": "موقع UOL البرازيلي أكد أن البرازيل لن يكون لها أي ممثل في نصف نهائي كأس العالم للأندية للطائرة بعد خروج كامبيناس وسادا كروزيرو من دور المجموعات في بولندا. سادا خسر أمام الأهلي 3-1 (28-26، 25-19، 15-25، 25-21) وأنهى مجموعته ثالثًا بثلاث نقاط، بينما صعد الأهلي ثانيًا بأربع نقاط خلف بيروجيا الإيطالي.",
+      "url": "https://www.uol.com.br/esporte/ultimas-noticias/2026/12/17/campinas-e-cruzeiro-caem-na-fase-de-grupos-e-brasil-fica-sem-clubes-no-mundial.ghtm"
+    },
+    {
+      "id": "elbotola-es-absences",
+      "scope": "global",
+      "source": "El Botola",
+      "lang": "بالإسبانية",
+      "sportLabel": "كرة قدم",
+      "publishedLabel": "الخميس 17 ديسمبر 2026",
+      "title": "من المغرب بالإسبانية: الرجاء يزور الأهلي بخمسة غيابات في الكونفدرالية",
+      "summary": "موقع البطولة المغربي بنسخته الإسبانية كشف أن الرجاء يواجه الأهلي الأحد على استاد القاهرة الدولي في الجولة الثالثة من مجموعات الكونفدرالية منقوصًا من خمسة لاعبين: استبعد المدرب عبد الكريم الجيناني أربعة لاعبين بقرار فني هم البرازيلي لويس فيليبينيو ومنعم الإدريسي ويونس باكيز وبلال ولد شيخ، بينما يغيب المدافع شمس الدين قنديل للإصابة بكسر في إصبع القدم. الرجاء ثالث المجموعة بنقطة واحدة، والأهلي متصدر بست نقاط من فوزين.",
+      "url": "https://www.elbotola.com/es/article/2026-12-17-18-05-864.html"
+    },
+    {
+      "id": "sna-fr-weekend",
+      "scope": "global",
+      "source": "Sport News Africa",
+      "lang": "بالفرنسية",
+      "sportLabel": "كرة قدم",
+      "publishedLabel": "الخميس 17 ديسمبر 2026",
+      "title": "بالفرنسية: قمة الأهلي المتصدر والرجاء تبرز في برنامج عطلة الكونفدرالية",
+      "summary": "موقع سبورت نيوز أفريكا الفرنسي نشر برنامج الجولة الثالثة من كأس الكونفدرالية من 18 إلى 20 ديسمبر، وأبرز مواجهة الأحد بين الأهلي متصدر المجموعة الأولى بست نقاط والرجاء الثالث بنقطة واحدة، الساعة السادسة مساءً بتوقيت القاهرة. الأهلي فاز في مباراتيه وسجل ستة أهداف دون أن يستقبل أي هدف، والفارق بينه وبين الرجاء خمس نقاط قبل القمة.",
+      "url": "https://sportnewsafrica.com/actualites/calendrier-coupe-de-la-confederation-caf-programme-et-horaires-du-week-end-18-20-decembre-2026/"
+    },
+    {
+      "id": "ukrnet-ru-plotnytskyi",
+      "scope": "global",
+      "source": "UKR.net",
+      "lang": "بالروسية",
+      "sportLabel": "كرة طائرة رجال",
+      "publishedLabel": "الخميس 17 ديسمبر 2026",
+      "title": "بالروسية: بلوتنيتسكي يقود بيروجيا لنصف النهائي على حساب الأهلي",
+      "summary": "الموقع الأوكراني بنسخته الروسية أبرز دور الأوكراني أوليه بلوتنيتسكي في فوز بيروجيا الإيطالي على الأهلي 3-0 (25-23، 25-22، 25-19) في الجولة الثانية من مجموعات كأس العالم للأندية، إذ كان أفضل مسجلي المباراة بـ13 نقطة وصعد بفريقه لنصف النهائي قبل جولة من نهاية دور المجموعات. الأهلي عوّض بعدها بفوزه التاريخي على سادا كروزيرو وصعد هو الآخر لنصف النهائي.",
+      "url": "https://www.ukr.net/ru/news/details/sport/121026110.html"
     },
     {
       "id": "alahly-official-semi",
@@ -1475,6 +1586,7 @@
       "id": "volleytimes-perugia",
       "scope": "global",
       "source": "VolleyTimes",
+      "lang": "بالإنجليزية",
       "sportLabel": "كرة طائرة رجال",
       "publishedLabel": "الأربعاء 16 ديسمبر 2026",
       "title": "بيروجيا يحسم نصف النهائي على حساب الأهلي بثلاثية صعبة في كاتوفيتسه",
@@ -1482,9 +1594,43 @@
       "url": "https://volleytimes.com/2026/12/16/perugia-secure-club-world-championship-semifinals-with-a-straight-sets-win-over-al-ahly/"
     },
     {
+      "id": "spyked-de-perugia",
+      "scope": "global",
+      "source": "SPYKED",
+      "lang": "بالألمانية",
+      "sportLabel": "كرة طائرة رجال",
+      "publishedLabel": "الأربعاء 16 ديسمبر 2026",
+      "title": "بالألمانية: بيروجيا يحسم نصف النهائي أمام الأهلي بثلاثية صعبة",
+      "summary": "موقع SPYKED الألماني المتخصص في الطائرة كتب أن بيروجيا الإيطالي واصل دفاعه عن لقب كأس العالم للأندية بفوز ثانٍ تواليًا بثلاثة أشواط نظيفة، على حساب الأهلي 25-23 و25-22 و25-19 في كاتوفيتسه، ليحسم تأهله لنصف النهائي. الأهلي قاوم بقوة في أول شوطين، وكان محمد سعيدين أفضل مسجليه بـ11 نقطة، قبل أن يحقق الفريق فوزه التاريخي على سادا كروزيرو ويصعد لنصف النهائي.",
+      "url": "https://spyked.gemivo.de/news/cmxqnfytp1krqj5fr7l1393z6"
+    },
+    {
+      "id": "antara-id-bhayangkara",
+      "scope": "global",
+      "source": "ANTARA",
+      "lang": "بالإندونيسية",
+      "sportLabel": "كرة طائرة رجال",
+      "publishedLabel": "الأربعاء 16 ديسمبر 2026",
+      "title": "من إندونيسيا: بهايانجكارا يهزم الأهلي 3-2 في أول ظهور له بمونديال الطائرة",
+      "summary": "وكالة أنتارا الإندونيسية احتفت بفوز جاكرتا بهايانجكارا على الأهلي 3-2 (25-20، 25-18، 22-25، 24-26، 15-10) في أول مباراة للفريق الإندونيسي في تاريخ كأس العالم للأندية للطائرة ببولندا. مراد خان كان نجم اللقاء بـ32 نقطة منها خمس إرسالات ساحقة، وحصل بهايانجكارا على نقطتين مقابل نقطة للأهلي الذي عاد من تأخره بشوطين وفرض شوطًا فاصلًا، قبل أن يصعد لاحقًا لنصف النهائي ويخرج الفريق الإندونيسي من دور المجموعات.",
+      "url": "https://kombi.id/read/2026/12/16/bhayangkara-kalahkan-al-ahly-jaga-peluang-ke-semifinal-kejuaraan-dunia/"
+    },
+    {
+      "id": "footballbin-fa-schedule",
+      "scope": "global",
+      "source": "Footballbin",
+      "lang": "بالفارسية",
+      "sportLabel": "كرة طائرة رجال",
+      "publishedLabel": "الأحد 13 ديسمبر 2026",
+      "title": "من إيران بالفارسية: الأهلي في مجموعة نارية بمونديال الطائرة مع بيروجيا وسادا",
+      "summary": "موقع فوتبول‌بين الإيراني نشر برنامج كأس العالم للأندية للطائرة في بولندا، وأشار إلى وقوع الأهلي، بطل أفريقيا، في المجموعة الثانية مع بيروجيا الإيطالي حامل اللقب وسادا كروزيرو البرازيلي وجاكرتا بهايانجكارا الإندونيسي، بينما لعب فولاد سيرجان الإيراني في المجموعة الأولى مع زافيرتشي البولندي. الأهلي أنهى المجموعة ثانيًا وصعد لنصف النهائي، وفولاد صعد هو الآخر ليواجه بيروجيا.",
+      "url": "https://footballbin.ir/news/1081761/برنامه-والیبال-باشگاه-های-جهان-نماینده-لهستان-اولین-حریف-فولاد-سیرجان"
+    },
+    {
       "id": "kunkafa-kata-silver",
       "scope": "global",
       "source": "Kunkafa",
+      "lang": "بالإنجليزية",
       "sportLabel": "كاراتيه سيدات",
       "publishedLabel": "الأربعاء 2 ديسمبر 2026",
       "title": "ثلاثي كاراتيه الأهلي يمنح مصر فضية تاريخية في كأس العالم للكاتا الجماعي",
@@ -1928,12 +2074,31 @@
             "team": "أهداف الأهلي",
             "ahly": true,
             "goals": [
-              ["نادين غازي", "13'", "ركلة جزاء"],
-              ["نور يوسف", "37'"],
-              ["كاثرين ناجاديا", "41'"],
-              ["لولو نصر", "44'"],
-              ["لولو نصر", "51'"],
-              ["آوا كاسيت", "59'"]
+              [
+                "نادين غازي",
+                "13'",
+                "ركلة جزاء"
+              ],
+              [
+                "نور يوسف",
+                "37'"
+              ],
+              [
+                "كاثرين ناجاديا",
+                "41'"
+              ],
+              [
+                "لولو نصر",
+                "44'"
+              ],
+              [
+                "لولو نصر",
+                "51'"
+              ],
+              [
+                "آوا كاسيت",
+                "59'"
+              ]
             ]
           }
         ],
@@ -4800,6 +4965,7 @@
       + '<div class="news-meta"><span class="news-source">' + esc(n.source) + '</span>'
       + '<span class="news-scope' + (n.scope === "global" ? " global" : "") + '">'
       + (n.scope === "global" ? "موقع عالمي" : "موقع مصري") + '</span>'
+      + (n.lang ? '<span class="news-lang">' + esc(n.lang) + '</span>' : '')
       + newsSportHTML(n)
       + (n.publishedLabel ? '<span class="news-time">' + esc(n.publishedLabel) + '</span>' : '')
       + '</div>'
