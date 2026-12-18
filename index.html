@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl" class="font-rubik">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -21,8 +21,8 @@
 <title>ماتشات الأهلي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Rubik:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-<noscript><link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
 <style>
   :root{
     --bg:#fbf7f7;
@@ -49,14 +49,14 @@
   @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
   body{
     margin:0;
-    font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
     background:var(--bg);
     color:var(--ink);
-    line-height:1.55;
+    line-height:1.6;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
   h1,h2,.section-head h2{
-    font-family:"El Messiri","IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;
+    font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
     letter-spacing:0;
   }
   button,input{font:inherit}
@@ -173,7 +173,7 @@
   .match.open .chevron{transform:rotate(180deg)}
   .summary-title{
     display:block;margin-top:10px;font-size:1.14rem;font-weight:700;line-height:1.4;
-    font-family:"El Messiri","IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;
+    font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   }
   .summary-title .ahly-name{color:var(--red);padding-inline-end:.08em}
   .summary-title .sum-score{
@@ -368,7 +368,7 @@
   @media (max-width:560px){ .lineup ul{grid-template-columns:1fr} }
   .standings{margin-top:8px}
   .table-card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px;margin-bottom:12px}
-  .table-card h3{margin:0 0 2px;font-size:1.12rem;font-family:"El Messiri","IBM Plex Sans Arabic",sans-serif}
+  .table-card h3{margin:0 0 2px;font-size:1.12rem;font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
   .table-card .t-sub{color:var(--muted);font-weight:600;font-size:.88rem;margin:0 0 10px}
   .stand-table{width:100%;border-collapse:collapse;font-size:.95rem;font-weight:600}
   .stand-table th,.stand-table td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start}
@@ -476,7 +476,7 @@
   }
   details.table-card summary::-webkit-details-marker{display:none}
   .tbl-sum-main{display:flex;flex-direction:column;gap:7px;min-width:0;flex:1 1 auto}
-  .tbl-title{font-family:"El Messiri","IBM Plex Sans Arabic",sans-serif;font-weight:700;font-size:1.05rem;line-height:1.4}
+  .tbl-title{font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-weight:700;font-size:1.05rem;line-height:1.4}
   /* Standings legend reuses the match-card legend (.sport-tag /
      .sport-ico / .gender-badge / .cat-badge) so both pages share
      the exact same colours; the grey .tbl-badge chips in the
@@ -664,7 +664,7 @@
   .opp-country{
     display:block;margin-top:2px;text-align:center;
     white-space:normal;overflow-wrap:break-word;
-    font-family:"IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;
+    font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
     font-size:.78rem;font-weight:700;color:var(--muted);line-height:1.4;
   }
   .opp-flag{font-size:.95rem}
@@ -753,7 +753,7 @@
     border:1.5px solid rgba(232,169,61,.65);
     box-shadow:0 3px 9px rgba(200,16,46,.3);
   }
-  .credit b{font-family:"El Messiri",serif;font-size:.86rem;color:var(--red-deep)}
+  .credit b{font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:.86rem;color:var(--red-deep)}
   .about-app{
     margin-top:20px;padding-top:16px;border-top:1px solid var(--line);
     display:flex;align-items:center;gap:13px;
@@ -765,7 +765,7 @@
   }
   .about-app h3{margin:0 0 2px;font-size:1.05rem}
   .about-app p{margin:0;color:var(--muted);font-weight:600;font-size:.92rem;line-height:1.6}
-  .about-app .credit-name{color:var(--red-deep);font-family:"El Messiri",serif;font-size:1.02rem}
+  .about-app .credit-name{color:var(--red-deep);font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:1.02rem}
   /* Native app settings entry (replaces the APK floating gear button) */
   .native-settings{margin:16px 0 4px}
   .native-settings-btn{
@@ -821,11 +821,11 @@
   }
   .date-pick-label{
     display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 9px;
-    font-family:"El Messiri","IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;
+    font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
     font-size:1.12rem;font-weight:700;line-height:1.35;color:var(--ink);
   }
   .date-rel{
-    font-family:"IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;
+    font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
     font-size:.8rem;font-weight:700;background:var(--red-soft);color:var(--red-deep);
     padding:2px 11px;border-radius:999px;white-space:nowrap;
   }
@@ -849,7 +849,7 @@
 
   /* ---------- Splash: «الأهلي فوق الجميع» ----------
      Full-screen opening page on a fresh open: the eagle above the
-     phrase in large red El Messiri, held two seconds, then it
+     phrase in large red Rubik, held two seconds, then it
      fades away and is removed from the DOM. Skipped entirely on
      pull-to-refresh restores (hash state) and for reduced motion —
      the head script flags those before first paint. The keyframe
@@ -889,7 +889,7 @@
     box-shadow:0 14px 34px rgba(200,16,46,.32);
   }
   .splash-title{
-    margin:0;font-family:"El Messiri","IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;
+    margin:0;font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
     font-size:clamp(2.7rem,11.5vw,4.9rem);font-weight:700;line-height:1.25;
     color:#c8102e;
     background:linear-gradient(180deg,#e01a3c 0%,#c8102e 55%,#8f0a22 100%);
@@ -1003,7 +1003,7 @@
   .news-time{margin-inline-start:auto;color:var(--muted);font-weight:700;font-size:.82rem;white-space:nowrap}
   .news-title{
     margin:0 0 6px;font-size:1.13rem;font-weight:700;line-height:1.5;
-    font-family:"El Messiri","IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;
+    font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   }
   .news-summary{margin:0;color:var(--muted);font-weight:600;font-size:.96rem;line-height:1.75}
   .news-foot{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
@@ -1024,43 +1024,6 @@
     .bottom-nav .tab svg{width:21px;height:21px}
   }
 
-  /* ---------- Rubik full-page sample ----------
-     The whole page renders in Rubik so it can be judged in place;
-     the floating pill toggles back to the current fonts
-     (El Messiri + IBM Plex Sans Arabic) for comparison. */
-  html.font-rubik body,
-  html.font-rubik body *{
-    font-family:"Rubik","IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif!important;
-  }
-  html.font-rubik body{line-height:1.6}
-  .font-sample-pill{
-    position:fixed;z-index:45;
-    inset-inline-start:12px;
-    bottom:calc(102px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    display:flex;align-items:center;gap:8px;
-    background:var(--ink);color:var(--bg);
-    border-radius:999px;padding:6px 8px 6px 6px;
-    box-shadow:0 10px 28px rgba(60,10,20,.28);
-    font-size:.85rem;font-weight:700;line-height:1.2;
-  }
-  .font-sample-pill .fs-label{padding-inline-start:8px;white-space:nowrap}
-  .font-sample-pill .fs-seg{display:flex;background:rgba(127,127,127,.28);border-radius:999px;padding:3px;gap:2px}
-  .font-sample-pill .fs-btn{
-    border:0;background:transparent;color:inherit;opacity:.75;
-    font-weight:700;font-size:.85rem;line-height:1.2;
-    padding:7px 12px;border-radius:999px;min-height:36px;white-space:nowrap;
-  }
-  .font-sample-pill .fs-btn[aria-pressed="true"]{background:var(--red);color:#fff;opacity:1}
-  [data-theme="dark"] .font-sample-pill .fs-btn[aria-pressed="true"]{background:#c8102e}
-  .font-sample-pill .fs-close{
-    border:0;background:transparent;color:inherit;opacity:.7;
-    width:32px;height:32px;border-radius:999px;font-size:1rem;line-height:1;
-    display:flex;align-items:center;justify-content:center;
-  }
-  @media (max-width:400px){
-    .font-sample-pill{font-size:.8rem;inset-inline-start:8px}
-    .font-sample-pill .fs-btn{padding:7px 9px;font-size:.8rem}
-  }
 
 </style>
 </head>
@@ -5291,42 +5254,42 @@
     }
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center"; ctx.direction = "rtl";
-    ctx.font = '700 64px "El Messiri","IBM Plex Sans Arabic",sans-serif';
+    ctx.font = '700 64px "Rubik",system-ui,Tahoma,sans-serif';
     ctx.fillText("ماتشات الأهلي", titleX, 92);
-    ctx.font = '600 34px "IBM Plex Sans Arabic",sans-serif';
+    ctx.font = '600 34px "Rubik",system-ui,Tahoma,sans-serif';
     ctx.fillText(m.sportLabel + " · " + (catOf(m) === "youth" ? catLabelOf(m) : m.team) + " — " + m.tournament, titleX, 150);
     var parts = m.score.split("-");
     var sides = ahlyFirstSides(m);
     var firstScore = (parts[sides.swapped ? 1 : 0] || "").trim();
     var secondScore = (parts[sides.swapped ? 0 : 1] || "").trim();
     ctx.fillStyle = "#1c1215";
-    ctx.font = '700 58px "El Messiri","IBM Plex Sans Arabic",sans-serif';
+    ctx.font = '700 58px "Rubik",system-ui,Tahoma,sans-serif';
     /* «الأهلي الأول دايمًا»: Ahly on the right with its score beside
        it, opponent on the left, home or away. */
     ctx.fillText(sides.first, W * 0.72, 420);
     ctx.fillText(sides.second, W * 0.28, 420);
-    ctx.font = '700 150px "IBM Plex Sans Arabic",sans-serif';
+    ctx.font = '700 150px "Rubik",system-ui,Tahoma,sans-serif';
     ctx.fillStyle = sides.first === "الأهلي" ? "#c8102e" : "#1c1215";
     ctx.direction = "ltr";
     ctx.fillText(firstScore, W * 0.72, 600);
     ctx.fillStyle = sides.second === "الأهلي" ? "#c8102e" : "#1c1215";
     ctx.fillText(secondScore, W * 0.28, 600);
     ctx.fillStyle = "#6f5f64";
-    ctx.font = '700 90px "IBM Plex Sans Arabic",sans-serif';
+    ctx.font = '700 90px "Rubik",system-ui,Tahoma,sans-serif';
     ctx.fillText("–", W/2, 590);
     ctx.direction = "rtl";
     var outcomeMap = {win:"فوز الأهلي", loss:"خسارة الأهلي", draw:"تعادل"};
     if(outcomeMap[m.outcome]){
       ctx.fillStyle = m.outcome === "win" ? "#0f6b3f" : (m.outcome === "loss" ? "#c8102e" : "#5b636b");
-      ctx.font = '700 52px "El Messiri","IBM Plex Sans Arabic",sans-serif';
+      ctx.font = '700 52px "Rubik",system-ui,Tahoma,sans-serif';
       ctx.fillText(outcomeMap[m.outcome], W/2, 720);
     }
     ctx.fillStyle = "#6f5f64";
-    ctx.font = '600 36px "IBM Plex Sans Arabic",sans-serif';
+    ctx.font = '600 36px "Rubik",system-ui,Tahoma,sans-serif';
     ctx.fillText(m.dateLabel, W/2, 810);
     ctx.fillStyle = "#c8102e"; ctx.fillRect(0, H - 110, W, 110);
     ctx.fillStyle = "#ffffff";
-    ctx.font = '600 32px "IBM Plex Sans Arabic",sans-serif';
+    ctx.font = '600 32px "Rubik",system-ui,Tahoma,sans-serif';
     ctx.fillText("إعداد وتطوير: تامر صلاح · تطبيق جماهيري غير رسمي", W/2, H - 45);
     canvas.toBlob(function(blob){
       if(!blob){ toast("معرفناش نجهّز الصورة، جرّب تاني"); return; }
@@ -5644,30 +5607,5 @@
   })();
 </script>
 
-<!-- Rubik sample toggle: compare the full page in Rubik vs the current fonts -->
-<div class="font-sample-pill" id="fontSamplePill" role="group" aria-label="نموذج فونت روبيك">
-  <span class="fs-label">نموذج فونت</span>
-  <span class="fs-seg">
-    <button type="button" class="fs-btn" id="fsRubik" aria-pressed="true">Rubik</button>
-    <button type="button" class="fs-btn" id="fsCurrent" aria-pressed="false">الحالي</button>
-  </span>
-  <button type="button" class="fs-close" id="fsClose" aria-label="إخفاء شريط نموذج الفونت">✕</button>
-</div>
-<script>
-  (function(){
-    var root = document.documentElement;
-    var pill = document.getElementById("fontSamplePill");
-    var btnRubik = document.getElementById("fsRubik");
-    var btnCurrent = document.getElementById("fsCurrent");
-    function setFont(rubik){
-      root.classList.toggle("font-rubik", rubik);
-      btnRubik.setAttribute("aria-pressed", rubik ? "true" : "false");
-      btnCurrent.setAttribute("aria-pressed", rubik ? "false" : "true");
-    }
-    btnRubik.addEventListener("click", function(){ setFont(true); });
-    btnCurrent.addEventListener("click", function(){ setFont(false); });
-    document.getElementById("fsClose").addEventListener("click", function(){ pill.remove(); });
-  })();
-</script>
 </body>
 </html>
