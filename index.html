@@ -921,7 +921,7 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
         الجمعة 18 ديسمبر 2026
       </span>
-      <span class="hero-meta">آخر تحديث 3:41 عصرًا</span>
+      <span class="hero-meta">آخر تحديث 4:01 عصرًا</span>
     </div>
     <p class="hero-sub">مواعيد ونتائج ماتشات الأهلي في كل الألعاب — فريق أول وناشئين، ولايف لماتشات القدم والسلة والطائرة.</p>
     <div class="unofficial" role="note">
@@ -1110,7 +1110,7 @@
 
   <footer>
     <p>المواعيد ممكن تتغير من الاتحادات والبطولات، فاتأكد من المصدر اللي تحت كل ماتش قبل ما تتحرك.</p>
-    <p>ماتشات الأهلي — تطبيق جماهيري غير رسمي · آخر تحديث: الجمعة 18 ديسمبر 2026، 3:41 عصرًا بتوقيت القاهرة</p>
+    <p>ماتشات الأهلي — تطبيق جماهيري غير رسمي · آخر تحديث: الجمعة 18 ديسمبر 2026، 4:01 عصرًا بتوقيت القاهرة</p>
     <p class="credit"><img data-eagle alt="" width="30" height="30" /><span>إعداد وتطوير: <b>تامر صلاح</b></span></p>
   </footer>
 </main>
@@ -1148,7 +1148,7 @@
 <script type="application/json" id="ahly-data">
 {
   "schemaVersion": 1,
-  "lastUpdatedISO": "2026-12-18T15:41:00+02:00",
+  "lastUpdatedISO": "2026-12-18T16:01:00+02:00",
   "timezone": "Africa/Cairo",
   "live": {
     "sports": [
@@ -1194,9 +1194,13 @@
       "venue": "صالة الشرقية للدخان",
       "broadcast": "يوتيوب الاتحاد المصري لكرة السلة (بث مباشر)",
       "broadcastSource": "https://www.youtube.com/watch?v=v3PGtDPAGMI",
-      "status": "upcoming",
+      "status": "live",
       "score": null,
-      "live": null,
+      "live": {
+        "label": "الفترة الأولى جارية",
+        "period": 1,
+        "source": "https://www.alahlyegypt.com/ar/news/article/%D8%B1%D8%AC%D8%A7%D9%84-%D8%B3%D9%84%D8%A9-%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%8A-%D9%8A%D9%88%D8%A7%D8%AD%D9%87-%D8%A7%D9%84%D8%A7%D9%84%D9%88%D9%84%D9%8A%D9%85%D8%A8%D9%8A-%D9%81%D9%8A-%D8%A8%D8%B7%D9%88%D9%84%D8%A9-%D8%AF%D9%88%D8%B1%D9%8A-%D8%A7%D9%84%D8%B3%D9%88%D8%A8%D8%B1-%D8%A7%D9%84%D9%8A%D9%88%D9%85"
+      },
       "lineup": null
     },
     {
@@ -3060,7 +3064,8 @@
       tournament:"دوري أليانز الممتاز (دوري السوبر) — المجموعة الثانية، الجولة الأولى",
       home:"الأهلي", away:"الأوليمبي",
       date:"2026-12-18", dateLabel:"الجمعة 18 ديسمبر 2026", time:"4:00 عصرًا",
-      venue:"صالة الشرقية للدخان", status:"upcoming",
+      venue:"صالة الشرقية للدخان", status:"live", score:null, liveLabel:"الفترة الأولى جارية",
+      live:{label:"الفترة الأولى جارية", period:1, source:"https://www.alahlyegypt.com/ar/news/article/%D8%B1%D8%AC%D8%A7%D9%84-%D8%B3%D9%84%D8%A9-%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%8A-%D9%8A%D9%88%D8%A7%D8%AD%D9%87-%D8%A7%D9%84%D8%A7%D9%84%D9%88%D9%84%D9%8A%D9%85%D8%A8%D9%8A-%D9%81%D9%8A-%D8%A8%D8%B7%D9%88%D9%84%D8%A9-%D8%AF%D9%88%D8%B1%D9%8A-%D8%A7%D9%84%D8%B3%D9%88%D8%A8%D8%B1-%D8%A7%D9%84%D9%8A%D9%88%D9%85"},
       startISO:"2026-12-18T16:00:00+02:00",
       broadcast:"يوتيوب الاتحاد المصري لكرة السلة (بث مباشر)",
       broadcastSource:"https://www.youtube.com/watch?v=v3PGtDPAGMI",
@@ -3843,32 +3848,68 @@
      finished → «FT». Basketball/volleyball have no match minute,
      so their period/set label («الربع الثالث», «الشوط الثاني»)
      goes there instead, still pulsing. No clock data → no badge. */
-  function clockInfo(m){
+  /* Data timestamp («آخر تحديث» in ahly-data): a verified live
+     minute was true at that moment, so the clock can keep ticking
+     from it locally even between data updates. */
+  var DATA_UPDATED_ISO = null;
+  try{
+    var ahlyDataEl = document.getElementById("ahly-data");
+    if(ahlyDataEl) DATA_UPDATED_ISO =
+      JSON.parse(ahlyDataEl.textContent).lastUpdatedISO || null;
+  }catch(e){ DATA_UPDATED_ISO = null; }
+
+  function clockInfo(m, nowMs){
     if(m.status === "finished")
       return {text:"FT", aria:"انتهى الماتش", kind:"finished"};
     if(m.status !== "live") return null;
+    var now = typeof nowMs === "number" ? nowMs : Date.now();
     var label = m.liveLabel || (m.live && m.live.label) || "";
     if(m.sport !== "volleyball"
         && (/بين الشوطين|استراحة|نهاية الشوط الأول/.test(label) || /\bHT\b/i.test(label)))
       return {text:"HT", aria:"بين الشوطين", kind:"live"};
+    /* Verified minute (in the label or a minute field): advance it
+       with the wall clock from its data timestamp — the fixture's
+       own minute timestamp when present, else the page's
+       lastUpdatedISO — so the minute keeps moving even with no
+       data update («الدقيقة تمشي حتى لو مفيش أبديت»). A verified
+       HT above and FT stay put. */
     var mm = label.match(/الدقيقة\s*(\d+)(?:\s*\+\s*(\d+))?/)
           || label.match(/(\d+)(?:\s*\+\s*(\d+))?\s*['′]/);
-    if(mm){
-      var txt = mm[1] + (mm[2] ? "+" + mm[2] : "") + "'";
-      return {text:txt, aria:"الدقيقة " + mm[1] + (mm[2] ? " زائد " + mm[2] : ""), kind:"live"};
-    }
-    var minute = typeof m.liveMinute === "number" ? m.liveMinute
+    var baseMinute = mm ? parseInt(mm[1], 10)
+      : typeof m.liveMinute === "number" ? m.liveMinute
       : (m.live && typeof m.live.minute === "number") ? m.live.minute
       : typeof m.minute === "number" ? m.minute : null;
-    if(minute !== null)
-      return {text:minute + "'", aria:"الدقيقة " + minute, kind:"live"};
+    if(baseMinute !== null){
+      var stoppage = mm && mm[2] ? parseInt(mm[2], 10) : 0;
+      var stampISO = m.liveMinuteAtISO || m.minuteAtISO
+        || (m.live && (m.live.minuteAtISO || m.live.updatedAtISO || m.live.asOfISO))
+        || DATA_UPDATED_ISO;
+      var advance = 0;
+      if(stampISO){
+        var stampMs = new Date(stampISO).getTime();
+        if(!isNaN(stampMs))
+          advance = Math.max(0, Math.floor((now - stampMs) / 60000));
+      }
+      var total = baseMinute + stoppage + advance;
+      var cap = baseMinute <= 45 ? 45 : 90;
+      if(total > cap){
+        /* Long past a first-half minute: half-time has passed too,
+           so the second half is already running. */
+        if(baseMinute <= 45 && total > 60) total -= 15;
+        else return {text:cap + "+" + (total - cap) + "'",
+                     aria:"الدقيقة " + cap + " زائد " + (total - cap),
+                     kind:"live"};
+      }
+      return {text:total + "'", aria:"الدقيقة " + total, kind:"live"};
+    }
     /* Football with no verified minute in the data (label only says
        e.g. «الشوط الثاني جارٍ»): estimate from kickoff — first half
        = elapsed minutes, ~15min half-time window → HT, second half
        = elapsed − 15. The «~» marks it as approximate; a verified
-       minute above always wins and shows without it. */
+       minute above always wins and shows without it. Recomputed
+       from the wall clock on every tick, so it advances on its own. */
     if(m.sport === "football" && m.startISO){
-      var elapsed = Math.floor((Date.now() - new Date(m.startISO).getTime()) / 60000);
+      var elapsed = Math.floor((now - new Date(m.startISO).getTime()) / 60000);
       if(elapsed >= 0){
         if(elapsed > 45 && elapsed <= 60)
           return {text:"HT", aria:"بين الشوطين", kind:"live"};
@@ -3886,12 +3927,17 @@
     }
     return null;
   }
-  function clockBadgeHTML(info){
-    if(!info) return "";
+  function clockBadgeInner(info){
     var latin = /^[A-Za-z0-9'+~]+$/.test(info.text);
-    return '<span class="clock-badge' + (info.kind === "finished" ? " finished" : "") + '">'
-      + (info.kind === "live" ? '<span class="pulse-dot" aria-hidden="true"></span>' : "")
-      + (latin ? '<bdi dir="ltr">' + esc(info.text) + "</bdi>" : esc(info.text))
+    return (info.kind === "live" ? '<span class="pulse-dot" aria-hidden="true"></span>' : "")
+      + (latin ? '<bdi dir="ltr">' + esc(info.text) + "</bdi>" : esc(info.text));
+  }
+  function clockBadgeHTML(info, m){
+    if(!info) return "";
+    return '<span class="clock-badge' + (info.kind === "finished" ? " finished" : "") + '"'
+      + (m ? ' data-clock-for="' + esc(m.id) + '"' : "")
+      + ' data-clock-aria="' + esc(info.aria) + '">'
+      + clockBadgeInner(info)
       + "</span>";
   }
   function metaIcon(kind){
@@ -3960,7 +4006,7 @@
     if(m.status === "achievement") return '<span class="sum-headline">'+esc(m.headline)+'</span>';
     var homeName = '<span class="sum-name sum-home'+(m.home==="الأهلي"?' ahly-name':'')+'">'+esc(m.home)+opponentCountryHTML(m, m.home)+'</span>';
     var awayName = '<span class="sum-name sum-away'+(m.away==="الأهلي"?' ahly-name':'')+'">'+esc(m.away)+opponentCountryHTML(m, m.away)+'</span>';
-    if(m.status === "finished" || m.status === "live"){
+    if((m.status === "finished" || m.status === "live") && m.score){
       var parts = m.score.split("-");
       return homeName
         + '<span class="sum-score-group">'
@@ -4043,7 +4089,7 @@
       +       genderBadgeHTML(m)
       +       '<span class="cat-badge'+(catOf(m) === "youth" ? " youth" : "")+'">'+esc(legendCatLabel(m))+'</span></span>'
       +     (pill || clock
-          ? '<span class="summary-end'+(clock ? " has-clock" : "")+(m.status === "live" ? " is-live" : "")+(clock && !pill ? " clock-only" : "")+'">'+pill+clockBadgeHTML(clock)+'</span>'
+          ? '<span class="summary-end'+(clock ? " has-clock" : "")+(m.status === "live" ? " is-live" : "")+(clock && !pill ? " clock-only" : "")+'">'+pill+clockBadgeHTML(clock, m)+'</span>'
           : '')
       +   '</span>'
       +   '<span class="chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>'
@@ -4302,8 +4348,10 @@
   });
 
   /* ---------- Live section (first team: football / basketball / volleyball) ----------
-     A match appears here only when its status is "live" with a documented
-     score (m.score) and clock/period label (m.liveLabel). No live match
+     A match appears here when its status is "live" with a clock/period
+     label (m.liveLabel); the score shows only when documented (m.score
+     may still be null early on — «ضد» shows instead, never invented).
+     No live match
      right now -> the whole section stays hidden. */
   var LIVE_SPORTS = {football:true, basketball:true, volleyball:true};
   function renderLive(){
@@ -4318,6 +4366,41 @@
     if(live.length) document.getElementById("liveList").innerHTML =
       live.map(function(m){ return cardHTML(m, "live"); }).join("");
   }
+
+  /* Local live-clock ticker («الدقيقة تمشي حتى لو مفيش أبديت»):
+     every 20s recompute each live card's clock badge in place —
+     both copies, list and «مباشر الآن» — from the wall clock,
+     without reload or re-render, so fold state, scroll and focus
+     are untouched. Verified minutes advance from their data
+     timestamp, estimated football minutes («~») from kickoff;
+     HT/FT and period/set labels stay as they are. Coming back to
+     the tab refreshes the badges immediately. */
+  function tickLiveClocks(){
+    var now = Date.now();
+    MATCHES.forEach(function(m){
+      if(m.status !== "live") return;
+      var info = clockInfo(m, now);
+      if(!info) return;
+      document.querySelectorAll('[data-clock-for="' + m.id + '"]')
+        .forEach(function(badge){
+          var oldAria = badge.getAttribute("data-clock-aria");
+          if(oldAria === info.aria) return;
+          var card = badge.closest ? badge.closest("[data-match-card]") : null;
+          var btn = card ? card.querySelector("[data-toggle]") : null;
+          if(btn && oldAria){
+            var lbl = btn.getAttribute("aria-label") || "";
+            if(lbl.indexOf(oldAria) >= 0)
+              btn.setAttribute("aria-label", lbl.replace(oldAria, info.aria));
+          }
+          badge.setAttribute("data-clock-aria", info.aria);
+          badge.innerHTML = clockBadgeInner(info);
+        });
+    });
+  }
+  setInterval(tickLiveClocks, 20000);
+  document.addEventListener("visibilitychange", function(){
+    if(!document.hidden) tickLiveClocks();
+  });
 
   /* ---------- Toast ---------- */
   var toastEl = document.getElementById("toast"), toastTimer = null;
