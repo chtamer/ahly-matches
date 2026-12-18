@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="font-rubik">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -21,8 +21,8 @@
 <title>ماتشات الأهلي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-<noscript><link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Rubik:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
 <style>
   :root{
     --bg:#fbf7f7;
@@ -1017,6 +1017,44 @@
   @media (max-width:400px){
     .bottom-nav .tab{font-size:.68rem}
     .bottom-nav .tab svg{width:21px;height:21px}
+  }
+
+  /* ---------- Rubik full-page sample ----------
+     The whole page renders in Rubik so it can be judged in place;
+     the floating pill toggles back to the current fonts
+     (El Messiri + IBM Plex Sans Arabic) for comparison. */
+  html.font-rubik body,
+  html.font-rubik body *{
+    font-family:"Rubik","IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif!important;
+  }
+  html.font-rubik body{line-height:1.6}
+  .font-sample-pill{
+    position:fixed;z-index:45;
+    inset-inline-start:12px;
+    bottom:calc(102px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:flex;align-items:center;gap:8px;
+    background:var(--ink);color:var(--bg);
+    border-radius:999px;padding:6px 8px 6px 6px;
+    box-shadow:0 10px 28px rgba(60,10,20,.28);
+    font-size:.85rem;font-weight:700;line-height:1.2;
+  }
+  .font-sample-pill .fs-label{padding-inline-start:8px;white-space:nowrap}
+  .font-sample-pill .fs-seg{display:flex;background:rgba(127,127,127,.28);border-radius:999px;padding:3px;gap:2px}
+  .font-sample-pill .fs-btn{
+    border:0;background:transparent;color:inherit;opacity:.75;
+    font-weight:700;font-size:.85rem;line-height:1.2;
+    padding:7px 12px;border-radius:999px;min-height:36px;white-space:nowrap;
+  }
+  .font-sample-pill .fs-btn[aria-pressed="true"]{background:var(--red);color:#fff;opacity:1}
+  [data-theme="dark"] .font-sample-pill .fs-btn[aria-pressed="true"]{background:#c8102e}
+  .font-sample-pill .fs-close{
+    border:0;background:transparent;color:inherit;opacity:.7;
+    width:32px;height:32px;border-radius:999px;font-size:1rem;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+  }
+  @media (max-width:400px){
+    .font-sample-pill{font-size:.8rem;inset-inline-start:8px}
+    .font-sample-pill .fs-btn{padding:7px 9px;font-size:.8rem}
   }
 
 </style>
@@ -5598,6 +5636,32 @@
       });
     });
     apply();
+  })();
+</script>
+
+<!-- Rubik sample toggle: compare the full page in Rubik vs the current fonts -->
+<div class="font-sample-pill" id="fontSamplePill" role="group" aria-label="نموذج فونت روبيك">
+  <span class="fs-label">نموذج فونت</span>
+  <span class="fs-seg">
+    <button type="button" class="fs-btn" id="fsRubik" aria-pressed="true">Rubik</button>
+    <button type="button" class="fs-btn" id="fsCurrent" aria-pressed="false">الحالي</button>
+  </span>
+  <button type="button" class="fs-close" id="fsClose" aria-label="إخفاء شريط نموذج الفونت">✕</button>
+</div>
+<script>
+  (function(){
+    var root = document.documentElement;
+    var pill = document.getElementById("fontSamplePill");
+    var btnRubik = document.getElementById("fsRubik");
+    var btnCurrent = document.getElementById("fsCurrent");
+    function setFont(rubik){
+      root.classList.toggle("font-rubik", rubik);
+      btnRubik.setAttribute("aria-pressed", rubik ? "true" : "false");
+      btnCurrent.setAttribute("aria-pressed", rubik ? "false" : "true");
+    }
+    btnRubik.addEventListener("click", function(){ setFont(true); });
+    btnCurrent.addEventListener("click", function(){ setFont(false); });
+    document.getElementById("fsClose").addEventListener("click", function(){ pill.remove(); });
   })();
 </script>
 </body>
