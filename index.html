@@ -594,6 +594,23 @@
   .summary-title .sum-dash{display:inline-block;vertical-align:middle;margin:0 1px;color:var(--muted)}
   .summary-title .sum-vs{display:inline-block;vertical-align:middle;margin:0 7px;white-space:nowrap}
   .summary-title .sum-headline{white-space:normal;overflow-wrap:break-word}
+  /* «أقرب ماتش جاي» title gets the same centered, wrapping treatment:
+     centered in the card, opponent name wraps in full onto a second
+     centered line instead of hugging the right edge, «الأهلي» in red
+     and the × separator muted like the match-card title lines. */
+  .cd-title{
+    text-align:center;white-space:normal;overflow:visible;text-overflow:clip;
+    line-height:1.65;margin-top:8px;text-wrap:balance;
+  }
+  .cd-title .cd-name{
+    display:inline;white-space:normal;overflow:visible;text-overflow:clip;
+    overflow-wrap:break-word;
+  }
+  .cd-title .ahly-name{color:var(--red);padding-inline-end:.08em}
+  .cd-title .cd-vs{
+    display:inline-block;vertical-align:middle;margin:0 7px;white-space:nowrap;
+    color:var(--muted);font-size:.92rem;font-weight:700;
+  }
   .versus{
     display:block;text-align:center;white-space:normal;
     line-height:1.7;padding:8px 2px 12px;text-wrap:balance;
@@ -876,7 +893,7 @@
           <span class="chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
         </span>
       </span>
-      <span class="cd-title" id="nearestTitle">كرة قدم سيدات: الأهلي × المقاولون العرب</span>
+      <span class="cd-title" id="nearestTitle">كرة قدم سيدات: <span class="cd-name ahly-name">الأهلي</span> <span class="cd-vs">×</span> <span class="cd-name">المقاولون العرب</span></span>
       <span class="cd-when" id="nearestWhen">الدوري — الجولة 14 — الجمعة 18 ديسمبر، 2:30 ظهرًا</span>
     </button>
     <div class="cd-body" id="nearestBody" inert aria-hidden="true">
@@ -3964,10 +3981,13 @@
   if(nearestMatch){
     var nearestTitleEl = document.getElementById("nearestTitle");
     var nearestWhenEl = document.getElementById("nearestWhen");
-    if(nearestTitleEl) nearestTitleEl.textContent =
-      nearestMatch.sportLabel + " "
-      + (catOf(nearestMatch) === "youth" ? catLabelOf(nearestMatch) : nearestMatch.team)
-      + ": " + nearestMatch.home + " × " + nearestMatch.away;
+    if(nearestTitleEl) nearestTitleEl.innerHTML =
+      esc(nearestMatch.sportLabel) + " "
+      + esc(catOf(nearestMatch) === "youth" ? catLabelOf(nearestMatch) : nearestMatch.team)
+      + ": "
+      + '<span class="cd-name' + (nearestMatch.home === "الأهلي" ? ' ahly-name' : '') + '">' + esc(nearestMatch.home) + '</span>'
+      + ' <span class="cd-vs">×</span> '
+      + '<span class="cd-name' + (nearestMatch.away === "الأهلي" ? ' ahly-name' : '') + '">' + esc(nearestMatch.away) + '</span>';
     if(nearestWhenEl) nearestWhenEl.textContent =
       nearestMatch.tournament + " — "
       + nearestMatch.dateLabel.replace(/\s+\d{4}$/, "")
