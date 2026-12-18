@@ -868,21 +868,20 @@
     padding:2px 11px;border-radius:999px;white-space:nowrap;
   }
   .date-input-row{grid-column:2;grid-row:2;min-width:0;display:flex;position:relative}
-  /* The visible face of the day picker is our own RTL day/month/year
-     text, right-aligned in the box with the calendar icon at the
-     far (left) end. The native date input sits on top of it with
-     its own locale-formatted text (month/day/year on many phones)
-     rendered transparent, so tapping still opens the system
-     picker but that format is never what the user reads. */
+  /* The visible face of the day picker is the calendar icon only,
+     centered in the box — no date text (the chosen day is already
+     written in full in the row above). The native date input sits
+     on top of it with its own locale-formatted text rendered
+     transparent, so tapping the icon still opens the system
+     picker. */
   .date-input-display{
     flex:1;width:100%;min-width:0;min-height:52px;box-sizing:border-box;
     border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);
-    padding:6px 5px;font-weight:700;font-size:clamp(.64rem,3vw,.8rem);
-    display:flex;align-items:center;justify-content:flex-start;gap:4px;
-    letter-spacing:-.02em;font-variant-numeric:tabular-nums;
-    direction:rtl;text-align:right;white-space:nowrap;overflow:hidden;
+    padding:6px 5px;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
   }
-  .date-input-display svg{flex:none;width:15px;height:15px;margin-inline-start:auto;color:var(--red)}
+  .date-input-display svg{flex:none;width:26px;height:26px;color:var(--red)}
   .date-input{
     position:absolute;inset:0;width:100%;height:100%;min-width:0;box-sizing:border-box;
     cursor:pointer;border:0;padding:0;margin:0;background:transparent;
@@ -1256,7 +1255,7 @@
     </button>
     <div class="date-input-row">
       <label class="sr-only" for="dateInput">اختار التاريخ</label>
-      <span class="date-input-display" aria-hidden="true"><span id="dateInputDisplay"><time class="num-date" dir="rtl" datetime="2026-12-18" aria-label="الجمعة 18 ديسمبر 2026"><span aria-hidden="true">18</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">12</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">2026</span></time></span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+      <span class="date-input-display" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
       <input class="date-input" id="dateInput" type="date" dir="rtl" lang="ar-EG" value="2026-12-18" aria-label="اختار التاريخ" />
     </div>
     <button type="button" class="date-step" id="nextDayBtn" aria-label="اليوم التالي">
@@ -4542,7 +4541,6 @@
   var dateInputEl = document.getElementById("dateInput");
   var selectedDateLabelEl = document.getElementById("selectedDateLabel");
   var selectedDateRelEl = document.getElementById("selectedDateRel");
-  var dateInputDisplayEl = document.getElementById("dateInputDisplay");
   var heroDateTextEl = document.getElementById("heroDateText");
   var resetBtnEl = document.getElementById("resetBtn");
   var resetMode = "filters";
@@ -4552,7 +4550,6 @@
   function updateDateNav(){
     dateNavEl.hidden = state.tab !== "today";
     selectedDateLabelEl.innerHTML = weekdayNumericDateHTML(state.date);
-    if(dateInputDisplayEl) dateInputDisplayEl.innerHTML = numericDateHTML(state.date);
     if(heroDateTextEl) heroDateTextEl.innerHTML = weekdayNumericDateHTML(TODAY);
     var rel = relativeDayLabel(state.date);
     selectedDateRelEl.textContent = rel;
