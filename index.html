@@ -10040,9 +10040,40 @@
      (share/remind/calendar/source) keep working, and a drag
      (stats-table scroll, text selection) never collapses — a
      click >10px from its pointerdown is ignored. Same for news
-     cards and standings <details>. */
+     cards and standings <details>.
+     On collapse the page scrolls back to that card (Tamer
+     2026-12-19: «لما اضغط ويقفل يرجعني للكرت اللي كنت فاتحه»)
+     so he is not stranded where the expanded body was: the
+     collapsed card header lands just under the sticky app bar +
+     pinned ticker/date + filter bar. No scroll when the card
+     header is already visible (typical header/arrow collapse). */
   (function tapAnywhereCollapse(){
     var downX = 0, downY = 0, downAt = 0;
+    function stickyOffset(){
+      var off = 10;
+      var appbar = document.querySelector(".appbar");
+      if(appbar) off += appbar.offsetHeight || 0;
+      var pinned = document.getElementById("pinnedHead");
+      if(pinned && !pinned.hidden) off += pinned.offsetHeight || 0;
+      var controls = document.getElementById("controlsBar");
+      if(controls && !controls.hidden) off += controls.offsetHeight || 0;
+      return off;
+    }
+    function scrollBackToCard(card){
+      if(!card || !card.getBoundingClientRect) return;
+      var rect = card.getBoundingClientRect();
+      var off = stickyOffset();
+      var viewH = window.innerHeight || 0;
+      /* Header already fully in view under the sticky bars:
+         leave the page exactly where it is. */
+      if(rect.top >= off - 2 && rect.top <= viewH - 80) return;
+      var reduceMotion = window.matchMedia
+        && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var y = Math.max(0, (window.scrollY || window.pageYOffset || 0)
+        + rect.top - off);
+      window.scrollTo({top: y,
+        behavior: reduceMotion ? "auto" : "smooth"});
+    }
     document.addEventListener("pointerdown", function(e){
       downX = e.clientX; downY = e.clientY; downAt = Date.now();
     }, true);
@@ -10050,19 +10081,42 @@
       if(!e.target.closest) return;
       if(Date.now() - downAt < 2000 &&
          Math.hypot(e.clientX - downX, e.clientY - downY) > 10) return;
-      if(e.target.closest("a,button,input,select,textarea,label,summary")) return;
+      /* Header/arrow collapse (match, news, standings summary):
+         the earlier toggle handlers have already run by the time
+         this listener fires, except the native <details> toggle,
+         which lands after the click — recheck on the next tick.
+         Scroll back only if the card actually closed and its
+         header is off-screen. */
+      var headBtn = e.target.closest("[data-toggle],[data-news-toggle]");
+      if(headBtn){
+        var headCard = headBtn.closest(".match,.news-card");
+        if(headCard && !headCard.classList.contains("open"))
+          scrollBackToCard(headCard);
+        return;
+      }
+      var summary = e.target.closest("summary");
+      if(summary){
+        var tblCard = summary.closest("details.table-card");
+        if(tblCard) setTimeout(function(){
+          if(!tblCard.open) scrollBackToCard(tblCard);
+        }, 0);
+        return;
+      }
+      if(e.target.closest("a,button,input,select,textarea,label")) return;
       var newsCard = e.target.closest(".news-card.open");
       if(newsCard && (e.target === newsCard || e.target.closest(".news-body"))){
         setNewsOpen(newsCard.id.replace(/^news-/, ""), false);
+        scrollBackToCard(newsCard);
         return;
       }
       var card = e.target.closest(".match.open");
       if(card && (e.target === card || e.target.closest(".match-body"))){
         setCardOpen(card.getAttribute("data-match-card"), false);
+        scrollBackToCard(card);
         return;
       }
       var tbl = e.target.closest("details.table-card[open]");
-      if(tbl) tbl.open = false;
+      if(tbl){ tbl.open = false; scrollBackToCard(tbl); }
     });
   })();
 
