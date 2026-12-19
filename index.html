@@ -235,6 +235,10 @@
     transition:grid-template-rows .34s ease,opacity .28s ease;
   }
   .match-body-inner{overflow:hidden;min-height:0}
+  /* Expanded body: tap anywhere inside collapses (2026-12-19). */
+  .match.open .match-body,.news-card.open .news-body{cursor:pointer}
+  .match.open .match-body a,.match.open .match-body button,
+  .news-card.open .news-body a,.news-card.open .news-body button{cursor:pointer}
   .match-body-inner > :first-child{margin-top:12px}
   .section-head{align-items:center}
   .match-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
@@ -10029,6 +10033,38 @@
     }, true);
   })();
 
+
+  /* Tap anywhere inside an expanded card collapses it (Tamer
+     2026-12-19: «عايزه يقفل لما ادوس على أي جزء جواه»). Header/
+     arrow still toggles. Only exceptions: links/buttons inside
+     (share/remind/calendar/source) keep working, and a drag
+     (stats-table scroll, text selection) never collapses — a
+     click >10px from its pointerdown is ignored. Same for news
+     cards and standings <details>. */
+  (function tapAnywhereCollapse(){
+    var downX = 0, downY = 0, downAt = 0;
+    document.addEventListener("pointerdown", function(e){
+      downX = e.clientX; downY = e.clientY; downAt = Date.now();
+    }, true);
+    document.addEventListener("click", function(e){
+      if(!e.target.closest) return;
+      if(Date.now() - downAt < 2000 &&
+         Math.hypot(e.clientX - downX, e.clientY - downY) > 10) return;
+      if(e.target.closest("a,button,input,select,textarea,label,summary")) return;
+      var newsCard = e.target.closest(".news-card.open");
+      if(newsCard && (e.target === newsCard || e.target.closest(".news-body"))){
+        setNewsOpen(newsCard.id.replace(/^news-/, ""), false);
+        return;
+      }
+      var card = e.target.closest(".match.open");
+      if(card && (e.target === card || e.target.closest(".match-body"))){
+        setCardOpen(card.getAttribute("data-match-card"), false);
+        return;
+      }
+      var tbl = e.target.closest("details.table-card[open]");
+      if(tbl) tbl.open = false;
+    });
+  })();
 
   renderLive();
   render();
