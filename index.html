@@ -8780,6 +8780,817 @@
     poll(); /* first fetch immediately on open, no waiting */
   })();
 
+  /* ---------- Self low-risk additions (selfLowRisk) ----------
+     Three additive, fail-silent helpers layered on top of the
+     existing page; they change no design, no published data
+     and neither the live path nor notifications, and every
+     failure falls back to exactly the previous behaviour:
+       1. an offline cache of the last good match state, so a
+          page opened from the app cache (or with the network
+          down) still shows the freshest data it has seen,
+          with an honest «آخر تحديث»;
+       2. refreshing already-listed first-team matches by their
+          known Sofascore event id — forward transitions only,
+          never adding or removing matches, never discovering
+          unknown live matches;
+       3. filling in missing match numbers (player stats /
+          goal scorers) for finished matches that have none.
+     Kill switch: window.__AHLY_SELF_LOW_RISK === false, or
+     localStorage "ahly-self-lowrisk-off" = "1", disables the
+     whole module. No new UI. */
+  (function selfLowRisk(){
+    try{
+      if(window.__AHLY_SELF_LOW_RISK === false) return;
+      try{
+        if(localStorage.getItem("ahly-self-lowrisk-off") === "1")
+          return;
+      }catch(e){}
+
+      var CACHE_KEY = "ahly-last-good-v1";
+      var SPORTS_OK = {football:true, basketball:true, volleyball:true};
+      var PERIOD_AR = {
+        basketball:["الفترة الأولى","الفترة الثانية","الفترة الثالثة",
+                    "الفترة الرابعة","وقت إضافي","وقت إضافي ثانٍ"],
+        volleyball:["الشوط الأول","الشوط الثاني","الشوط الثالث",
+                    "الشوط الرابع","الشوط الخامس"],
+        football:["الشوط الأول","الشوط الثاني"]
+      };
+      var NAME_AR = {
+        "Nadine Soliman":"نادين سليمان",
+        "Nadine Mohamed":"نادين محمد",
+        "Laeticia Amihere":"لاتيشيا أميهيري",
+        "Destiny Littleton":"ديستني ليتلتون",
+        "Cierra Dillard":"سيرا ديلارد",
+        "Djeneba N'Diaye":"جينيبا ندياي",
+        "Nouralla Abdelalim":"نور الله عبد العليم",
+        "Hagar Amer":"هاجر عامر"
+      };
+
+      function num(v){
+        return (typeof v === "number" && isFinite(v)) ? v : null;
+      }
+      function isEventId(v){
+        return v !== null && v !== undefined && /^\d+$/.test(String(v));
+      }
+      function eventIdOf(m){
+        try{
+          if(isEventId(m.sofaEventId)) return String(m.sofaEventId);
+          var saved = localStorage.getItem("ahly-sofa-event-" + m.id);
+          if(isEventId(saved)) return String(saved);
+        }catch(e){}
+        return null;
+      }
+      function oppNameOf(m){
+        return m.home === "الأهلي" ? m.away : m.home;
+      }
+      /* Same Egyptian-Al-Ahly rule as sofaLive's isAhlyTeam:
+         the exact name (not Al Ahli / Al Ahly Benghazi / ...)
+         and country EG when Sofascore states one. */
+      function isAhlyTeam(t){
+        if(!t || !t.name) return false;
+        var name = String(t.name).trim().toLowerCase()
+          .replace(/\s+/g, " ");
+        if(!/^al[-\s]ahly(\s+(sc|cairo|egypt|f|m|w|women|men))?(\s*\((women|men|f|m)\))?$/.test(name))
+          return false;
+        var cc = t.country && t.country.alpha2;
+        if(cc && cc !== "EG") return false;
+        return true;
+      }
+      function ahlyTeamGender(t){
+        if(t.gender) return t.gender;
+        var name = String(t.name || "").trim().toLowerCase();
+        if(/\s(f|w|women)$/.test(name) || /\((f|women)\)$/.test(name))
+          return "F";
+        if(/\s(m|men)$/.test(name) || /\(m\)$/.test(name)) return "M";
+        return null;
+      }
+      /* Strict verification before anything is applied: the
+         event id must be the one asked for, exactly one side
+         must be the Egyptian Al Ahly, the gender must match
+         the fixture when stated, and kickoff must be within
+         3 hours of the fixture's own start when both are
+         known. Returns {ahlyHome} or null. */
+      function verifyEvent(m, eventId, e){
+        if(!e || String(e.id) !== String(eventId)) return null;
+        var homeAhly = isAhlyTeam(e.homeTeam);
+        var awayAhly = isAhlyTeam(e.awayTeam);
+        if(homeAhly === awayAhly) return null;
+        var gender = ahlyTeamGender(homeAhly ? e.homeTeam : e.awayTeam);
+        if(m.team === "سيدات" && gender && gender !== "F") return null;
+        if(m.team === "رجال" && gender && gender !== "M") return null;
+        if(m.startISO && e.startTimestamp){
+          var diff = Math.abs(e.startTimestamp*1000
+            - new Date(m.startISO).getTime());
+          if(!(diff <= 3*3600000)) return null;
+        }
+        return {ahlyHome:homeAhly};
+      }
+      /* One Sofascore path, two channels: the Android app's
+         native bridge when present (it answers through
+         window.__ahlySofaPath(path, jsonOrNull)), otherwise a
+         direct browser fetch as fallback. The callback fires
+         exactly once, with the parsed JSON or null; a late or
+         duplicate native reply is ignored. 10s timeout. */
+      var pathWaiters = {}; /* path -> [callback, ...] */
+      window.__ahlySofaPath = function(path, json){
+        try{
+          var list = pathWaiters[path];
+          if(!list) return;
+          delete pathWaiters[path];
+          list.forEach(function(cb){
+            try{ cb(json || null); }catch(e){}
+          });
+        }catch(e){}
+      };
+      function sofaGet(path, cb){
+        var settled = false;
+        function done(json){
+          if(settled) return;
+          settled = true;
+          clearTimeout(timer);
+          try{
+            var list = pathWaiters[path];
+            if(list){
+              var i = list.indexOf(done);
+              if(i >= 0) list.splice(i, 1);
+              if(!list.length) delete pathWaiters[path];
+            }
+          }catch(e){}
+          try{ cb(json || null); }catch(e){}
+        }
+        var timer = setTimeout(function(){ done(null); }, 10000);
+        try{
+          if(window.AhlyApp
+              && typeof window.AhlyApp.sofaPath === "function"){
+            (pathWaiters[path] = pathWaiters[path] || []).push(done);
+            try{
+              window.AhlyApp.sofaPath(path);
+              return;
+            }catch(e){
+              /* Bridge refused: drop the waiter, fetch below. */
+              var list = pathWaiters[path] || [];
+              var i = list.indexOf(done);
+              if(i >= 0) list.splice(i, 1);
+              if(!list.length) delete pathWaiters[path];
+            }
+          }
+          if(!window.fetch
+              || !/^https?:$/.test(window.location.protocol)){
+            done(null);
+            return;
+          }
+          var ctrl = window.AbortController
+            ? new AbortController() : null;
+          var abortTimer = ctrl
+            ? setTimeout(function(){ ctrl.abort(); }, 10000) : null;
+          fetch("https://www.sofascore.com/api/v1/" + path, {
+            credentials:"omit",
+            headers:{ "Accept":"application/json" },
+            signal: ctrl ? ctrl.signal : undefined
+          }).then(function(res){
+            if(!res.ok) return null;
+            return res.json();
+          }).then(function(json){
+            if(abortTimer) clearTimeout(abortTimer);
+            done(json);
+          }).catch(function(){
+            if(abortTimer) clearTimeout(abortTimer);
+            done(null);
+          });
+        }catch(e){ done(null); }
+      }
+
+      /* ----- 1) Offline cache of the last good state ----- */
+      /* Learn each fixture's Sofascore event id from the
+         embedded data when the card itself does not carry it
+         yet (existing matches only, nothing added). */
+      try{
+        if(AHLY_DATA && Array.isArray(AHLY_DATA.fixtures)){
+          var byId = {};
+          MATCHES.forEach(function(m){ byId[m.id] = m; });
+          AHLY_DATA.fixtures.forEach(function(f){
+            if(!f || !f.id) return;
+            var m = byId[f.id];
+            if(m && !isEventId(m.sofaEventId)
+                && isEventId(f.sofaEventId))
+              m.sofaEventId = f.sofaEventId;
+          });
+        }
+      }catch(e){}
+
+      var lastFingerprint = null;
+      function cacheSnapshot(){
+        return {
+          updatedISO: DATA_UPDATED_ISO,
+          savedAt: new Date().toISOString(),
+          fixtures: MATCHES.map(function(m){
+            return {
+              id: m.id,
+              status: m.status,
+              score: m.score,
+              liveLabel: m.liveLabel,
+              outcome: m.outcome,
+              stats: m.stats,
+              details: m.details,
+              sofaEventId: isEventId(m.sofaEventId)
+                ? m.sofaEventId : eventIdOf(m)
+            };
+          })
+        };
+      }
+      function saveCache(force){
+        try{
+          var snap = cacheSnapshot();
+          var fingerprint = JSON.stringify(
+            [snap.updatedISO, snap.fixtures]);
+          if(!force && fingerprint === lastFingerprint) return;
+          var text = JSON.stringify(snap);
+          if(text.length > 2000000) return; /* too big: skip */
+          localStorage.setItem(CACHE_KEY, text);
+          lastFingerprint = fingerprint;
+        }catch(e){ /* storage full/unavailable: silent */ }
+      }
+      /* A cache newer than the embedded data wins — applied
+         to existing matches only, by id, with the honest
+         timestamp; an older or equal cache changes nothing. */
+      try{
+        var cached = JSON.parse(
+          localStorage.getItem(CACHE_KEY) || "null");
+        if(cached && cached.updatedISO
+            && Array.isArray(cached.fixtures)){
+          var cacheMs = new Date(cached.updatedISO).getTime();
+          var embeddedMs = DATA_UPDATED_ISO
+            ? new Date(DATA_UPDATED_ISO).getTime() : NaN;
+          if(!isNaN(cacheMs)
+              && (isNaN(embeddedMs) || cacheMs > embeddedMs)){
+            var matchById = {};
+            MATCHES.forEach(function(m){ matchById[m.id] = m; });
+            var applied = 0;
+            cached.fixtures.forEach(function(f){
+              if(!f || !f.id) return;
+              var m = matchById[f.id];
+              if(!m) return;
+              if(f.status === "upcoming" || f.status === "tba"
+                  || f.status === "live" || f.status === "finished")
+                m.status = f.status;
+              if(f.score !== null && f.score !== undefined)
+                m.score = f.score;
+              if(f.liveLabel) m.liveLabel = f.liveLabel;
+              if(f.outcome) m.outcome = f.outcome;
+              if(f.stats) m.stats = f.stats;
+              if(f.details) m.details = f.details;
+              if(isEventId(f.sofaEventId))
+                m.sofaEventId = f.sofaEventId;
+              applied++;
+            });
+            if(applied){
+              DATA_UPDATED_ISO = cached.updatedISO;
+              var label = fmtUpdatedLabel(cached.updatedISO);
+              var el = document.querySelector(".date-updated");
+              if(label && el && el.textContent !== label)
+                el.textContent = label;
+              refreshAfterLiveChange([]);
+            }
+          }
+        }
+      }catch(e){ /* corrupt cache: embedded data stands */ }
+      setTimeout(function(){ saveCache(true); }, 3000);
+      setInterval(function(){ saveCache(false); }, 60000);
+
+      /* ----- 2) Refresh already-listed matches by event id ----- */
+      function periodRows(m, ahlyScore, oppScore){
+        var names = PERIOD_AR[m.sport] || [], rows = [];
+        for(var i = 1; i <= 6; i++){
+          var a = num(ahlyScore["period" + i]);
+          var o = num(oppScore["period" + i]);
+          if(a === null && o === null) continue;
+          rows.push([names[i-1] || ("فترة " + i),
+                     String(a === null ? 0 : a),
+                     String(o === null ? 0 : o)]);
+        }
+        return rows;
+      }
+      /* Simple, safe live label from the status description:
+         period/set/half name or «جارية». No minute is ever
+         written here, so the existing live clock (sofaLive /
+         data.json) is never broken by this module. */
+      function simpleLiveLabel(m, e){
+        var desc = ((e.status && e.status.description) || "")
+          .toLowerCase().trim();
+        if(/halftime|half\s*time/.test(desc)) return "بين الشوطين";
+        if(/penalt/.test(desc)) return "ركلات الترجيح";
+        if(/overtime|extra/.test(desc)) return "وقت إضافي";
+        var ord = {"1st":1, "2nd":2, "3rd":3, "4th":4, "5th":5};
+        var om = desc.match(
+          /^(1st|2nd|3rd|4th|5th)\s+(quarter|set|half)/);
+        if(om){
+          var n = ord[om[1]];
+          if(m.sport === "basketball" && om[2] === "half")
+            return PERIOD_AR.football[n-1] || "جارية";
+          return (PERIOD_AR[m.sport] || [])[n-1] || "جارية";
+        }
+        return "جارية";
+      }
+      function applyEventUpdate(m, e, ahlyHome){
+        var type = e.status && e.status.type;
+        if(type !== "inprogress" && type !== "finished") return;
+        var finished = type === "finished";
+        /* Forward transitions only: never finished -> live,
+           never back to upcoming. A finished match is only
+           corrected when the event really is finished. */
+        if(m.status === "finished" && !finished) return;
+        if(m.status !== "upcoming" && m.status !== "tba"
+            && m.status !== "live" && m.status !== "finished")
+          return;
+        var homeScore = e.homeScore || {};
+        var awayScore = e.awayScore || {};
+        var homeCur = num(homeScore.current);
+        var awayCur = num(awayScore.current);
+        if(homeCur === null) homeCur = num(homeScore.display);
+        if(awayCur === null) awayCur = num(awayScore.display);
+        if(homeCur === null || awayCur === null) return;
+        var ahlyCur = ahlyHome ? homeCur : awayCur;
+        var oppCur = ahlyHome ? awayCur : homeCur;
+        /* Same stored-score convention as sofaLive's
+           applyEvent: Ahly first, unless the card lists Ahly
+           as the away side (the card swaps for display). */
+        var scoreStr = (m.away === "الأهلي" && m.home !== "الأهلي")
+          ? oppCur + " - " + ahlyCur
+          : ahlyCur + " - " + oppCur;
+        var wasStatus = m.status, beforeScore = m.score;
+        var before = JSON.stringify([m.status, m.score,
+          m.liveLabel || "", m.outcome || "", m.details || null]);
+        if(finished){
+          m.status = "finished";
+          m.score = scoreStr;
+          m.live = null;
+          m.liveLabel = undefined;
+          if(e.winnerCode === 1 || e.winnerCode === 2){
+            var ahlyWon = (e.winnerCode === 1) === ahlyHome;
+            m.outcome = ahlyWon ? "win" : "loss";
+          }else{
+            m.outcome = ahlyCur > oppCur ? "win"
+              : ahlyCur < oppCur ? "loss" : "draw";
+          }
+        }else{
+          m.status = "live";
+          m.score = scoreStr;
+          m.outcome = undefined;
+          var label = simpleLiveLabel(m, e);
+          var existing = m.liveLabel || "";
+          /* Keep a richer label the live path already supplied
+             (minute / period clock / set points) when it names
+             the same period; only the period itself is ours
+             to move. */
+          var keepExisting = wasStatus === "live" && existing
+            && (label === "جارية"
+              || existing.split("·")[0].trim() === label);
+          if(!keepExisting){
+            m.liveLabel = label;
+            m.live = {label:label};
+          }
+        }
+        if(wasStatus !== "finished"
+            && (m.sport === "basketball"
+              || m.sport === "volleyball")){
+          var rows = periodRows(m,
+            ahlyHome ? homeScore : awayScore,
+            ahlyHome ? awayScore : homeScore);
+          if(rows.length
+              && JSON.stringify(rows) !== JSON.stringify(
+                   m.details && m.details.rows)){
+            m.details = {
+              kind:"periods",
+              title: m.sport === "basketball"
+                ? "نتيجة كل فترة على حدة" : "نتائج الأشواط",
+              rows: rows
+            };
+          }
+        }
+        var after = JSON.stringify([m.status, m.score,
+          m.liveLabel || "", m.outcome || "", m.details || null]);
+        if(after === before) return;
+        /* self:true marks our own supply, so the sofaLive
+           guard below never blocks this module's next cycle;
+           livePoll's freshness guard reads only at/finished. */
+        sofaState[m.id] = {at:Date.now(), finished:finished,
+                           self:true};
+        markUpdatedNow();
+        refreshAfterLiveChange(
+          beforeScore !== m.score ? [m.id] : []);
+        saveCache(true);
+      }
+      function updateOne(m){
+        var eventId = eventIdOf(m);
+        if(!eventId) return;
+        sofaGet("event/" + eventId, function(json){
+          try{
+            var e = json && json.event;
+            var verified = verifyEvent(m, eventId, e);
+            if(!verified) return;
+            /* While sofaLive is actively supplying this match
+               it owns the card (score, minute, period clock);
+               this module only fills the gaps it leaves. */
+            var sf = sofaState[m.id];
+            if(sf && !sf.self && sofaIsFresh(m.id)) return;
+            applyEventUpdate(m, e, verified.ahlyHome);
+          }catch(err){}
+        });
+      }
+      function updateCycle(){
+        try{
+          if(document.hidden) return;
+          var now = Date.now();
+          var cands = MATCHES.filter(function(m){
+            if(catOf(m) !== "first" || !SPORTS_OK[m.sport])
+              return false;
+            if(!eventIdOf(m)) return false;
+            var start = m.startISO
+              ? new Date(m.startISO).getTime() : NaN;
+            if(isNaN(start)) return false;
+            if(start < now - 7*24*3600000
+                || start > now + 30*60000) return false;
+            return m.status === "upcoming" || m.status === "tba"
+              || m.status === "live"
+              || (m.status === "finished" && !m.outcome);
+          }).sort(function(a, b){
+            return new Date(a.startISO).getTime()
+              - new Date(b.startISO).getTime();
+          }).slice(0, 3);
+          cands.forEach(updateOne);
+        }catch(e){}
+      }
+      setTimeout(updateCycle, 5000);
+      setInterval(updateCycle, 60000);
+
+      /* ----- 3) Missing match numbers, filled in place ----- */
+      /* Known Arabic name first, then Sofascore's own Arabic
+         translation, then the Latin name. Never invented. */
+      function playerNameAr(player){
+        if(!player || !player.name) return null;
+        var latin = String(player.name).trim();
+        if(!latin) return null;
+        if(NAME_AR[latin]) return NAME_AR[latin];
+        try{
+          var ar = player.fieldTranslations
+            && player.fieldTranslations.nameTranslation
+            && player.fieldTranslations.nameTranslation.ar;
+          if(ar && String(ar).trim()) return String(ar).trim();
+        }catch(e){}
+        return latin;
+      }
+      function sofaMatchUrl(m, e){
+        if(!e || !e.slug || !e.customId) return null;
+        var slug = String(e.slug), customId = String(e.customId);
+        if(!/^[a-z0-9-]+$/i.test(slug)
+            || !/^[A-Za-z0-9]+$/.test(customId)) return null;
+        return "https://www.sofascore.com/" + m.sport
+          + "/match/" + slug + "/" + customId;
+      }
+      function lineupPlayers(side, teamName, sport){
+        var list = (side && Array.isArray(side.players))
+          ? side.players : [];
+        var out = [];
+        list.forEach(function(entry){
+          if(!entry) return;
+          var st = entry.statistics || {};
+          var points = num(st.points);
+          if(points === null || points <= 0) return;
+          var name = playerNameAr(entry.player);
+          if(!name) return;
+          var p = {name:name, team:teamName, points:points};
+          if(sport === "basketball"){
+            ["rebounds","assists","steals","blocks"]
+              .forEach(function(k){
+                var v = num(st[k]);
+                if(v !== null) p[k] = v;
+              });
+          }else{
+            var blocks = num(st.blocks);
+            if(blocks === null) blocks = num(st.blockPoints);
+            if(blocks !== null) p.blocks = blocks;
+            var aces = num(st.aces);
+            if(aces === null) aces = num(st.servicePoints);
+            if(aces === null) aces = num(st.acesPoints);
+            if(aces !== null) p.aces = aces;
+          }
+          out.push(p);
+        });
+        return out.sort(function(a, b){
+          return b.points - a.points;
+        });
+      }
+      function statItemValue(item, side){
+        var text = item[side];
+        if(typeof text === "string" && text.trim())
+          return text.trim();
+        if(typeof text === "number") return String(text);
+        var v = num(item[side + "Value"]);
+        return v === null ? null : String(v);
+      }
+      function fractionValue(item, side){
+        var text = item[side];
+        if(typeof text === "string" && /\d+\s*\/\s*\d+/.test(text))
+          return text.trim();
+        var v = num(item[side + "Value"]);
+        var t = num(item[side + "Total"]);
+        if(v !== null && t !== null && t > 0)
+          return v + "/" + t + " (" + Math.round(v*100/t) + "%)";
+        return null;
+      }
+      /* Team numbers from the statistics "ALL" period, Ahly
+         first always; a row only appears when Sofascore
+         actually reports both sides. */
+      function buildTeamStats(m, ahlyHome, statsJson){
+        var periods = (statsJson
+            && Array.isArray(statsJson.statistics))
+          ? statsJson.statistics : [];
+        var all = null;
+        periods.forEach(function(p){
+          if(p && String(p.period).toUpperCase() === "ALL") all = p;
+        });
+        if(!all || !Array.isArray(all.groups)) return null;
+        var items = [];
+        all.groups.forEach(function(g){
+          if(g && Array.isArray(g.statisticsItems))
+            items = items.concat(g.statisticsItems);
+        });
+        function find(test){
+          var found = null;
+          items.forEach(function(item){
+            if(found || !item) return;
+            var key = String(item.key || "").toLowerCase();
+            var name = String(item.name || "").toLowerCase();
+            if(test(key, name)) found = item;
+          });
+          return found;
+        }
+        var ahlySide = ahlyHome ? "home" : "away";
+        var oppSide = ahlyHome ? "away" : "home";
+        var rows = [];
+        function addRow(label, item, fraction){
+          if(!item) return;
+          var a = fraction ? fractionValue(item, ahlySide)
+            : statItemValue(item, ahlySide);
+          var o = fraction ? fractionValue(item, oppSide)
+            : statItemValue(item, oppSide);
+          if(a === null || o === null) return;
+          rows.push({label:label, ahly:a, opp:o});
+        }
+        if(m.sport === "basketball"){
+          addRow("المتابعات", find(function(k, n){
+            return k === "rebounds" || n === "rebounds"
+              || n === "total rebounds";
+          }));
+          addRow("التمريرات الحاسمة", find(function(k, n){
+            return k === "assists" || n === "assists";
+          }));
+          addRow("الثلاثيات", find(function(k, n){
+            return /three/.test(k)
+              || /3-point|three point/.test(n);
+          }), true);
+          addRow("الرميات الحرة", find(function(k, n){
+            return /freethrow/.test(k) || /free throw/.test(n);
+          }), true);
+          addRow("السرقات", find(function(k, n){
+            return k === "steals" || n === "steals";
+          }));
+        }else{
+          addRow("حائط الصد", find(function(k, n){
+            return (/block/.test(k) || /block/.test(n))
+              && !/error/.test(k + " " + n);
+          }));
+          addRow("الإرسالات الساحقة", find(function(k, n){
+            return (/ace|servicepoint/.test(k)
+              || /ace|service point/.test(n))
+              && !/error/.test(k + " " + n);
+          }));
+        }
+        return rows.length ? rows : null;
+      }
+      /* Same stats shape the card already renders: top scorer,
+         best five Ahly players plus the best opponent (by
+         points), team numbers, SofaScore source. */
+      function buildCourtStats(m, e, ahlyHome, lineups, statsJson){
+        if(!lineups) return null;
+        var ahlyPlayers = lineupPlayers(
+          ahlyHome ? lineups.home : lineups.away,
+          "الأهلي", m.sport);
+        var oppPlayers = lineupPlayers(
+          ahlyHome ? lineups.away : lineups.home,
+          oppNameOf(m), m.sport);
+        /* No Ahly player scored: show nothing, touch nothing. */
+        if(!ahlyPlayers.length) return null;
+        var players = ahlyPlayers.slice(0, 5);
+        if(oppPlayers.length) players.push(oppPlayers[0]);
+        players.sort(function(a, b){ return b.points - a.points; });
+        var top = players[0];
+        players.forEach(function(p){
+          if(p.points > top.points
+              || (p.points === top.points
+                && p.team === "الأهلي" && top.team !== "الأهلي"))
+            top = p;
+        });
+        var stats = {
+          topLabel: m.team === "سيدات"
+            ? "هدافة الماتش" : "هداف الماتش",
+          topScorer: {name:top.name, team:top.team,
+                      points:top.points},
+          players: players
+        };
+        var teamStats = buildTeamStats(m, ahlyHome, statsJson);
+        if(teamStats) stats.teamStats = teamStats;
+        var url = sofaMatchUrl(m, e);
+        if(url) stats.sources = [{label:"SofaScore", url:url}];
+        return stats;
+      }
+      function applyCourtStats(m, stats){
+        /* Never drop documented notes/numbers already shown. */
+        var old = m.stats || {};
+        if(!stats.teamStats && old.teamStats)
+          stats.teamStats = old.teamStats;
+        if(old.lines && old.lines.length) stats.lines = old.lines;
+        if(!stats.sources && old.sources)
+          stats.sources = old.sources;
+        m.stats = stats;
+      }
+      /* Goal scorers from incidents, grouped Ahly/opponent
+         with minutes, added time, penalty / own-goal marks —
+         the same groups shape the card already renders. */
+      function buildScorers(m, e, ahlyHome, incidentsJson){
+        var incidents = (incidentsJson
+            && Array.isArray(incidentsJson.incidents))
+          ? incidentsJson.incidents : null;
+        if(!incidents) return null;
+        var goals = [];
+        var prevHome = 0, prevAway = 0;
+        /* Sofascore lists incidents newest first; walk them
+           in match order so the running score identifies
+           which side each goal was credited to (own goals
+           included). */
+        var ordered = incidents.slice().sort(function(a, b){
+          var ta = (num(a && a.time) || 0)*100
+            + (num(a && a.addedTime) || 0);
+          var tb = (num(b && b.time) || 0)*100
+            + (num(b && b.addedTime) || 0);
+          return ta - tb;
+        });
+        ordered.forEach(function(inc){
+          if(!inc || inc.incidentType !== "goal") return;
+          var homeScore = num(inc.homeScore);
+          var awayScore = num(inc.awayScore);
+          var creditedHome = null;
+          if(homeScore !== null && awayScore !== null){
+            if(homeScore > prevHome && awayScore <= prevAway)
+              creditedHome = true;
+            else if(awayScore > prevAway && homeScore <= prevHome)
+              creditedHome = false;
+            prevHome = homeScore;
+            prevAway = awayScore;
+          }
+          if(creditedHome === null){
+            if(typeof inc.isHome !== "boolean") return;
+            creditedHome = inc.incidentClass === "ownGoal"
+              ? !inc.isHome : inc.isHome;
+          }
+          var name = playerNameAr(inc.player);
+          if(!name) return;
+          var minute = num(inc.time);
+          var added = num(inc.addedTime);
+          var entry = [name,
+            minute === null ? ""
+              : minute + (added ? "+" + added : "") + "'"];
+          if(inc.incidentClass === "penalty")
+            entry.push("ركلة جزاء");
+          else if(inc.incidentClass === "ownGoal")
+            entry.push("هدف عكسي");
+          goals.push({
+            ahly: creditedHome === ahlyHome,
+            entry: entry,
+            sort: (minute || 0)*100 + (added || 0)
+          });
+        });
+        if(!goals.length) return null;
+        goals.sort(function(a, b){ return a.sort - b.sort; });
+        var ahlyGoals = goals.filter(function(g){ return g.ahly; })
+          .map(function(g){ return g.entry; });
+        var oppGoals = goals.filter(function(g){ return !g.ahly; })
+          .map(function(g){ return g.entry; });
+        var groups = [];
+        if(ahlyGoals.length)
+          groups.push({team:"أهداف الأهلي", ahly:true,
+                       goals:ahlyGoals});
+        if(oppGoals.length)
+          groups.push({team:"أهداف " + oppNameOf(m),
+                       ahly:false, goals:oppGoals});
+        if(!groups.length) return null;
+        var details = {
+          kind:"scorers", title:"مسجلو الأهداف", groups:groups
+        };
+        var url = sofaMatchUrl(m, e);
+        if(url) details.source = url;
+        return details;
+      }
+      var statsTried = {}; /* session: one attempt per match */
+      function statsCandidate(m, now){
+        if(catOf(m) !== "first" || !SPORTS_OK[m.sport])
+          return false;
+        if(m.status !== "finished") return false;
+        if(statsTried[m.id]) return false;
+        var start = m.startISO
+          ? new Date(m.startISO).getTime() : NaN;
+        if(isNaN(start) || start > now
+            || now - start > 14*24*3600000) return false;
+        if(!eventIdOf(m)) return false;
+        if(m.sport === "football")
+          return !(m.details && m.details.kind === "scorers");
+        return !(m.stats && m.stats.players
+          && m.stats.players.length);
+      }
+      function fillMatchNumbers(m){
+        var eventId = eventIdOf(m);
+        if(!eventId) return;
+        sofaGet("event/" + eventId, function(json){
+          try{
+            var e = json && json.event;
+            var verified = verifyEvent(m, eventId, e);
+            if(!verified) return;
+            if(!e.status || e.status.type !== "finished") return;
+            if(m.sport === "football"){
+              sofaGet("event/" + eventId + "/incidents",
+                function(incJson){
+                  try{
+                    /* Still missing? (data.json may have
+                       filled it meanwhile — never overwrite.) */
+                    if(m.details && m.details.kind === "scorers")
+                      return;
+                    var details = buildScorers(
+                      m, e, verified.ahlyHome, incJson);
+                    if(!details) return;
+                    if(m.details && m.details.note)
+                      details.note = m.details.note;
+                    m.details = details;
+                    refreshAfterLiveChange([]);
+                    saveCache(true);
+                  }catch(err){}
+                });
+              return;
+            }
+            sofaGet("event/" + eventId + "/lineups",
+              function(lineups){
+                try{
+                  if(!lineups) return;
+                  sofaGet("event/" + eventId + "/statistics",
+                    function(statsJson){
+                      try{
+                        if(m.stats && m.stats.players
+                            && m.stats.players.length) return;
+                        var stats = buildCourtStats(m, e,
+                          verified.ahlyHome, lineups, statsJson);
+                        if(!stats) return;
+                        applyCourtStats(m, stats);
+                        refreshAfterLiveChange([]);
+                        saveCache(true);
+                      }catch(err){}
+                    });
+                }catch(err){}
+              });
+          }catch(err){}
+        });
+      }
+      function statsCycle(){
+        try{
+          if(document.hidden) return;
+          var now = Date.now();
+          var cands = MATCHES.filter(function(m){
+            return statsCandidate(m, now);
+          }).sort(function(a, b){
+            return new Date(b.startISO).getTime()
+              - new Date(a.startISO).getTime();
+          });
+          for(var i = 0; i < cands.length; i++){
+            var m = cands[i];
+            var lastTry = 0;
+            try{
+              lastTry = parseInt(localStorage.getItem(
+                "ahly-stats-try-" + m.id) || "0", 10) || 0;
+            }catch(e){}
+            if(now - lastTry < 30*60000) continue;
+            statsTried[m.id] = true;
+            try{
+              localStorage.setItem("ahly-stats-try-" + m.id,
+                String(now));
+            }catch(e){}
+            fillMatchNumbers(m);
+            break; /* one match per cycle, sequentially */
+          }
+        }catch(e){}
+      }
+      setTimeout(statsCycle, 20000);
+      setInterval(statsCycle, 60000);
+    }catch(e){ /* silent: page behaves exactly as before */ }
+  })();
+
   /* ---------- Toast ---------- */
   var toastEl = document.getElementById("toast"), toastTimer = null;
   function toast(msg){
