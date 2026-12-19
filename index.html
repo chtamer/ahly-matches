@@ -537,14 +537,7 @@
   [data-theme="dark"] .remind{border-color:var(--red);color:var(--red)}
   [data-theme="dark"] .remind[aria-pressed="true"]{background:#c8102e;color:#fff}
 
-  /* ---------- Toolbar / panels / live / standings ---------- */
-  .toolbar{display:flex;flex-wrap:wrap;gap:8px}
-  .tool-btn{
-    border:1.5px solid var(--line);background:var(--card);color:var(--ink);
-    font-weight:700;font-size:.92rem;padding:8px 16px;border-radius:999px;min-height:42px;
-    display:inline-flex;align-items:center;gap:7px;
-  }
-  .tool-btn[aria-pressed="true"],.tool-btn[aria-expanded="true"]{background:var(--red);color:#fff;border-color:var(--red)}
+  /* ---------- Panels / live / standings ---------- */
   .panel{
     margin-top:12px;background:var(--card);border:1px solid var(--line);
     border-radius:18px;box-shadow:var(--shadow);padding:16px;
@@ -598,7 +591,7 @@
   /* ---------- GUI refresh: app bar / bottom nav / sticky filters ---------- */
   :root{
     --appbar-h:89px;
-    --controls-h:128px;
+    --controls-h:117px;
     --draw:#5b636b; --draw-soft:#e9ebed;
     --win:#0f6b3f; --win-soft:#dcf2e4;
     --loss:#b30d28; --loss-soft:#fdecef;
@@ -607,7 +600,9 @@
   body{padding-bottom:calc(126px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-  /* Sticky app bar: eagle + name + theme/settings in one row */
+  /* Sticky app bar: eagle + name in one row (no header buttons;
+     dark mode lives in the «الإعدادات» tab, the date picker in
+     the date-navigation row) */
   .appbar{
     position:sticky;top:0;z-index:40;background:var(--bar);
     backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
@@ -624,20 +619,12 @@
     filter:drop-shadow(0 3px 6px rgba(200,16,46,.30));
   }
   .brand h1{font-size:23px;white-space:nowrap;overflow:visible}
-  .appbar .toolbar{flex-wrap:nowrap;flex:0 0 auto;gap:8px}
-  .appbar .tool-btn{
-    width:42px;height:42px;min-height:42px;padding:0;white-space:nowrap;
-    justify-content:center;border-radius:50%;flex:0 0 auto;
-  }
-  .appbar .tool-btn svg{width:19px;height:19px}
-  .appbar .tool-btn .tool-label{display:none}
   @media (max-width:560px){
     :root{--appbar-h:84px}
     .eagle{width:auto;height:48px}
     .appbar-inner{gap:8px;padding-inline:2px}
     .brand{gap:8px}
     .brand h1{font-size:19px}
-    .appbar .tool-btn{width:40px;height:40px;min-height:40px}
   }
 
   /* Description block at the very bottom of the page, inside
@@ -720,8 +707,8 @@
     box-shadow:0 8px 18px rgba(60,10,20,.05);
   }
   .filter-row{display:block}
-  .cat-filters{grid-template-columns:repeat(3,1fr);margin-top:0;gap:4px;background:var(--neutral-soft);border-radius:13px;padding:4px}
-  .cat-tab{border:0;background:transparent;min-height:36px;padding:6px 2px;font-size:.9rem;border-radius:9px}
+  .cat-filters{grid-template-columns:repeat(3,1fr);margin-top:0;gap:3px;background:var(--neutral-soft);border-radius:10px;padding:3px}
+  .cat-tab{border:0;background:transparent;min-height:27px;padding:3px 2px;font-size:.8rem;line-height:1.2;border-radius:7px}
   .cat-tab[aria-pressed="true"]{background:var(--red);color:#fff;box-shadow:0 3px 10px rgba(200,16,46,.3)}
   .filters{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:8px}
   .filters .chip{
@@ -733,7 +720,7 @@
   .filters .chip[aria-pressed="true"]{background:var(--sport);border-color:var(--sport);color:#fff}
   .filters .chip[aria-pressed="true"] svg{color:#fff}
   @media (max-width:560px){
-    .cat-tab{font-size:.83rem}
+    .cat-tab{font-size:.76rem}
     .filters .chip{font-size:.66rem;min-height:54px;border-radius:11px}
   }
 
@@ -1022,21 +1009,22 @@
      text or weekday name; tapping it opens the date picker),
      «اليوم التالي» on the left — the three boxes equal width in
      one row — and «ارجع للنهاردة»
-     under the row whenever another day is shown. The calendar
-     picker itself is a round button in the app bar beside the
-     dark-mode button, and «آخر تحديث» sits small under the app
-     name. The row only belongs to the «النهاردة» tab; picking a
-     date from the app bar on any other tab jumps to that day. */
+     under the row whenever another day is shown. The native date
+     input overlays the centre calendar box (the header carries no
+     calendar button), and «آخر تحديث» sits small under the app
+     name. The row only belongs to the «النهاردة» tab. */
   .brand-stack{display:flex;flex-direction:column;line-height:1.25;min-width:0}
   /* Header model 2 «الأحمر الجريء»: a compact full-bleed red
      gradient bar (edge to edge, no floating card) with a thin
      gold divider underneath. Crest in a white rounded square at
      the right, «ماتشات الأهلي» in white Marhey Bold beside it
      (title only; the rest of the page stays Rubik), the
-     «آخر تحديث» chip under the title, the slogan as a compact
-     dark-red/gold Rakkas badge next to the title, and the
-     calendar + dark-mode white circles stacked vertically,
-     smaller, at the far left. Row height is fixed so the header
+     «آخر تحديث» chip under the title, and the slogan as a compact
+     dark-red/gold Rakkas badge pushed to the far left
+     (margin-inline-start:auto) so it never crowds the title —
+     the header carries no buttons at all: the calendar lives in
+     the date-navigation row below and dark mode in the
+     «الإعدادات» tab. Row height is fixed so the header
      never jumps when Marhey swaps in (display=swap, async load
      above) and --appbar-h stays exact for the pinned ticker.
      The bar stays red with a white title in dark mode too. */
@@ -1071,6 +1059,7 @@
     font-family:"Marhey","Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
     font-weight:700;font-size:27px;line-height:1.2;
     color:#fff;white-space:nowrap;
+    max-width:100%;overflow:hidden;text-overflow:ellipsis;
   }
   .updated-chip{
     display:inline-flex;align-items:center;gap:6px;max-width:100%;
@@ -1087,10 +1076,12 @@
     font:inherit;color:inherit;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis;
   }
-  /* Slogan badge beside the title: dark red, gold border and
+  /* Slogan badge at the far left, clear of the title: dark red,
+     gold border and
      Rakkas gold text with gold stars, two compact lines. */
   .slogan-badge{
-    flex:0 0 auto;text-align:center;white-space:nowrap;
+    flex:0 0 auto;margin-inline-start:auto;
+    text-align:center;white-space:nowrap;
     background:linear-gradient(160deg,#8f0a22 0%,#6d0719 100%);
     border:1.5px solid #e8b93e;border-radius:13px;
     box-shadow:inset 0 0 0 2px rgba(255,215,102,.22),0 1px 5px rgba(60,0,10,.25);
@@ -1099,65 +1090,31 @@
     color:#ffd766;font-size:18px;line-height:1.3;
   }
   .slogan-badge i{font-style:normal;font-size:13px;color:#ffd766}
-  /* Calendar + dark-mode: smaller white circles stacked
-     vertically at the far left edge of the bar. */
-  .appbar .toolbar{
-    flex-direction:column;gap:5px;margin-inline-start:auto;
-  }
-  .appbar .toolbar .tool-btn,
-  .appbar .toolbar .date-input-row{
-    width:36px;height:36px;min-height:36px;flex:0 0 auto;
-  }
-  .appbar .tool-btn,.appbar .date-input-display{
-    background:#fff;border:0;color:#a50d28;
-    box-shadow:0 1px 4px rgba(60,0,10,.28);
-  }
-  .appbar .tool-btn[aria-pressed="true"]{
-    background:#fff;color:#a50d28;border:0;
-  }
-  .appbar .date-input-row:focus-within .date-input-display{
-    outline:2px solid #ffd766;outline-offset:2px;
-  }
   @media (max-width:560px){
     .appbar-inner{padding-top:5px;padding-bottom:5px;padding-inline:12px}
     .header-row{height:72px;gap:8px}
     .appbar .brand{gap:8px}
     .crest-box{width:52px;height:52px;border-radius:14px}
     .crest-box .eagle{height:44px}
-    .appbar .brand h1{font-size:24px}
+    .appbar .brand h1{font-size:23px}
     .updated-chip{font-size:.74rem}
-    .slogan-badge{font-size:16px;padding:2px 10px 4px;border-radius:12px}
+    .slogan-badge{font-size:15px;padding:2px 8px 4px;border-radius:12px}
     .slogan-badge i{font-size:12px}
-    .appbar .toolbar{gap:4px}
-    .appbar .toolbar .tool-btn,
-    .appbar .toolbar .date-input-row{
-      width:34px;height:34px;min-height:34px;
-    }
   }
   @media (max-width:380px){
     .appbar-inner{padding-inline:10px}
-    .header-row{gap:6px}
+    .header-row{gap:8px}
     .appbar .brand{gap:7px}
     .crest-box{width:48px;height:48px;border-radius:13px}
     .crest-box .eagle{height:40px}
-    .appbar .brand h1{font-size:23px}
+    .appbar .brand h1{font-size:22px}
     .updated-chip{font-size:.70rem;padding-inline:8px;gap:5px}
     .slogan-badge{font-size:15px;padding-inline:8px}
   }
   @media (prefers-reduced-motion: reduce){ .updated-dot{animation:none} }
-  /* Calendar picker in the app bar: red-ringed circle beside the
-     dark-mode button. The native date input sits on top of it
-     with its locale-formatted text transparent, so tapping the
-     circle opens the system picker. */
-  .appbar .date-input-row{
-    position:relative;flex:0 0 auto;width:42px;height:42px;display:flex;
-  }
-  .date-input-display{
-    flex:1;width:100%;height:100%;box-sizing:border-box;border-radius:50%;
-    border:1.5px solid var(--red);background:var(--red-soft);color:var(--red);
-    display:flex;align-items:center;justify-content:center;overflow:hidden;
-  }
-  .date-input-display svg{flex:none;width:19px;height:19px}
+  /* Native date input overlaid on the centre calendar box of the
+     date-navigation row, its locale-formatted text transparent,
+     so tapping the box opens the system picker directly. */
   .date-input{
     position:absolute;inset:0;width:100%;height:100%;min-width:0;box-sizing:border-box;
     cursor:pointer;border:0;padding:0;margin:0;background:transparent;
@@ -1167,9 +1124,8 @@
   .date-input::-webkit-datetime-edit{color:transparent;-webkit-text-fill-color:transparent}
   .date-input::-webkit-calendar-picker-indicator{opacity:0;cursor:pointer}
   .date-input::selection{background:transparent;color:transparent}
-  .date-input-row:focus-within .date-input-display{outline:2px solid var(--red);outline-offset:2px}
+  .date-input:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:14px}
   @media (max-width:560px){
-    .appbar .date-input-row{width:40px;height:40px}
     .date-updated{font-size:.66rem}
   }
   @media (max-width:380px){
@@ -1181,46 +1137,50 @@
     backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
     border-bottom:1px solid var(--line);
   }
+  /* Slim date bar (Tamer: «خليه مثلا 60%»): about 60% of its
+     former thickness (~43px vs ~73px) with comfortable touch
+     targets — the three boxes still equal in one row. */
   .date-nav-inner{
     display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
-    gap:8px;align-items:stretch;padding-top:8px;padding-bottom:8px;
+    gap:6px;align-items:stretch;padding-top:3px;padding-bottom:3px;
   }
   .date-step{
     border:0;background:var(--red-soft);color:var(--red-deep);
-    border-radius:14px;min-height:56px;padding:8px 4px;min-width:0;width:100%;
+    border-radius:12px;min-height:36px;padding:3px 4px;min-width:0;width:100%;
     display:flex;flex-direction:row;align-items:center;justify-content:center;gap:3px;
-    font-weight:700;font-size:clamp(.78rem,3.7vw,.95rem);line-height:1.25;text-align:center;
+    font-weight:700;font-size:.85rem;line-height:1.2;text-align:center;
     white-space:nowrap;
   }
   #prevDayBtn{grid-column:1;grid-row:1}
   #nextDayBtn{grid-column:3;grid-row:1}
-  .date-step svg{flex:none}
+  .date-step svg{flex:none;width:15px;height:15px}
   .date-step:active{transform:translateY(1px)}
   /* Centre box: calendar icon only — no visible numeric date or
-     weekday name. It is a button: tapping it opens the same date
-     picker as the app-bar calendar; the shown day stays in its
-     aria-label for screen readers. */
+     weekday name. The transparent native date input overlays it,
+     so tapping the box opens the system date picker; the shown
+     day is named in the input's aria-label. */
+  .date-center-wrap{grid-column:2;grid-row:1;position:relative;min-width:0}
   .date-center{
-    grid-column:2;grid-row:1;min-width:0;width:100%;overflow:hidden;cursor:pointer;
-    border:1.5px solid var(--line);border-radius:14px;background:var(--card);
+    min-width:0;width:100%;height:100%;overflow:hidden;cursor:pointer;
+    border:1.5px solid var(--line);border-radius:12px;background:var(--card);
     color:var(--red);
     display:flex;align-items:center;justify-content:center;
-    padding:5px 4px;text-align:center;
+    padding:2px 4px;text-align:center;
   }
-  .date-center svg{flex:none}
+  .date-center svg{flex:none;width:21px;height:21px}
   .date-center:active{transform:translateY(1px)}
   .date-center:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   .back-today{
     grid-column:1 / -1;grid-row:2;border:0;background:#c8102e;color:#fff;
-    font-weight:700;font-size:1rem;padding:11px 18px;border-radius:13px;min-height:46px;
+    font-weight:700;font-size:.92rem;padding:6px 18px;border-radius:12px;min-height:38px;
     box-shadow:0 5px 16px rgba(200,16,46,.3);
   }
   .back-today:active{transform:translateY(1px)}
   @media (max-width:420px){
-    .date-nav-inner{gap:6px;padding-top:7px;padding-bottom:7px}
-    .date-step{padding:8px 2px;min-height:54px}
-    .date-step svg{width:15px;height:15px}
-    .date-center svg{width:24px;height:24px}
+    .date-nav-inner{gap:5px;padding-top:2px;padding-bottom:2px}
+    .date-step{padding:3px 2px;min-height:36px;font-size:.82rem}
+    .date-step svg{width:14px;height:14px}
+    .date-center svg{width:20px;height:20px}
   }
 
   /* ---------- Splash: «الأهلي فوق الجميع» ----------
@@ -1297,7 +1257,7 @@
      (ticker + date row, taller with «ارجع للنهاردة», ticker only
      off the «النهاردة» tab), kept in sync by script so the filter
      bar sticks exactly under it with no gap or overlap. */
-  :root{--ticker-h:44px;--pinned-h:117px}
+  :root{--ticker-h:44px;--pinned-h:87px}
   .pinned-head{
     position:sticky;top:var(--appbar-h);z-index:36;
   }
@@ -1751,21 +1711,10 @@
         <span class="crest-box"><img class="eagle" id="eagleLogo" data-eagle alt="شعار الأهلي" width="31" height="52" /></span>
         <div class="brand-stack">
           <h1>ماتشات الأهلي</h1>
-          <span class="updated-chip"><span class="updated-dot" aria-hidden="true"></span><span class="date-updated">آخر تحديث 4:52 عصرًا</span></span>
+          <span class="updated-chip"><span class="updated-dot" aria-hidden="true"></span><span class="date-updated">آخر تحديث 4:53 عصرًا</span></span>
         </div>
       </div>
       <div class="slogan-badge"><span>روح الفانلة</span><br /><i aria-hidden="true">★</i> <span>الحمرا</span> <i aria-hidden="true">★</i></div>
-      <div class="toolbar">
-        <div class="date-input-row">
-          <label class="sr-only" for="dateInput">اختار التاريخ</label>
-          <span class="date-input-display" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
-          <input class="date-input" id="dateInput" type="date" dir="rtl" lang="ar-EG" value="2026-12-19" aria-label="اختار التاريخ" />
-        </div>
-        <button type="button" class="tool-btn" id="themeBtn" aria-pressed="false" aria-label="الوضع الليلي">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg>
-          <span class="tool-label" id="themeBtnLabel">الوضع الليلي</span>
-        </button>
-      </div>
     </div>
   </div>
 </header>
@@ -1798,7 +1747,11 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
       اليوم السابق
     </button>
-    <button type="button" class="date-center" id="selectedDateLabel" aria-label="اختار التاريخ"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+    <div class="date-center-wrap">
+      <button type="button" class="date-center" id="selectedDateLabel" tabindex="-1" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+      <label class="sr-only" for="dateInput">اختار التاريخ</label>
+      <input class="date-input" id="dateInput" type="date" dir="rtl" lang="ar-EG" value="2026-12-19" aria-label="اختار التاريخ" />
+    </div>
     <button type="button" class="date-step" id="nextDayBtn" aria-label="اليوم التالي">
       اليوم التالي
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
@@ -2048,7 +2001,7 @@
 <script type="application/json" id="ahly-data">
 {
   "schemaVersion": 1,
-  "lastUpdatedISO": "2026-12-19T16:52:55+02:00",
+  "lastUpdatedISO": "2026-12-19T16:53:09+02:00",
   "timezone": "Africa/Cairo",
   "live": {
     "sports": [
@@ -5617,7 +5570,7 @@
       "category": "first",
       "title": "نهاية الشوط الأول: الأهلي 12 – 25 ألورون فارتا زافييرتشي البولندي",
       "body": "كرة طائرة رجال: الأهلي × ألورون فارتا زافييرتشي البولندي — نهاية الشوط الأول بالنتيجة التراكمية الأهلي 12 – 25 ألورون فارتا زافييرتشي البولندي — كأس العالم للأندية — نصف النهائي",
-      "timeISO": "2026-12-19T16:45:12+02:00"
+      "timeISO": "2026-12-19T16:53:09+02:00"
     },
     {
       "id": "volley-cwc-semi-zawiercie-period-2",
@@ -5625,9 +5578,9 @@
       "fixtureId": "volley-cwc-semi-zawiercie",
       "sport": "volleyball",
       "category": "first",
-      "title": "نهاية الشوط الثاني: الأهلي 14 – 25 ألورون فارتا زافييرتشي البولندي",
-      "body": "كرة طائرة رجال: الأهلي × ألورون فارتا زافييرتشي البولندي — نهاية الشوط الثاني، الأشواط الأهلي 0 – 2 ألورون فارتا زافييرتشي البولندي (12-25، 14-25) — كأس العالم للأندية — نصف النهائي",
-      "timeISO": "2026-12-19T16:48:13+02:00"
+      "title": "نهاية الشوط الثاني: الأهلي 26 – 50 ألورون فارتا زافييرتشي البولندي",
+      "body": "كرة طائرة رجال: الأهلي × ألورون فارتا زافييرتشي البولندي — نهاية الشوط الثاني بالنتيجة التراكمية الأهلي 26 – 50 ألورون فارتا زافييرتشي البولندي — كأس العالم للأندية — نصف النهائي",
+      "timeISO": "2026-12-19T16:53:09+02:00"
     }
   ]
 }
@@ -6781,16 +6734,13 @@
       document.documentElement.style.setProperty(
         "--appbar-h", appbarEl.offsetHeight + "px");
   }
-  /* Keep the pinned date row (under the ticker) and the app-bar
-     calendar in sync with state.date. The centre box shows the
-     calendar icon only — no visible date text; the shown day is
-     named in its aria-label. The row only belongs to the
-     «النهاردة» tab; the ticker and the calendar stay on every tab. */
+  /* Keep the pinned date row (under the ticker) in sync with
+     state.date. The centre box shows the calendar icon only — no
+     visible date text; the shown day is named in the overlaid
+     input's aria-label. The row only belongs to the «النهاردة»
+     tab; the ticker stays on every tab. */
   function updateDateNav(){
     dateNavEl.hidden = state.tab !== "today";
-    selectedDateLabelEl.setAttribute("aria-label",
-      "اختار التاريخ، المعروض دلوقتي " + numericDateText(state.date)
-      + "، " + formatDateAr(state.date, true));
     if(dateInputEl.value !== state.date) dateInputEl.value = state.date;
     dateInputEl.setAttribute("aria-label",
       "اختار التاريخ، المعروض دلوقتي " + numericDateText(state.date)
@@ -7936,8 +7886,9 @@
   backTodayBtn.addEventListener("click", function(){
     setSelectedDate(TODAY);
   });
-  /* The centre calendar-icon box opens the same native picker as
-     the app-bar calendar. */
+  /* The centre calendar-icon box opens the native picker (the
+     transparent input overlays it, so taps land on the input;
+     this handler covers any tap that reaches the button). */
   selectedDateLabelEl.addEventListener("click", function(){
     try{
       if(dateInputEl.showPicker){ dateInputEl.showPicker(); return; }
@@ -8735,16 +8686,13 @@
     toastTimer = setTimeout(function(){ toastEl.hidden = true; }, 3500);
   }
 
-  /* ---------- Dark mode (optional; default light; saved choice) ---------- */
-  var themeBtn = document.getElementById("themeBtn");
-  var themeLabel = document.getElementById("themeBtnLabel");
+  /* ---------- Dark mode (optional; default light; saved choice) ----------
+     The only control is the «الوضع الليلي» toggle under «المظهر» in
+     the «الإعدادات» tab; the header carries no buttons. */
   var themePref = document.getElementById("themePref");
   function applyTheme(dark){
     if(dark) document.documentElement.setAttribute("data-theme", "dark");
     else document.documentElement.removeAttribute("data-theme");
-    themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
-    themeLabel.textContent = dark ? "الوضع الفاتح" : "الوضع الليلي";
-    themeBtn.setAttribute("aria-label", dark ? "الوضع الفاتح" : "الوضع الليلي");
     if(themePref) themePref.setAttribute("aria-pressed", dark ? "true" : "false");
   }
   applyTheme(document.documentElement.getAttribute("data-theme") === "dark");
@@ -8753,7 +8701,6 @@
     applyTheme(dark);
     try{ localStorage.setItem("ahly-theme", dark ? "dark" : "light"); }catch(e){}
   }
-  themeBtn.addEventListener("click", toggleTheme);
   if(themePref) themePref.addEventListener("click", toggleTheme);
 
   /* ---------- Notification preferences (saved on this device) ---------- */
