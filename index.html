@@ -1009,8 +1009,9 @@
   /* ---------- Date navigation ----------
      The news ticker is the first strip after the app bar; under it
      the day-navigation row pins with it: «اليوم السابق» on the
-     right, a calendar-icon-only button centred (no visible date
-     text or weekday name; tapping it opens the date picker),
+     right, a centred calendar button showing the selected day
+     (weekday + numeric date beside the icon; tapping it opens
+     the date picker),
      «اليوم التالي» on the left — the three boxes equal width in
      one row — and «ارجع للنهاردة»
      under the row whenever another day is shown. The native date
@@ -1159,19 +1160,27 @@
   #nextDayBtn{grid-column:3;grid-row:1}
   .date-step svg{flex:none;width:15px;height:15px}
   .date-step:active{transform:translateY(1px)}
-  /* Centre box: calendar icon only — no visible numeric date or
-     weekday name. The transparent native date input overlays it,
-     so tapping the box opens the system date picker; the shown
-     day is named in the input's aria-label. */
+  /* Centre box: calendar icon beside the selected day — Arabic
+     weekday over the numeric day/month/year date (bidi-isolated
+     .num-date, never flipped), small enough for the slim bar.
+     The transparent native date input overlays it, so tapping
+     the box opens the system date picker; the shown day is also
+     named in the input's aria-label. */
   .date-center-wrap{grid-column:2;grid-row:1;position:relative;min-width:0}
   .date-center{
     min-width:0;width:100%;height:100%;overflow:hidden;cursor:pointer;
     border:1.5px solid var(--line);border-radius:12px;background:var(--card);
     color:var(--red);
-    display:flex;align-items:center;justify-content:center;
+    display:flex;align-items:center;justify-content:center;gap:6px;
     padding:2px 4px;text-align:center;
   }
-  .date-center svg{flex:none;width:21px;height:21px}
+  .date-center svg{flex:none;width:19px;height:19px}
+  .date-center-text{
+    display:flex;flex-direction:column;align-items:center;
+    font-size:.76rem;font-weight:700;line-height:1.15;
+    color:var(--red-deep);white-space:nowrap;
+  }
+  .date-center-text .num-date{color:var(--ink)}
   .date-center:active{transform:translateY(1px)}
   .date-center:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   .back-today{
@@ -1184,7 +1193,9 @@
     .date-nav-inner{gap:5px;padding-top:2px;padding-bottom:2px}
     .date-step{padding:3px 2px;min-height:36px;font-size:.82rem}
     .date-step svg{width:14px;height:14px}
-    .date-center svg{width:20px;height:20px}
+    .date-center{gap:5px}
+    .date-center svg{width:18px;height:18px}
+    .date-center-text{font-size:.73rem}
   }
 
   /* ---------- Splash: «الأهلي فوق الجميع» ----------
@@ -1752,7 +1763,7 @@
       اليوم السابق
     </button>
     <div class="date-center-wrap">
-      <button type="button" class="date-center" id="selectedDateLabel" tabindex="-1" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+      <button type="button" class="date-center" id="selectedDateLabel" tabindex="-1" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="date-center-text" id="selectedDateText"><span class="weekday">السبت</span><time class="num-date" dir="ltr" datetime="2026-12-19" aria-label="السبت 19 ديسمبر 2026"><span aria-hidden="true">19</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">12</span><span class="nd-sep" aria-hidden="true">/</span><span aria-hidden="true">2026</span></time></span></button>
       <label class="sr-only" for="dateInput">اختار التاريخ</label>
       <input class="date-input" id="dateInput" type="date" dir="rtl" lang="ar-EG" value="2026-12-19" aria-label="اختار التاريخ" />
     </div>
@@ -3151,6 +3162,7 @@
   var backTodayBtn = document.getElementById("backTodayBtn");
   var dateInputEl = document.getElementById("dateInput");
   var selectedDateLabelEl = document.getElementById("selectedDateLabel");
+  var selectedDateTextEl = document.getElementById("selectedDateText");
   var resetBtnEl = document.getElementById("resetBtn");
   var resetMode = "filters";
 
@@ -3167,13 +3179,16 @@
         "--appbar-h", appbarEl.offsetHeight + "px");
   }
   /* Keep the pinned date row (under the ticker) in sync with
-     state.date. The centre box shows the calendar icon only — no
-     visible date text; the shown day is named in the overlaid
-     input's aria-label. The row only belongs to the «النهاردة»
-     tab; the ticker stays on every tab. */
+     state.date. The centre box shows the calendar icon beside
+     the selected weekday + numeric date, updated on every
+     prev/next/picker/back-to-today change; the shown day is
+     also named in the input's aria-label. The row only belongs
+     to the «النهاردة» tab; the ticker stays on every tab. */
   function updateDateNav(){
     dateNavEl.hidden = state.tab !== "today";
     if(dateInputEl.value !== state.date) dateInputEl.value = state.date;
+    if(selectedDateTextEl)
+      selectedDateTextEl.innerHTML = weekdayNumericDateHTML(state.date);
     dateInputEl.setAttribute("aria-label",
       "اختار التاريخ، المعروض دلوقتي " + numericDateText(state.date)
       + "، " + formatDateAr(state.date, true));
