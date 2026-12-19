@@ -372,6 +372,43 @@
   }
   .match-stats .stats-table thead th:first-child{text-align:start}
   .match-stats .stats-table thead th.num{white-space:normal;overflow-wrap:break-word;padding-inline:2px}
+  /* Player-stat column headers are vertical text (طلب المستخدم
+     2026-12-18 «ممكن تعملها كلام عمودي»): the whole word runs
+     bottom-to-top in its narrow column, never breaking into
+     letters, so every number column stays visible at 360-390px
+     with no scrolling. The header row grows to the longest word
+     (إرسالات ساحقة in volleyball). */
+  .match-stats .players-table thead th.num{vertical-align:bottom;padding:8px 1px 7px}
+  .match-stats .players-table thead th .vhead{
+    display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);
+    white-space:nowrap;overflow-wrap:normal;word-break:keep-all;
+    font-size:.8rem;font-weight:800;line-height:1.15;letter-spacing:0;
+  }
+  .match-stats .players-table thead th:first-child{vertical-align:bottom}
+  /* Team-stat values: fraction and percent each on their own line,
+     direction-isolated LTR, so «13/30 (43%)» can never overlap the
+     next column or flip its % in RTL (طلب المستخدم 2026-12-18). */
+  .match-stats .team-stats-table col.c-label{width:32%}
+  .match-stats .team-stats-table td.num{
+    white-space:normal;overflow-wrap:normal;word-break:keep-all;
+    padding-inline:4px;font-size:.95rem;
+  }
+  .match-stats .ts-val{
+    display:inline-flex;flex-direction:column;align-items:center;gap:1px;
+    direction:ltr;unicode-bidi:isolate;white-space:nowrap;line-height:1.3;
+  }
+  .match-stats .ts-val .ts-pct{
+    font-size:.78rem;font-weight:800;color:var(--muted);
+    background:var(--neutral-soft);border-radius:999px;padding:0 8px;
+    direction:ltr;unicode-bidi:isolate;
+  }
+  .match-stats .team-stats-table td.num.ahly-val .ts-pct{color:var(--red-deep);background:var(--red-soft)}
+  /* Direction-isolated runs inside free Arabic text (times,
+     fractions, Latin channel names): hour before minutes, always. */
+  .bidi-iso{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+  .meta > span{flex-wrap:wrap;max-width:100%}
+  .meta .meta-broadcast{display:block;flex:1 1 100%;line-height:1.65}
+  .meta .meta-broadcast svg{display:inline-block;vertical-align:-3px;margin-inline-end:6px}
   .match-stats .stats-table th.num,.match-stats .stats-table td.num{
     white-space:nowrap;text-align:center;padding-inline:2px;
     font-weight:700;font-variant-numeric:tabular-nums;
@@ -6905,8 +6942,18 @@
      pair can never render reversed. */
   /* Wrap every number / scoreline in <bdi> so it can never render
      reversed inside Arabic text. */
+  /* Free-text direction isolation (طلب المستخدم 2026-12-19
+     «الساعه بتظهر من الشمال»): wrap every time (7:00, 3:30),
+     numeric date, fraction/percent, score pair, plain number and
+     Latin run (DAZN, VBTV, beIN SPORTS 2, Polsat Sport Extra 2)
+     in one LTR-isolated span, so nothing renders reversed or
+     interleaved inside Arabic sentences — in match notes,
+     broadcast lines, venues, stats notes and news summaries.
+     Longest patterns first so a time is never split at its colon. */
   function isolateNums(t){
-    return esc(t).replace(/(\d+(?:\s*[-–]\s*\d+)?)/g, "<bdi>$1</bdi>");
+    return esc(t).replace(
+      /(\d{1,2}:\d{2}(?::\d{2})?|\d{1,2}\/\d{1,2}(?:\/\d{2,4})?(?:\s*\(\d+(?:\.\d+)?%\))?|\d+(?:\.\d+)?%|\d+\s*[-–]\s*\d+|[A-Za-z][A-Za-z0-9+._-]*(?:\s+(?:[A-Za-z][A-Za-z0-9+._-]*|\d+))*(?:\s*\+\s*[A-Za-z][A-Za-z0-9+._-]*(?:\s+(?:[A-Za-z][A-Za-z0-9+._-]*|\d+))*)*|\d+(?:\.\d+)?)/g,
+      '<span class="bidi-iso" dir="ltr">$1</span>');
   }
   /* «أرقام الماتش» only: period/set scores (or scorers) and the
      verified top-scorer/stats block merge into one section under
@@ -6979,7 +7026,7 @@
       return (b.points || 0) - (a.points || 0);
     });
     var head = '<th scope="col">' + (m.team === "سيدات" ? "اللاعبة" : "اللاعب") + '</th>'
-      + cols.map(function(c){ return '<th scope="col" class="num">' + c[1] + '</th>'; }).join("");
+      + cols.map(function(c){ return '<th scope="col" class="num"><span class="vhead">' + c[1] + '</span></th>'; }).join("");
     var rows = sorted.map(function(p){
       var ahly = p.team === "الأهلي";
       var cells = cols.map(function(c){
@@ -7010,10 +7057,21 @@
   function teamStatsTableHTML(m, teamStats){
     var oppName = m.opponent
       || (m.home === "الأهلي" ? m.away : m.home) || "المنافس";
+    /* «13/30 (43%)» renders as the fraction over a percent chip,
+       each LTR-isolated in its own wide-enough cell — never
+       overlapping the neighbouring column, % always after the
+       number. Plain values stay on one line. */
+    function tsVal(v){
+      var txt = String(v == null ? "—" : v).trim();
+      var m = txt.match(/^(\d+\s*\/\s*\d+)\s*\((\d+(?:\.\d+)?%)\)$/);
+      if(m) return '<span class="ts-val" dir="ltr"><span>' + esc(m[1].replace(/\s+/g, "")) + '</span>'
+        + '<span class="ts-pct" dir="ltr">' + esc(m[2]) + '</span></span>';
+      return '<span class="ts-val" dir="ltr">' + esc(txt) + '</span>';
+    }
     var rows = teamStats.map(function(r){
       return '<tr><td class="ts-label">' + esc(r.label) + '</td>'
-        + '<td class="num ahly-val" dir="ltr"><bdi>' + esc(r.ahly) + '</bdi></td>'
-        + '<td class="num" dir="ltr"><bdi>' + esc(r.opp) + '</bdi></td></tr>';
+        + '<td class="num ahly-val" dir="ltr">' + tsVal(r.ahly) + '</td>'
+        + '<td class="num" dir="ltr">' + tsVal(r.opp) + '</td></tr>';
     }).join("");
     return '<div class="stats-scroll-frame"><div class="stats-scroll" tabindex="0" role="region" aria-label="جدول إحصائيات الفريق — قابل للتمرير أفقيًا">'
       + '<table class="stats-table team-stats-table">'
@@ -7128,13 +7186,13 @@
       lead = '<div class="achievement"><div class="a-sub">'+isolateNums(m.subline)+'</div></div>';
     }
     var meta = "";
-    meta += '<span class="tourn">'+tournamentLogoHTML(m)+esc(m.tournament)+'</span>';
+    meta += '<span class="tourn">'+tournamentLogoHTML(m)+isolateNums(m.tournament)+'</span>';
     meta += '<span class="meta-date">'+metaIcon("cal")+matchDateHTML(m)+'</span>';
-    if(m.time) meta += '<span>'+metaIcon("clock")+esc(m.time)+' بتوقيت القاهرة</span>';
-    else if(m.timeNote) meta += '<span>'+metaIcon("clock")+esc(m.timeNote)+'</span>';
-    if(m.venue) meta += '<span>'+metaIcon("pin")+esc(m.venue)+'</span>';
+    if(m.time) meta += '<span>'+metaIcon("clock")+isolateNums(m.time)+' بتوقيت القاهرة</span>';
+    else if(m.timeNote) meta += '<span>'+metaIcon("clock")+isolateNums(m.timeNote)+'</span>';
+    if(m.venue) meta += '<span>'+metaIcon("pin")+isolateNums(m.venue)+'</span>';
     if(catOf(m) === "first" && (m.status === "upcoming" || m.status === "tba" || m.status === "live")){
-      meta += '<span>'+metaIcon("tv")+(m.broadcast ? 'القناة الناقلة: '+esc(m.broadcast) : 'غير مذاع')+'</span>';
+      meta += '<span class="meta-broadcast">'+metaIcon("tv")+(m.broadcast ? 'القناة الناقلة: '+isolateNums(m.broadcast) : 'غير مذاع')+'</span>';
     }
 
     var extIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4 11 13M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/></svg>';
@@ -7170,8 +7228,8 @@
        status-pill row above, not tacked onto this line where they
        used to truncate with an ellipsis. */
     var when = '<span class="when-date">' + matchDateHTML(m) + '</span>'
-      + (m.time ? '<span class="when-sep" aria-hidden="true">·</span><span class="when-time">' + esc(m.time) + '</span>'
-         : m.timeNote ? '<span class="when-sep" aria-hidden="true">·</span><span class="when-time">' + esc(m.timeNote) + '</span>' : '');
+      + (m.time ? '<span class="when-sep" aria-hidden="true">·</span><span class="when-time">' + isolateNums(m.time) + '</span>'
+         : m.timeNote ? '<span class="when-sep" aria-hidden="true">·</span><span class="when-time">' + isolateNums(m.timeNote) + '</span>' : '');
     var pill = statusPill(m);
     var clock = clockInfo(m);
     /* When the live label qualifies the score as the last verified
@@ -7493,7 +7551,7 @@
       + '</span></span>'
       + '<span class="news-title-row">'
       + '<span class="news-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>'
-      + '<span class="news-title">' + esc(cleanNewsTitle(n)) + '</span></span>'
+      + '<span class="news-title">' + isolateNums(cleanNewsTitle(n)) + '</span></span>'
       + '</button>'
       + '<div class="news-body" id="' + esc(bodyId) + '"' + (open ? "" : ' inert aria-hidden="true"') + '>'
       + '<div class="news-body-inner">'
@@ -7651,7 +7709,7 @@
     var tickerItems = NEWS.map(function(n){
       return '<span class="ticker-item" data-news-open="' + esc(n.id) + '">'
         + '<span class="t-src">' + esc(n.source) + '</span>'
-        + '<span>' + esc(cleanNewsTitle(n)) + '</span></span>'
+        + '<span>' + isolateNums(cleanNewsTitle(n)) + '</span></span>'
         + '<span class="ticker-sep" aria-hidden="true">◆</span>';
     }).join("");
     tickerTrackEl.innerHTML = tickerItems + tickerItems.replace(/data-news-open/g, "data-news-open-dup");
